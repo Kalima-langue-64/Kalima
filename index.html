@@ -524,11 +524,11 @@ function done(){
   $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p>${goal?`<p><b>Vos attentes, transmises au prof :</b> ${goal.map(esc).join(' · ')}</p>`:''}<p class="note">Démonstration : le paiement et l'e-mail de confirmation ne sont pas encore branchés. Sur le vrai site, l'élève laissera son avis après le cours ; ici vous pouvez l'essayer tout de suite.</p>
   <div class="rf"><h4>Laisser un avis</h4><label class="note" for="rStars">Note</label><select id="rStars">${[5,4,3,2,1].map(n=>`<option value="${n}">${stars(n)}</option>`).join('')}</select><label class="note" for="rText">Commentaire</label><textarea id="rText" rows="3"></textarea><button class="btn" type="button" id="sendRev">Publier l'avis</button></div>`;
 }
-function open(i,view){cur=all()[i];ci=i;day=0;slot=null;dur=60;view();if(!$('dlg').open)$('dlg').showModal()}
+function openT(i,view){cur=all()[i];ci=i;day=0;slot=null;dur=60;view();if(!$('dlg').open)$('dlg').showModal()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.i!==undefined)open(+b.dataset.i,book);
-  else if(b.dataset.pro!==undefined)open(+b.dataset.pro,profile);
+  if(b.dataset.i!==undefined)openT(+b.dataset.i,book);
+  else if(b.dataset.pro!==undefined)openT(+b.dataset.pro,profile);
   else if(b.id==='toBook')book();
   else if(b.id==='toPro')profile();
   else if(b.id==='contact'){E.msgs[cur.n]=E.msgs[cur.n]||[];E.cur=cur.n;E.tab='msg';saveE();$('dlg').close();if(location.hash==='#espace-eleve')drawStudent();else location.hash='espace-eleve'}
