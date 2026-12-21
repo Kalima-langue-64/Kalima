@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalima cours de langues</title>
+<meta name="claude:search" content="Prototype de plateforme de cours de langues en ligne, sur le modèle d'une place de marché de professeurs particuliers. On cherche un prof par langue et budget, on ouvre son profil avec photo, présentation, vidéo et avis d'élèves, on réserve un créneau ou un cours d'essai, et les profs peuvent proposer leurs cours. Page lumineuse, bleu canard profond, jaune soleil et corail, avec des bulles de dialogue en plusieurs langues.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1f20);--ink:light-dark(#10211f,#eef6f4);--soft:light-dark(#5a6b69,#a9bdba);--deep:light-dark(#0f3d3e,#0f3d3e);--sun:#ffd23f;--coral:#ff6b4a;--card:light-dark(#f3f7f6,#132d2e);--line:light-dark(#dbe5e3,#24494a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--coral);color:#fff;font-weight:600}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{font:800 26px Outfit,sans-serif;color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:22px;background:var(--sun);border-radius:10px 10px 10px 2px;display:inline-block}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap;align-items:center}
+nav a{color:#fff;text-decoration:none;font-weight:500}
+nav .btn{background:var(--sun);color:var(--deep)}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>Kalima</a>
+  <div class="links">
+    <a href="#profs">Trouver un prof</a>
+    <a href="#comment">Comment ça marche</a>
+    <a href="#devenir">Devenir prof</a>
+    <button class="btn" id="login" type="button">Connexion</button>
+  </div>
+</div></nav>
+
+<style>
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(36px,5vw,56px);font-weight:800}
+.hero p{font-size:18px;max-width:34em;color:#d6ebe8}
+.find{background:#fff;color:#10211f;border-radius:20px;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;margin-top:24px;align-items:end}
+.find label{font-size:13px;font-weight:600;display:grid;gap:4px}
+.find select,.find input{min-height:44px;border:1px solid #cfdcda;border-radius:12px;padding:0 10px;background:#fff;color:#10211f}
+.art svg{width:100%;height:auto;display:block}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr}.find{grid-template-columns:1fr 1fr}.find .btn{grid-column:1/-1}.art{order:-1;max-width:420px}}
+</style>
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>Apprenez une langue avec le prof qui vous correspond</h1>
+    <p>Des cours particuliers en visio, avec des profs qui enseignent leur langue. Choisissez, réservez un créneau, parlez dès le premier cours.</p>
+    <form class="find" id="find">
+      <label>Langue<select id="fLang"></select></label>
+      <label>Prix max / h<select id="fPrice"><option value="999">Tous</option><option value="15">15 €</option><option value="20">20 €</option><option value="25">25 €</option><option value="35">35 €</option></select></label>
+      <label>Je cherche<input id="fText" placeholder="débutant, conversation…"></label>
+      <button class="btn" type="submit">Chercher</button>
+    </form>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 520 440">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5a5b"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient></defs>
+      <circle cx="260" cy="230" r="200" fill="url(#g)"/>
+      <ellipse cx="260" cy="410" rx="170" ry="14" fill="#0a2c2d"/>
+      <!-- laptop -->
+      <rect x="150" y="210" width="220" height="140" rx="12" fill="#e9f1ef"/>
+      <rect x="162" y="222" width="196" height="116" rx="6" fill="#173f40"/>
+      <circle cx="260" cy="268" r="26" fill="#ffd23f"/><rect x="226" y="298" width="68" height="40" rx="20" fill="#ffd23f"/>
+      <circle cx="252" cy="264" r="3" fill="#0f3d3e"/><circle cx="268" cy="264" r="3" fill="#0f3d3e"/><path d="M252 276q8 7 16 0" stroke="#0f3d3e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M120 350h280l-16 22H136z" fill="#cfdcda"/><path d="M120 350h280v6H120z" fill="#ffffff"/>
+      <!-- bubbles -->
+      <g font-family="Outfit,sans-serif" font-weight="700" font-size="22">
+        <path d="M40 80h140a16 16 0 0 1 16 16v34a16 16 0 0 1-16 16H90l-20 18v-18H40a16 16 0 0 1-16-16V96a16 16 0 0 1 16-16z" fill="#ff6b4a"/><text x="110" y="120" text-anchor="middle" fill="#fff">Bonjour</text>
+        <path d="M330 50h150a16 16 0 0 1 16 16v34a16 16 0 0 1-16 16h-30v18l-20-18H330a16 16 0 0 1-16-16V66a16 16 0 0 1 16-16z" fill="#ffd23f"/><text x="405" y="92" text-anchor="middle" fill="#0f3d3e">مرحبا</text>
+        <path d="M360 160h120a16 16 0 0 1 16 16v30a16 16 0 0 1-16 16h-20v16l-18-16h-82a16 16 0 0 1-16-16v-30a16 16 0 0 1 16-16z" fill="#ffffff"/><text x="420" y="198" text-anchor="middle" fill="#0f3d3e">Hola</text>
+        <path d="M30 180h120a16 16 0 0 1 16 16v30a16 16 0 0 1-16 16H70l-18 16v-16H30a16 16 0 0 1-16-16v-30a16 16 0 0 1 16-16z" fill="#ffffff"/><text x="90" y="218" text-anchor="middle" fill="#0f3d3e">Hello</text>
+        <path d="M200 120h110a16 16 0 0 1 16 16v28a16 16 0 0 1-16 16h-48l-16 14v-14h-46a16 16 0 0 1-16-16v-28a16 16 0 0 1 16-16z" fill="#7fd6c4"/><text x="255" y="157" text-anchor="middle" fill="#0f3d3e">Ciao</text>
+      </g>
+    </svg>
+  </div>
+</div></header>
+
+<style>
+#profs h2{font-size:clamp(30px,4vw,44px)}
+.bar{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.note{font-size:13px;color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 24px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.t{background:var(--card);border-radius:20px;padding:20px;display:grid;gap:12px;align-content:start}
+.t header{display:flex;gap:12px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 22px Outfit,sans-serif;color:#0f3d3e;flex:none}
+.t h3{font-size:22px}
+.t .lang{font-size:14px;color:var(--soft)}
+.t p{margin:0;font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.t footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.price{font:800 26px Outfit,sans-serif}.price small{font:400 14px Inter,sans-serif;color:var(--soft)}
+.empty{padding:40px;text-align:center;background:var(--card);border-radius:20px}
+</style>
+<section class="band" id="profs"><div class="wrap">
+  <div class="bar"><h2>Nos profs</h2><span class="note">Profils d'exemple pour la démonstration</span></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="list"></div>
+</div></section>
+
+<style>
+#comment{background:var(--sun);color:#0f3d3e}
+#comment h2{font-size:clamp(30px,4vw,44px);margin-bottom:28px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.steps div{background:#fff;border-radius:20px;padding:24px}
+.steps b{display:block;font:800 22px Outfit,sans-serif;margin-bottom:6px}
+.steps p{margin:0}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="band" id="comment"><div class="wrap">
+  <h2>Trois étapes jusqu'au premier cours</h2>
+  <div class="steps">
+    <div><b>Choisissez votre prof</b><p>Filtrez par langue, budget et objectif : conversation, examen, langue pro, enfants.</p></div>
+    <div><b>Réservez un créneau</b><p>Voyez ses disponibilités de la semaine et choisissez 30 ou 60 minutes.</p></div>
+    <div><b>Parlez en visio</b><p>Le lien du cours arrive par e-mail. Vous retrouvez vos cours et vos notes dans votre espace.</p></div>
+  </div>
+</div></section>
+
+<style>
+#devenir{background:var(--deep);color:#fff}
+#devenir .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px}
+#devenir h2{font-size:clamp(30px,4vw,44px)}
+#devenir ul{padding-left:20px;color:#d6ebe8}
+.apply{background:#fff;color:#10211f;border-radius:20px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.apply label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.apply input,.apply select,.apply textarea{min-height:44px;border:1px solid #cfdcda;border-radius:12px;padding:8px 10px;background:#fff;color:#10211f}
+.apply .full{grid-column:1/-1}
+.ok{grid-column:1/-1;margin:0;font-weight:600;color:#0f7a55}
+@media(max-width:800px){#devenir .wrap{grid-template-columns:1fr}.apply{grid-template-columns:1fr}}
+</style>
+<section class="band" id="devenir"><div class="wrap">
+  <div>
+    <h2>Enseignez votre langue sur Kalima</h2>
+    <p>Fixez votre prix, vos horaires et votre programme. Vos élèves réservent et paient en ligne.</p>
+    <ul><li>Profil public avec présentation et tarifs</li><li>Agenda de disponibilités</li><li>Paiements regroupés et versés chaque mois</li></ul>
+  </div>
+  <form class="apply" id="apply">
+    <label>Prénom<input id="aName" required></label>
+    <label>Langue enseignée<select id="aLang"></select></label>
+    <label>Prix par heure (€)<input id="aPrice" type="number" min="5" max="200" value="20" required></label>
+    <label>Niveaux<select id="aLevel"><option>Tous niveaux</option><option>Débutants</option><option>Intermédiaire et avancé</option></select></label>
+    <label>Langues parlées<input id="aSpeak" placeholder="Français, arabe…"></label>
+    <label>Expérience<input id="aXp" placeholder="5 ans d'enseignement…"></label>
+    <label>Photo de profil<input id="aPhoto" type="file" accept="image/*"></label>
+    <label>Vidéo de présentation<input id="aVideo" type="file" accept="video/*"></label>
+    <label class="full">Spécialités (séparées par des virgules)<input id="aTags" placeholder="Conversation, examen, enfants…"></label>
+    <label class="full">Présentation<textarea id="aBio" rows="4" required placeholder="Votre parcours, votre façon d'enseigner, ce que l'élève va travailler…"></textarea></label>
+    <button class="btn full" type="submit">Publier mon profil</button>
+    <p class="ok" id="aOk" hidden>Profil ajouté à la liste des profs.</p>
+  </form>
+</div></section>
+
+<style>
+footer.site{background:#0a2c2d;color:#a9c7c2;font-size:14px}
+footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
+</style>
+<footer class="site band"><div class="wrap">
+  <div><b>Kalima</b><br>Cours de langues en ligne</div>
+  <div>Mentions légales · CGV · Contact</div>
+</div></footer>
+
+<style>
+dialog{border:0;border-radius:24px;padding:0;width:min(640px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,25,25,.6)}
+.dl{padding:24px;display:grid;gap:16px}
+.dl .x{justify-self:end;background:none;border:0;font-size:28px;width:44px;height:44px;color:inherit}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;min-width:84px;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.day[aria-pressed=true],.slot[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.sum{background:var(--card);border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:flex;gap:8px}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.vid{font-size:13px;font-weight:600;color:var(--coral)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn.alt{color:var(--ink)}
+.pro{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.pro .av{width:120px;height:120px;font-size:48px}
+.video{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--deep);color:#fff;display:grid;place-items:center;text-align:center;padding:16px}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.video .play{width:64px;height:64px;border-radius:50%;background:var(--sun);display:grid;place-items:center;margin:0 auto 8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.facts div{background:var(--card);border-radius:14px;padding:12px;font-size:14px}
+.facts b{display:block;font-size:13px;color:var(--soft);font-weight:600}
+dialog h4{margin:0;font:700 18px Outfit,sans-serif}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.meta .st{color:var(--ink);font-weight:600}
+.trial{font-size:13px;font-weight:600;background:var(--sun);color:#0f3d3e;border-radius:999px;padding:3px 10px;justify-self:start}
+.rev{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.rev .stars{color:#e0a800;letter-spacing:2px}
+.rf{display:grid;gap:8px;background:var(--card);border-radius:16px;padding:16px}
+.rf select,.rf textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+@media(max-width:500px){.pro{grid-template-columns:80px minmax(0,1fr)}.pro .av{width:80px;height:80px;font-size:34px}}
+</style>
+<dialog id="dlg"><div class="dl" id="dlBody"></div></dialog>
+
+<script>
+{
+const LANGS=['Anglais','Arabe','Espagnol','Français','Allemand','Italien','Japonais'];
+const COLORS=['#ffd23f','#ff9b85','#7fd6c4','#ffe08a','#b9e3ff','#ffc2d1'];
+const base=[
+ {n:'Amina',l:'Arabe',p:18,lv:'Tous niveaux',sp:'Arabe, français, anglais',xp:"8 ans d'enseignement",tags:['Arabe littéraire','Coran','Enfants'],bio:"J'enseigne l'arabe littéraire pas à pas, avec l'écriture dès le premier cours. Chaque séance mêle lecture, vocabulaire et un peu d'oral, et vous repartez avec une fiche de révision.",h:[9,10,14,18]},
+ {n:'Youssef',l:'Arabe',p:15,lv:'Débutants',sp:'Darija, arabe, français',xp:"3 ans d'enseignement",tags:['Darija','Conversation'],bio:"Darija marocaine pour parler vite en famille ou en voyage. On part de vos situations réelles et on parle dès la première minute.",h:[18,19,20]},
+ {n:'Lucas',l:'Anglais',p:25,lv:'Intermédiaire et avancé',sp:'Anglais, français',xp:'10 ans en entreprise',tags:['Anglais pro','Entretiens','TOEIC'],bio:"Anglais des affaires : réunions, e-mails, entretiens d'embauche. Je prépare aussi au TOEIC avec des tests blancs corrigés.",h:[8,12,17,19]},
+ {n:'Sofía',l:'Espagnol',p:20,lv:'Tous niveaux',sp:'Espagnol, français, anglais',xp:"6 ans d'enseignement",tags:['Conversation','Voyage'],bio:"Des cours qui parlent dès la première minute, avec des situations réelles : restaurant, voyage, travail.",h:[10,11,15,16]},
+ {n:'Claire',l:'Français',p:22,lv:'Tous niveaux',sp:'Français, anglais',xp:'Professeure FLE diplômée',tags:['FLE','DELF','Naturalisation'],bio:"Français langue étrangère, préparation DELF et entretien de naturalisation, avec des simulations d'examen.",h:[9,13,17]},
+ {n:'Hannah',l:'Allemand',p:28,lv:'Intermédiaire et avancé',sp:'Allemand, anglais, français',xp:"12 ans d'enseignement",tags:['Goethe','Grammaire'],bio:"Préparation aux examens Goethe avec beaucoup d'oral et une grammaire expliquée simplement.",h:[7,18,20]},
+ {n:'Giulia',l:'Italien',p:19,lv:'Débutants',sp:'Italien, français',xp:"4 ans d'enseignement",tags:['Débutant','Culture'],bio:"L'italien du quotidien, avec la cuisine et le cinéma en plus pour rester motivé.",h:[11,14,16,19]},
+ {n:'Kenji',l:'Japonais',p:30,lv:'Tous niveaux',sp:'Japonais, anglais, français',xp:"7 ans d'enseignement",tags:['JLPT','Kanji'],bio:"Hiragana, katakana puis kanji, avec une méthode claire et des objectifs JLPT.",h:[8,9,21]}
+];
+let extra=[];try{extra=JSON.parse(localStorage.getItem('parlo-profs')||'[]')}catch(e){}
+const videos={};
+let stats={};try{stats=JSON.parse(localStorage.getItem('parlo-stats')||'{}')}catch(e){}
+const key=t=>t.n+'|'+t.l;
+const st=t=>stats[key(t)]||(stats[key(t)]={lessons:0,reviews:[]});
+const save=()=>{try{localStorage.setItem('parlo-stats',JSON.stringify(stats))}catch(e){}};
+const avg=t=>{const r=st(t).reviews;return r.length?(r.reduce((a,x)=>a+x.s,0)/r.length).toFixed(1).replace('.',','):null};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const metaLine=t=>{const a=avg(t),r=st(t).reviews.length,l=st(t).lessons;return `<div class="meta">${a?`<span class="st">★ ${a}</span><span>${r} avis</span>`:'<span>Pas encore d\'avis</span>'}<span>${l} cours donné${l>1?'s':''}</span></div>`};
+const all=()=>base.concat(extra);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const opts=['<option value="">Toutes</option>'].concat(LANGS.map(l=>`<option>${l}</option>`)).join('');
+$('fLang').innerHTML=opts;$('aLang').innerHTML=LANGS.map(l=>`<option>${l}</option>`).join('');
+let lang='';
+const safeImg=s=>typeof s==='string'&&s.startsWith('data:image/');
+const av=(t,i)=>`<div class="av" style="background:${COLORS[i%COLORS.length]}">${safeImg(t.img)?`<img src="${esc(t.img)}" alt="Photo de ${esc(t.n)}">`:esc(t.n[0])}</div>`;
+function chips(){$('chips').innerHTML=['Toutes'].concat(LANGS).map(l=>`<button class="chip" type="button" data-l="${l==='Toutes'?'':l}" aria-pressed="${(l==='Toutes'?'':l)===lang}">${l}</button>`).join('')}
+function render(){
+  const max=+$('fPrice').value,q=$('fText').value.trim().toLowerCase();
+  const rows=all().map((t,i)=>({t,i})).filter(({t})=>(!lang||t.l===lang)&&t.p<=max&&(!q||(t.n+' '+t.bio+' '+t.tags.join(' ')+' '+t.lv).toLowerCase().includes(q)));
+  $('list').innerHTML=rows.length?rows.map(({t,i})=>`<article class="t"><header>${av(t,i)}<div><h3>${esc(t.n)}</h3><div class="lang">${esc(t.l)} · ${esc(t.lv)}</div>${videos[i]?'<div class="vid">▶ Vidéo de présentation</div>':''}</div></header>${metaLine(t)}<span class="trial">Cours d'essai à moitié prix</span><p>${esc(t.bio.length>110?t.bio.slice(0,107)+'…':t.bio)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div><footer><div class="price">${esc(t.p)} € <small>/ heure</small></div><div class="acts"><button class="btn alt" type="button" data-pro="${i}">Profil</button><button class="btn" type="button" data-i="${i}">Réserver</button></div></footer></article>`).join(''):'<div class="empty">Aucun prof ne correspond. Élargissez le budget ou changez de langue.</div>';
+  chips();
+}
+let cur=null,ci=0,day=0,slot=null,dur=60;
+const DUR=[{k:'essai',m:30,lab:"Essai 30 min (-50 %)",f:.25},{k:30,m:30,lab:'30 min',f:.5},{k:60,m:60,lab:'60 min',f:1}];
+const curDur=()=>DUR.find(d=>d.k===dur)||DUR[2];
+const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()+k+1);return d});
+function profile(){
+  const t=cur;
+  $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button>
+  <div class="pro">${av(t,ci)}<div><h2>${esc(t.n)}</h2><div class="note">Enseigne ${esc(t.l)} · ${esc(t.lv)}</div><div class="price">${esc(t.p)} € <small>/ heure</small></div>${metaLine(t)}</div></div>
+  <div class="video">${videos[ci]?`<video src="${videos[ci]}" controls playsinline></video>`:`<div><div class="play"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="#0f3d3e"/></svg></div>Vidéo de présentation<br><span style="font-size:13px;opacity:.8">Le prof n'a pas encore ajouté sa vidéo</span></div>`}</div>
+  <div><h4>À propos</h4><p>${esc(t.bio)}</p></div>
+  <div class="facts"><div><b>Langues parlées</b>${esc(t.sp||'Non précisé')}</div><div><b>Expérience</b>${esc(t.xp||'Non précisé')}</div><div><b>Niveaux</b>${esc(t.lv)}</div></div>
+  <div><h4>Spécialités</h4><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div>
+  <div><h4>Avis des élèves</h4>${st(t).reviews.length?st(t).reviews.slice().reverse().map(r=>`<div class="rev"><span class="stars">${stars(r.s)}</span> <span class="note">${esc(r.d)}</span><p style="margin:4px 0 0">${esc(r.x)}</p></div>`).join(''):'<p class="note">Pas encore d\'avis. Les élèves peuvent en laisser un après leur cours.</p>'}</div>
+  <button class="btn" type="button" id="toBook">Voir les créneaux et réserver</button>`;
+}
+function book(){
+  const t=cur,d=days[day];
+  const D=curDur(),price=(t.p*D.f).toFixed(2).replace('.',',');
+  $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button>
+  <div class="pro">${av(t,ci)}<div><h2>Cours avec ${esc(t.n)}</h2><div class="note">${esc(t.l)} · ${esc(t.p)} € / heure</div><button class="chip" type="button" id="toPro" style="margin-top:8px">Voir le profil</button></div></div>
+  <div class="seg">${DUR.map(x=>`<button type="button" class="slot" data-dur="${x.k}" aria-pressed="${x.k===dur}">${x.lab}</button>`).join('')}</div>
+  <div class="days">${days.map((x,k)=>`<button type="button" class="day" data-day="${k}" aria-pressed="${k===day}">${x.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</button>`).join('')}</div>
+  <div class="slots">${t.h.filter((h,k)=>(h+day+k)%4!==0).map(h=>`<button type="button" class="slot" data-h="${h}" aria-pressed="${h===slot}">${h}:00</button>`).join('')||'<span class="note">Complet ce jour-là</span>'}</div>
+  <div class="sum"><div>${slot!==null?`${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${D.lab}`:'Choisissez un horaire'}<br><b>${price} €</b></div><button class="btn" type="button" id="confirm" ${slot===null?'disabled style="opacity:.5"':''}>Confirmer</button></div>`;
+}
+function done(){
+  const d=days[day];st(cur).lessons++;save();render();
+  $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Cours réservé</h2><p>${esc(cur.n)}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p><p class="note">Démonstration : le paiement et l'e-mail de confirmation ne sont pas encore branchés. Sur le vrai site, l'élève laissera son avis après le cours ; ici vous pouvez l'essayer tout de suite.</p>
+  <div class="rf"><h4>Laisser un avis</h4><label class="note" for="rStars">Note</label><select id="rStars">${[5,4,3,2,1].map(n=>`<option value="${n}">${stars(n)}</option>`).join('')}</select><label class="note" for="rText">Commentaire</label><textarea id="rText" rows="3"></textarea><button class="btn" type="button" id="sendRev">Publier l'avis</button></div>`;
+}
+function open(i,view){cur=all()[i];ci=i;day=0;slot=null;dur=60;view();if(!$('dlg').open)$('dlg').showModal()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!==undefined)open(+b.dataset.i,book);
+  else if(b.dataset.pro!==undefined)open(+b.dataset.pro,profile);
+  else if(b.id==='toBook')book();
+  else if(b.id==='toPro')profile();
+  else if(b.classList.contains('chip')&&b.dataset.l!==undefined){lang=b.dataset.l;$('fLang').value=lang;render()}
+  else if(b.id==='close')$('dlg').close();
+  else if(b.dataset.day!==undefined){day=+b.dataset.day;slot=null;book()}
+  else if(b.dataset.h!==undefined){slot=+b.dataset.h;book()}
+  else if(b.dataset.dur!==undefined){dur=b.dataset.dur==='essai'?'essai':+b.dataset.dur;book()}
+  else if(b.id==='sendRev'){const x=$('rText').value.trim();st(cur).reviews.push({s:+$('rStars').value,x:x||'Sans commentaire',d:new Date().toLocaleDateString('fr-FR')});save();render();profile()}
+  else if(b.id==='confirm'&&slot!==null)done();
+  else if(b.id==='login'){$('dlBody').innerHTML='<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Connexion</h2><p>Les comptes élèves et profs seront la prochaine étape.</p>';$('dlg').showModal()}
+});
+$('dlg').addEventListener('close',()=>{$('dlBody').querySelectorAll('video').forEach(v=>v.pause())});
+$('find').addEventListener('submit',e=>{e.preventDefault();lang=$('fLang').value;render();$('profs').scrollIntoView()});
+$('fLang').addEventListener('change',()=>{lang=$('fLang').value;render()});
+$('fPrice').addEventListener('change',render);$('fText').addEventListener('input',render);
+function shrink(file){return new Promise(res=>{if(!file)return res('');const im=new Image();im.onload=()=>{const s=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>res('');im.src=URL.createObjectURL(file)})}
+$('apply').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const img=await shrink($('aPhoto').files[0]);
+  const tags=$('aTags').value.split(',').map(s=>s.trim()).filter(Boolean);
+  extra.push({n:$('aName').value.trim(),l:$('aLang').value,p:+$('aPrice').value,lv:$('aLevel').value,sp:$('aSpeak').value.trim(),xp:$('aXp').value.trim(),tags:tags.length?tags:['Nouveau'],bio:$('aBio').value.trim(),img,h:[10,14,18]});
+  const vf=$('aVideo').files[0];if(vf)videos[base.length+extra.length-1]=URL.createObjectURL(vf);
+  try{localStorage.setItem('parlo-profs',JSON.stringify(extra))}catch(err){}
+  $('apply').reset();$('aOk').hidden=false;lang='';render();
+});
+addEventListener('claude:export',e=>e.detail.setRows('#list',all().map(t=>({Prof:t.n,Langue:t.l,Niveaux:t.lv,'Prix / h':t.p+' €','Langues parlées':t.sp||'',Expérience:t.xp||'',Présentation:t.bio,Avis:st(t).reviews.length,'Cours donnés':st(t).lessons}))));
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
