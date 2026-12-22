@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1f20);--ink:light-dark(#10211f,#eef6f4);--soft:light-dark(#5a6b69,#a9bdba);--deep:light-dark(#0f3d3e,#0f3d3e);--sun:#ffd23f;--coral:#ff6b4a;--card:light-dark(#f3f7f6,#132d2e);--line:light-dark(#dbe5e3,#24494a)}
 :root[data-theme=light]{color-scheme:light}
-[data-v]{display:none}body[data-view=home] [data-v=home],body[data-view=comment] [data-v=comment],body[data-view=devenir] [data-v=devenir],body[data-view=auth] [data-v=auth],body[data-view=dash] [data-v=dash],body[data-view=student] [data-v=student],body[data-view=room] [data-v=room],body[data-view=admin] [data-v=admin]{display:block}:root[data-theme=dark]{color-scheme:dark}
+[data-v]{display:none}body[data-view=home] [data-v=home],body[data-view=comment] [data-v=comment],body[data-view=devenir] [data-v=devenir],body[data-view=auth] [data-v=auth],body[data-view=dash] [data-v=dash],body[data-view=student] [data-v=student],body[data-view=room] [data-v=room],body[data-view=admin] [data-v=admin],body[data-view=legal] [data-v=legal]{display:block}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -112,7 +112,7 @@ nav .btn{background:var(--sun);color:var(--deep)}
 .empty{padding:40px;text-align:center;background:var(--card);border-radius:20px}
 </style>
 <section class="band" id="profs" data-v="home"><div class="wrap">
-  <div class="bar"><h2>Nos profs</h2><span class="note" id="listNote">Profils d'exemple pour la démonstration</span></div>
+  <div class="bar"><h2>Nos profs</h2><span class="note" id="listNote"></span></div>
   <div class="chips" id="chips"></div>
   <div class="grid" id="list"></div>
 </div></section>
@@ -142,7 +142,7 @@ nav .btn{background:var(--sun);color:var(--deep)}
   <h3 class="sub">Questions fréquentes</h3>
   <div class="faq">
     <details><summary>Comment se passe le paiement ?</summary><p>Vous payez en ligne au moment de la réservation. L'échange découverte de 30 minutes est gratuit.</p></details>
-    <details><summary>Puis-je annuler un cours ?</summary><p>Oui, depuis votre espace. Les règles d'annulation seront précisées dans les conditions générales.</p></details>
+    <details><summary>Puis-je annuler un cours ?</summary><p>Oui, depuis « Mes cours », jusqu'à 24 heures avant : vous êtes remboursé en totalité, ou le cours revient dans votre forfait.</p></details>
     <details><summary>De quoi ai-je besoin pour le cours ?</summary><p>Un ordinateur ou un téléphone avec caméra et micro, et une connexion internet.</p></details>
   </div>
   <div class="cta"><a class="btn" href="#profs">Trouver un prof</a></div>
@@ -195,7 +195,7 @@ nav .btn{background:var(--sun);color:var(--deep)}
     <label class="full">Spécialités (séparées par des virgules)<input id="aTags" placeholder="Conversation, examen, enfants…"></label>
     <label class="full">Texte de présentation<textarea id="aBio" rows="4" required placeholder="Votre parcours, votre façon d'enseigner, ce que l'élève va travailler…"></textarea></label>
     <fieldset class="full docs"><legend>Documents à transmettre</legend><label>Extrait Kbis ou extrait RNE (micro-entreprise)<input id="aKbis" type="file" accept=".pdf,image/*" required></label><label>Pièce d'identité (recto verso)<input id="aId" type="file" accept=".pdf,image/*" multiple required></label><label>RIB, pour recevoir vos paiements<input id="aRib" type="file" accept=".pdf,image/*" required></label><label>Diplômes ou certificats (facultatif)<input id="aDip" type="file" accept=".pdf,image/*" multiple></label><span class="note">PDF, JPG ou PNG. Vérifiés par l'équipe Lissane avant la mise en ligne du profil.</span></fieldset>
-    <label class="full chk"><input id="aCgu" type="checkbox" required>J'accepte les conditions générales des professeurs</label>
+    <label class="full chk"><input id="aCgu" type="checkbox" required><span>J'accepte les <a href="#conditions-profs" target="_blank" style="color:inherit">conditions des professeurs</a> et la <a href="#confidentialite" target="_blank" style="color:inherit">politique de confidentialité</a></span></label>
     <label class="full chk"><input id="aStat" type="checkbox">Je déclare mes revenus de cours (micro-entreprise ou société)</label>
     <button class="btn full" type="submit">Créer mon compte prof</button>
     <p class="note full" style="margin:0">Déjà prof sur Lissane ? <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">Se connecter</a></p>
@@ -243,7 +243,6 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
       <button type="button" id="tUp" aria-pressed="false">Créer un compte</button>
     </div>
     <div id="aBody"></div>
-    <p class="note" style="margin:0">Démonstration : les comptes ne sont pas encore reliés à un serveur, rien n'est enregistré.</p>
   </div>
 </div></section>
 
@@ -259,6 +258,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 .dtabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 .dtabs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 .panel{background:var(--bg);border-radius:20px;padding:20px}
+.scroll{overflow-x:auto;max-width:100%;contain:inline-size}
 .cal{display:grid;grid-template-columns:56px repeat(7,minmax(88px,1fr));gap:4px;min-width:700px}
 .cal .hd{font-size:13px;font-weight:600;text-align:center;padding:6px 0}
 .cal .hr{font-size:13px;color:var(--soft);text-align:right;padding-right:6px;align-self:center}
@@ -278,7 +278,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 </style>
 <section class="band" id="dash" data-v="dash"><div class="wrap">
-  <div class="dh"><div><h2>Mon tableau de bord</h2><p class="note" style="margin:6px 0 0">Données d'exemple pour la démonstration</p></div><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
+  <div class="dh"><div><h2>Mon tableau de bord</h2><p class="note" id="dashNote" style="margin:6px 0 0"></p></div><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
   <div class="kpis" id="kpis"></div>
   <div id="payBanner"></div>
   <div class="dtabs" id="dtabs"></div>
@@ -315,7 +315,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 @media(max-width:700px){.chat{grid-template-columns:1fr}}
 </style>
 <section class="band" id="student" data-v="student"><div class="wrap">
-  <div class="dh"><div><h2>Mon espace élève</h2><p class="note" style="margin:6px 0 0">Données d'exemple pour la démonstration</p></div><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
+  <div class="dh"><div><h2>Mon espace élève</h2><p class="note" id="stuNote" style="margin:6px 0 0"></p></div><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
   <div class="kpis" id="sKpis"></div>
   <div class="dtabs" id="sTabs"></div>
   <div class="panel" id="sPanel"></div>
@@ -339,7 +339,21 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 .btools button{min-height:40px;min-width:40px;border-radius:10px;border:1px solid #cfdcda;background:#fff;color:#10211f;font-weight:600;padding:0 10px}
 .btools button[aria-pressed=true]{outline:3px solid var(--coral)}
 .sw{width:40px;padding:0!important}
-#wb{width:100%;height:340px;display:block;touch-action:none;cursor:crosshair}
+.vmain{position:relative;aspect-ratio:16/9;border-radius:16px;background:#061a1b;overflow:hidden}
+.vmain>video{width:100%;height:100%;object-fit:contain;display:block}
+.vmain .tag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+.vwait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:16px;background:#163f40;font-size:17px}
+.vwait .face{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:800 40px Outfit,sans-serif;color:#0f3d3e;background:var(--sun)}
+.vwait[hidden]{display:none}
+.vself{position:absolute;right:10px;top:10px;width:24%;min-width:96px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#1d4f50;border:2px solid rgba(255,255,255,.6)}
+.vself video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.vself.ecran video{transform:none;object-fit:contain}
+.vself.off video{visibility:hidden}
+.vself .tag{left:6px;bottom:6px;font-size:12px;padding:1px 8px}
+.vfull{position:absolute;right:10px;bottom:10px;min-height:36px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;padding:0 14px;font-size:14px}
+.vson{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+#wb{width:100%;height:auto;aspect-ratio:16/9;display:block;touch-action:none;cursor:crosshair}
+.rmsgs{display:grid;gap:6px;max-height:380px;overflow:auto}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ctrl button{min-height:48px;padding:0 18px;border-radius:999px;border:0;background:#1d4f50;color:#fff;font-weight:600}
 .ctrl button[aria-pressed=false]{background:#5b2a22}
@@ -356,12 +370,22 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 @media(max-width:900px){.rgrid{grid-template-columns:1fr}.side2{min-height:420px}}
 </style>
 <section class="band" id="room" data-v="room"><div class="wrap">
-  <div class="rtop"><div><h2 id="rTitle">Cours en direct</h2><span class="note" style="color:#a9c7c2">Démonstration : la vidéo n'est pas encore branchée</span></div><div class="timer" id="rTimer" aria-live="off">60:00</div></div>
+  <div class="rtop"><div><h2 id="rTitle">Salle de cours</h2><span class="note" style="color:#a9c7c2" id="rState" role="status"></span></div><div class="timer" id="rTimer" aria-live="off"></div></div>
   <div class="rgrid">
     <div class="stage">
-      <div class="vids">
-        <div class="vid2" id="vProf"><div class="face" style="background:var(--sun)">P</div><span class="tag">Vous (prof)</span></div>
-        <div class="vid2" id="vStu"><div class="face" style="background:#7fd6c4" id="vStuF">S</div><span class="tag" id="vStuT">Élève</span></div>
+      <div class="vmain" id="vMain">
+        <video id="vRemote" autoplay playsinline></video>
+        <div class="vwait" id="vWait"></div>
+        <span class="tag" id="vRemoteT"></span>
+        <button type="button" class="vfull" id="cFull" aria-label="Afficher en plein écran">Plein écran</button>
+        <button type="button" class="btn vson" id="cSon" hidden>Activer le son</button>
+        <div class="vself" id="vSelf"><video id="vLocal" autoplay playsinline muted></video><span class="tag">Vous</span></div>
+      </div>
+      <div class="ctrl">
+        <button type="button" id="cMic" aria-pressed="true">Micro</button>
+        <button type="button" id="cCam" aria-pressed="true">Caméra</button>
+        <button type="button" id="cShare" style="background:#1d4f50">Partager l'écran</button>
+        <button type="button" class="end" id="cEnd">Quitter</button>
       </div>
       <div class="board">
         <div class="btools" role="toolbar" aria-label="Outils du tableau">
@@ -371,17 +395,10 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
           <button type="button" class="sw" data-col="#d9472a" aria-label="Rouge" style="background:#d9472a"></button>
           <button type="button" class="sw" data-col="#1c6fd1" aria-label="Bleu" style="background:#1c6fd1"></button>
           <button type="button" class="sw" data-col="#0f8a5f" aria-label="Vert" style="background:#0f8a5f"></button>
-          <button type="button" id="wbText">Dernier mot au tableau</button>
+          <button type="button" id="wbText">Écrire du texte</button>
           <button type="button" id="wbClear" style="margin-left:auto">Effacer tout</button>
         </div>
-        <canvas id="wb" aria-label="Tableau blanc partagé"></canvas>
-      </div>
-      <div class="ctrl">
-        <button type="button" id="cMic" aria-pressed="true">Micro</button>
-        <button type="button" id="cCam" aria-pressed="true">Caméra</button>
-        <button type="button" id="cShare" aria-pressed="false" style="background:#1d4f50">Partager l'écran</button>
-        <button type="button" id="cRec" aria-pressed="false" style="background:#1d4f50">Enregistrer</button>
-        <button type="button" class="end" id="cEnd">Terminer le cours</button>
+        <canvas id="wb" width="1600" height="900" aria-label="Tableau blanc partagé"></canvas>
       </div>
     </div>
     <div class="side2">
@@ -412,9 +429,12 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 </style>
 <section class="band" id="admin" data-v="admin"><div class="wrap" id="adminWrap"></div></section>
 
+<style>#legalWrap{max-width:760px}#legalWrap h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}#legalWrap h3{font-size:20px;margin:26px 0 6px}#legalWrap p,#legalWrap li{overflow-wrap:anywhere}#legalWrap p{margin:0 0 10px}#legalWrap a{color:inherit}#legalWrap summary{cursor:pointer;font-weight:600;min-height:32px}mark{background:#ffe08a;color:#10211f;padding:0 4px;border-radius:4px}</style>
+<section class="band" id="legal" data-v="legal"><div class="wrap"><div id="legalWrap"></div></div></section>
+
 <footer class="site band"><div class="wrap">
   <div><b style="display:inline-flex;align-items:center;gap:8px"><svg width="34" height="32" viewBox="0 0 112 104" aria-hidden="true"><path d="M20 4h72a16 16 0 0 1 16 16v48a16 16 0 0 1-16 16H44L22 100V84h-2A16 16 0 0 1 4 68V20A16 16 0 0 1 20 4z" fill="#ffd23f"/><path d="M42 22v44h28" stroke="#0f3d3e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="84" cy="62" r="6" fill="#ff6b4a"/></svg>Lissane</b><br>Cours de langues en ligne</div>
-  <div><a href="#admin" style="color:#a9c7c2">Administration</a> · <a href="#devenir" style="color:#a9c7c2">Devenir prof</a> · <a href="#connexion-eleve" style="color:#a9c7c2">Espace élève</a> · <a href="#connexion-prof" style="color:#a9c7c2">Espace prof</a> · Mentions légales · CGV · Contact</div>
+  <div><a href="#admin" style="color:#a9c7c2">Administration</a> · <a href="#devenir" style="color:#a9c7c2">Devenir prof</a> · <a href="#connexion-eleve" style="color:#a9c7c2">Espace élève</a> · <a href="#connexion-prof" style="color:#a9c7c2">Espace prof</a> · <a href="#cgv" style="color:#a9c7c2">Conditions de vente</a> · <a href="#conditions-profs" style="color:#a9c7c2">Conditions des profs</a> · <a href="#mentions-legales" style="color:#a9c7c2">Mentions légales</a> · <a href="#confidentialite" style="color:#a9c7c2">Confidentialité</a> · <a href="#contact" style="color:#a9c7c2">Contact</a></div>
 </div></footer>
 
 <style>
@@ -473,7 +493,7 @@ const videos={};
 let stats={};try{stats=JSON.parse(localStorage.getItem('parlo-stats')||'{}')}catch(e){}
 const key=t=>t.n+'|'+t.l;
 const st=t=>stats[key(t)]||(stats[key(t)]={lessons:0,reviews:[]});
-const save=()=>{try{localStorage.setItem('parlo-stats',JSON.stringify(stats))}catch(e){}};
+const save=()=>{if(location.protocol==='https:')return;try{localStorage.setItem('parlo-stats',JSON.stringify(stats))}catch(e){}};
 const avg=t=>{const r=st(t).reviews;return r.length?(r.reduce((a,x)=>a+x.s,0)/r.length).toFixed(1).replace('.',','):null};
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const metaLine=t=>{const a=avg(t),r=st(t).reviews.length,l=st(t).lessons;return `<div class="meta">${a?`<span class="st">★ ${a}</span><span>${r} avis</span>`:'<span>Pas encore d\'avis</span>'}<span>${l} cours donné${l>1?'s':''}</span></div>`};
@@ -482,14 +502,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const opts=['<option value="">Toutes</option>'].concat(LANGS.map(l=>`<option>${l}</option>`)).join('');
 $('fLang').innerHTML=opts;$('aLang').innerHTML=LANGS.map(l=>`<option>${l}</option>`).join('');
-let lang='';
+let lang='',ETAT='';
 const safeImg=s=>typeof s==='string'&&(s.startsWith('data:image/')||s.startsWith('https://pvjyaibejzbhrctvpppx.supabase.co/'));
 const av=(t,i)=>`<div class="av" style="background:${COLORS[i%COLORS.length]}">${safeImg(t.img)?`<img src="${esc(t.img)}" alt="Photo de ${esc(t.n)}">`:esc(t.n[0])}</div>`;
 function chips(){$('chips').innerHTML=['Toutes'].concat(LANGS).map(l=>`<button class="chip" type="button" data-l="${l==='Toutes'?'':l}" aria-pressed="${(l==='Toutes'?'':l)===lang}">${l}</button>`).join('')}
 function render(){
   const max=+$('fPrice').value,q=$('fText').value.trim().toLowerCase();
   const rows=all().map((t,i)=>({t,i})).filter(({t})=>visible(t)&&(!lang||t.l===lang)&&t.p<=max&&(!q||(t.n+' '+t.bio+' '+t.tags.join(' ')+' '+t.lv).toLowerCase().includes(q)));
-  $('list').innerHTML=rows.length?rows.map(({t,i})=>`<article class="t"><header>${av(t,i)}<div><h3>${esc(t.n)}</h3><div class="lang">${esc(t.l)} · ${esc(t.lv)}</div>${videos[i]?'<div class="vid">▶ Vidéo de présentation</div>':''}</div></header>${metaLine(t)}<span class="trial">Échange découverte gratuit</span><p>${esc(t.bio.length>110?t.bio.slice(0,107)+'…':t.bio)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div><footer><div class="price">${esc(t.p)} € <small>/ heure</small></div><div class="acts"><button class="btn alt" type="button" data-pro="${i}">Profil</button><button class="btn" type="button" data-i="${i}">Réserver</button></div></footer></article>`).join(''):'<div class="empty">Aucun prof ne correspond. Élargissez le budget ou changez de langue.</div>';
+  $('list').innerHTML=rows.length?rows.map(({t,i})=>`<article class="t"><header>${av(t,i)}<div><h3>${esc(t.n)}</h3><div class="lang">${esc(t.l)} · ${esc(t.lv)}</div>${videos[i]?'<div class="vid">▶ Vidéo de présentation</div>':''}</div></header>${metaLine(t)}<span class="trial">Échange découverte gratuit</span><p>${esc(t.bio.length>110?t.bio.slice(0,107)+'…':t.bio)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div><footer><div class="price">${esc(t.p)} € <small>/ heure</small></div><div class="acts"><button class="btn alt" type="button" data-pro="${i}">Profil</button><button class="btn" type="button" data-i="${i}">Réserver</button></div></footer></article>`).join(''):ETAT?`<div class="empty">${ETAT}</div>`:'<div class="empty">Aucun prof ne correspond. Élargissez le budget ou changez de langue.</div>';
   chips();
 }
 let cur=null,ci=0,day=0,slot=null,dur=60;
@@ -504,19 +524,20 @@ function profile(){
   <div><h4>À propos</h4><p>${esc(t.bio)}</p></div>
   <div class="facts"><div><b>Langues parlées</b>${esc(t.sp||'Non précisé')}</div><div><b>Expérience</b>${esc(t.xp||'Non précisé')}</div><div><b>Niveaux</b>${esc(t.lv)}</div></div>
   <div><h4>Spécialités</h4><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div>
-  <div><h4>Avis des élèves</h4>${st(t).reviews.filter((r,j)=>!A.hiddenRev[t.n+'|'+j]).length?st(t).reviews.filter((r,j)=>!A.hiddenRev[t.n+'|'+j]).slice().reverse().map(r=>`<div class="rev"><span class="stars">${stars(r.s)}</span> <span class="note">${esc(r.d)}</span><p style="margin:4px 0 0">${esc(r.x)}</p></div>`).join(''):'<p class="note">Pas encore d\'avis. Les élèves peuvent en laisser un après leur cours.</p>'}</div>
+  <div><h4>Avis des élèves</h4>${st(t).reviews.filter((r,j)=>!A.hiddenRev[t.n+'|'+j]).length?st(t).reviews.filter((r,j)=>!A.hiddenRev[t.n+'|'+j]).slice().reverse().map(r=>`<div class="rev"><span class="stars">${stars(r.s)}</span> <span class="note">${esc(r.d)}</span><p style="margin:4px 0 0">${esc(r.x)}</p></div>`).join(''):'<p class="note">Pas encore d\'avis. Les élèves peuvent en laisser un après leur cours.</p>'}<p class="note">Avis laissés par des élèves après un cours suivi sur Lissane, du plus récent au plus ancien. <a href="#cgv" style="color:inherit">En savoir plus</a></p></div>
   <div class="acts"><button class="btn" type="button" id="toBook">Voir les créneaux et réserver</button><button class="btn alt" type="button" id="contact" style="color:var(--ink)">Envoyer un message</button></div>`;
 }
 function book(){
   const t=cur,d=days[day],keep=['bGoal','bLevel','bNote'].map(i=>$(i)?$(i).value:null);
-  const D=curDur(),price=D.f?(t.p*D.f).toFixed(2).replace('.',',')+' €':'Gratuit';
+  const D=curDur(),pris=t.id&&dur===60&&monForf(t),price=pris?'Pris sur votre forfait':D.f?(t.p*D.f).toFixed(2).replace('.',',')+' €':'Gratuit';
   $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button>
   <div class="pro">${av(t,ci)}<div><h2>Cours avec ${esc(t.n)}</h2><div class="note">${esc(t.l)} · ${esc(t.p)} € / heure</div><button class="chip" type="button" id="toPro" style="margin-top:8px">Voir le profil</button></div></div>
   <div class="seg">${DUR.map(x=>`<button type="button" class="slot" data-dur="${x.k}" aria-pressed="${x.k===dur}">${x.lab}</button>`).join('')}</div>
   <div class="days">${days.map((x,k)=>`<button type="button" class="day" data-day="${k}" aria-pressed="${k===day}">${x.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</button>`).join('')}</div>
   <div class="slots">${slotHours(t,day).map(h=>`<button type="button" class="slot" data-h="${h}" aria-pressed="${h===slot}">${h}:00</button>`).join('')||'<span class="note">Complet ce jour-là</span>'}</div>
   ${dur==='essai'?`<div class="rf"><h4>Vos attentes</h4><p class="note" style="margin:0">Ce premier échange sert à faire connaissance et à définir vos objectifs avec ${esc(t.n)}.</p><label class="note" for="bGoal">Objectif principal</label><select id="bGoal"><option>Parler au quotidien</option><option>Préparer un examen</option><option>Langue pour le travail</option><option>Voyage</option><option>Cours pour un enfant</option><option>Lire et écrire</option><option>Autre</option></select><label class="note" for="bLevel">Votre niveau</label><select id="bLevel"><option>Grand débutant</option><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></select><label class="note" for="bNote">Dites-en un peu plus (facultatif)</label><textarea id="bNote" rows="3"></textarea></div>`:''}
-  <div class="sum"><div>${slot!==null?`${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${D.lab}`:'Choisissez un horaire'}<br><b>${price}</b></div><button class="btn" type="button" id="confirm" ${slot===null?'disabled style="opacity:.5"':''}>Confirmer</button></div>`;
+  ${offre(t)}
+  <div class="sum"><div>${slot!==null?`${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${D.lab}`:'Choisissez un horaire'}<br><b>${price}</b></div><button class="btn" type="button" id="confirm" ${slot===null?'disabled style="opacity:.5"':''}>${t.id&&D.f&&!pris?'Réserver et payer '+price:'Confirmer'}</button></div>`;
   ['bGoal','bLevel','bNote'].forEach((id,k)=>{if($(id)&&keep[k]!==null)$(id).value=keep[k]});
 }
 function done(){
@@ -562,9 +583,10 @@ function chatUI(store,names,cur,me,who,kind){
   const th=store[cur]||[];th.forEach(x=>{if(x.from!==me)x.read=true});
   const list=names.map(n=>{const th=store[n]||[],last=th[th.length-1],unread=th.filter(x=>x.from!==me&&!x.read).length;return`<button type="button" class="th" data-th="${esc(n)}" data-kind="${kind}" aria-pressed="${n===cur}"><b>${esc(n)}</b>${unread?`<span class="badge wait">${unread}</span>`:''}<br><span class="note">${last?esc(last.t.slice(0,40)):'Nouvelle conversation'}</span></button>`}).join('');
   const msgs=th.map(x=>`<div class="bub ${x.from===me?'me':''}"><div>${esc(x.t)}</div>${x.file?`<div class="att">Pièce jointe : ${esc(x.file)}</div>`:''}<span class="note">${ago(x.ts)}</span></div>`).join('')||`<p class="note">Écrivez votre premier message à ${esc(cur)}.</p>`;
-  return`<div class="chat"><div class="threads">${list}</div><div class="conv"><h3 style="margin:0 0 10px">${esc(cur||'')}</h3><div class="msgs" id="msgs-${kind}">${msgs}</div><form class="send" data-send="${kind}"><label class="sr" for="mt-${kind}">Votre message</label><textarea id="mt-${kind}" rows="2" placeholder="Votre message à ${esc(cur||'')}…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">${who}<input type="file" id="mf-${kind}" style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="note" id="mfn-${kind}"></span><button class="btn" type="submit" style="margin-left:auto">Envoyer</button></div></form></div></div>`;
+  return`<div class="chat"><div class="threads">${list}</div><div class="conv"><h3 style="margin:0 0 10px">${esc(cur||'')}</h3><div class="msgs" id="msgs-${kind}">${msgs}</div><form class="send" data-send="${kind}"><label class="sr" for="mt-${kind}">Votre message</label><textarea id="mt-${kind}" rows="2" placeholder="Votre message à ${esc(cur||'')}…"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${(kind==='prof'?D:E).live?'':`<label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">${who}<input type="file" id="mf-${kind}" style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="note" id="mfn-${kind}"></span>`}<button class="btn" type="submit" style="margin-left:auto">Envoyer</button></div></form></div></div>`;
 }
 function remindUI(R,kind,next){
+  if((kind==='prof'?D:E).live)return`<div class="remind"><b>Rappels automatiques</b><span class="note">Un e-mail part un jour avant le cours, puis une heure avant.</span></div>`;
   const it=[['mail24','E-mail 24 h avant le cours'],['sms1','SMS 1 h avant le cours'],['push15','Notification 15 min avant']];
   return`<div class="remind"><h3 style="margin:0 0 8px">Rappels avant chaque cours</h3>${it.map(([k,l])=>`<label class="chk2"><input type="checkbox" data-rem="${kind}:${k}" ${R[k]?'checked':''}> ${l}</label>`).join('')}<p class="note" style="margin:8px 0 0">${next?'Prochain rappel : '+esc(next):'Aucun cours à venir, donc aucun rappel prévu.'}</p></div>`;
 }
@@ -585,16 +607,19 @@ const saveD=()=>{if(D.live)return;try{localStorage.setItem('lissane-dash',JSON.s
 const eur=n=>n.toFixed(2).replace('.',',')+' €';
 const dayLab=k=>days[k].toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
 function drawDash(){
+  if(!D.live&&location.protocol==='https:'){$('kpis').innerHTML=$('dtabs').innerHTML='';$('dpanel').innerHTML='<p>Chargement…</p>';return}
   setTimeout(paintPayBanner,0);
-  const books=Object.entries(D.books),earn=D.paid.reduce((a,[,m])=>a+D.price*m/60,0);
-  $('kpis').innerHTML=[[books.length,'cours cette semaine'],[D.students.length,'élèves suivis'],[eur(earn),'gagnés ce mois-ci'],[D.docs.some(d=>d.s!=='ok2'&&!/Diplômes/.test(d.n))?'À compléter':'Validés','documents']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const books=Object.entries(D.books),earn=D.live?D.gains.filter(g=>g.d<=Date.now()&&monthKey(g.d)===monthKey(Date.now())).reduce((a,g)=>a+g.net,0):D.paid.reduce((a,[,m])=>a+D.price*m/60,0);
+  $('kpis').innerHTML=[[D.live?D.next.length:books.length,D.live?'cours à venir':'cours cette semaine'],[D.students.length,'élèves suivis'],[eur(earn),'gagnés ce mois-ci'],[D.docs.some(d=>d.s!=='ok2'&&!/Diplômes/.test(d.n))?'À compléter':'Validés','documents']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   const T=[['agenda','Agenda et disponibilités'],['resa','Réservations'],['eleves','Mes élèves'],['docs','Mes documents'],['revenus','Revenus'],['msg','Messages']];
   $('dtabs').innerHTML=T.map(([k,l])=>`<button type="button" data-dt="${k}" aria-pressed="${D.dtab===k}">${l}</button>`).join('');
   let h='';
   if(D.dtab==='agenda'){
     h=`<p style="margin:0 0 12px">Cliquez sur une case pour ouvrir ou fermer un créneau. Les élèves ne peuvent réserver que vos créneaux libres.</p><div class="scroll"><div class="cal"><div></div>${days.map((_,k)=>`<div class="hd">${dayLab(k)}</div>`).join('')}${HOURS.map(hr=>`<div class="hr">${hr}:00</div>`+days.map((_,k)=>{const id=k+'-'+hr,b=D.books[id];return b?`<button type="button" class="cell booked" aria-label="${esc(b)}, ${dayLab(k)} ${hr}:00">${esc(b)}</button>`:`<button type="button" class="cell${D.avail[id]?' free':''}" data-slot="${id}" aria-label="${dayLab(k)} ${hr}:00, ${D.avail[id]?'libre':'fermé'}">${D.avail[id]?'Libre':''}</button>`}).join('')).join('')}</div></div><div class="legend"><span><i style="background:#dff5ec;border:1px solid #7fd6c4"></i>Créneau libre</span><span><i style="background:var(--deep)"></i>Cours réservé</span><span><i style="border:1px dashed var(--line)"></i>Fermé</span></div>`;
   } else if(D.dtab==='msg'){
-    h=chatUI(D.msgs,D.students.map(x=>x.n),D.cur,'prof','Joindre des exercices','prof');saveD();
+    const names=D.live?Object.keys(D.msgs):D.students.map(x=>x.n);if(D.live)msgLu('prof');h=names.length?chatUI(D.msgs,names,D.cur,'prof','Joindre des exercices','prof'):'<p>Pas encore de conversation. Vos élèves apparaissent ici dès leur première réservation.</p>';saveD();
+  } else if(D.dtab==='resa'&&D.live){
+    h=remindUI(D.rem,'prof','')+(D.next.length?`<div class="rows">${D.next.map(l=>`<div class="row"><div><b>${esc(l.n)}</b>${l.d<=Date.now()?' <span class="badge ok2">En cours</span>':''}<br><span class="note">${new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00 · ${l.gratuit?'échange découverte, ':''}${l.m} min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${l.ok?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:'<span class="badge wait">En attente du paiement</span>'}${l.d<=Date.now()?'':l.ok&&!l.gratuit?`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`:`<button class="btn alt" type="button" data-lcancel="${l.id}" style="color:var(--ink)">Annuler</button>`}</div>${l.att?`<p class="note" style="margin:0;flex-basis:100%"><b>Ses attentes :</b> ${esc(l.att)}</p>`:''}</div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
   } else if(D.dtab==='resa'){
     const list=books.map(([id,n])=>{const [k,hr]=id.split('-').map(Number);return{id,n,k,hr}}).sort((a,b)=>a.k-b.k||a.hr-b.hr);
     const nx=list[0]?days[list[0].k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})+' pour le cours de '+list[0].hr+':00 avec '+list[0].n:'';
@@ -604,6 +629,9 @@ function drawDash(){
   } else if(D.dtab==='docs'){
     const L={ok2:'Validé',wait:'En attente de vérification',none:'Non fourni'};
     h=`<div class="rows">${D.docs.map((d,i)=>`<div class="row"><div><b>${esc(d.n)}</b> <span class="badge ${d.s}">${L[d.s]}</span></div><label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">${d.s==='none'?'Ajouter':'Remplacer'}<input type="file" data-doc="${i}" accept=".pdf,image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`).join('')}</div><p class="note">Un nouveau document repasse en vérification par l'équipe Lissane.</p>`;
+  } else if(D.live){
+    const f=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+    h=`<p style="margin:0 0 12px">Tarif : <b>${eur(D.price)} / heure</b>. Votre part vous est versée 7 jours après chaque cours, commission Lissane déduite.</p><div class="rows">${D.gains.map(g=>`<div class="row"><span>${esc(g.n)} · ${f(g.d)} · ${g.m} min<br><span class="note">Payé ${eur(g.prix)} par l'élève</span></span><span style="text-align:right"><b>${eur(g.net)}</b><br><span class="note">${g.verse?(g.net>0?'Versé le '+f(g.verse):'Remboursé à l\'élève'):'Versement prévu le '+f(g.d+g.m*6e4+7*864e5)}</span></span></div>`).join('')||'<p>Aucun cours payé pour le moment.</p>'}</div>`;
   } else {
     h=`<p style="margin:0 0 12px">Tarif : <b>${eur(D.price)} / heure</b>. Versement le 5 de chaque mois.</p><div class="rows">${D.paid.map(([n,m])=>`<div class="row"><span>${esc(n)} · ${m} min</span><b>${eur(D.price*m/60)}</b></div>`).join('')}<div class="row" style="background:var(--card)"><b>Total du mois</b><b>${eur(earn)}</b></div></div>`;
   }
@@ -614,7 +642,6 @@ document.addEventListener('click',e=>{
   if(b.dataset.dt){D.dtab=b.dataset.dt;saveD();drawDash()}
   else if(b.dataset.slot){const id=b.dataset.slot;D.avail[id]?delete D.avail[id]:D.avail[id]=1;saveD();drawDash()}
   else if(b.dataset.cancel){const id=b.dataset.cancel;delete D.books[id];D.avail[id]=1;saveD();drawDash()}
-  else if(b.dataset.visio){openRoom(D.books[b.dataset.visio])}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button.th');if(!b)return;if(b.dataset.kind==='prof'){D.cur=b.dataset.th;saveD();drawDash()}else{E.cur=b.dataset.th;saveE();drawStudent()}});
 document.addEventListener('submit',e=>{const k=e.target.dataset&&e.target.dataset.send;if(!k)return;e.preventDefault();const t=$('mt-'+k).value.trim(),f=$('mf-'+k).files[0];if(!t&&!f)return;const S=k==='prof'?D:E;(S.msgs[S.cur]=S.msgs[S.cur]||[]).push({from:k,t:t||'Fichier joint',file:f?f.name:'',ts:Date.now()});if(k==='prof'){saveD();drawDash()}else{saveE();drawStudent()}const m=$('msgs-'+k);if(m)m.scrollTop=m.scrollHeight});
@@ -628,7 +655,7 @@ if(!E){const t=new Date();const past=k=>{const d=new Date(t);d.setDate(d.getDate
  lessons:[{n:'Amina',l:'Arabe',d:past(9),h:18,lab:"Échange découverte gratuit, 30 min",m:30,price:0},{n:'Amina',l:'Arabe',d:past(5),h:18,lab:'60 min',m:60,price:18},{n:'Amina',l:'Arabe',d:past(2),h:18,lab:'60 min',m:60,price:18}],
  notes:{Amina:"Très bons progrès sur la lecture. À travailler : les voyelles longues."}}}
 if(!E.msgs){const n=Date.now();E.msgs={Amina:[{from:'eleve',t:'Bonjour Amina, j\'aimerais travailler surtout la lecture.',ts:n-86400e3*3},{from:'prof',t:'Bonjour ! Bien noté. Voici les exercices de la semaine : lecture des lettres ب ت ث.',file:'exercices-semaine-2.pdf',ts:n-86400e3*2}]};E.cur='Amina';E.rem={mail24:1,sms1:0,push15:1}}
-const saveE=()=>{if(E.live)return;try{localStorage.setItem('lissane-eleve',JSON.stringify(E))}catch(e){}};
+const saveE=()=>{if(E.live){try{localStorage.setItem('lissane-fav',JSON.stringify(E.fav))}catch(e){}return}try{localStorage.setItem('lissane-eleve',JSON.stringify(E))}catch(e){}};
 const GOALS={'Parler au quotidien':['Conversation','Darija','Voyage'],'Préparer un examen':['DELF','TOEIC','Goethe','JLPT'],'Langue pour le travail':['Anglais pro','Entretiens'],'Voyage':['Voyage','Conversation'],'Cours pour un enfant':['Enfants'],'Lire et écrire':['Arabe littéraire','Kanji','Grammaire','Coran']};
 const LV={'Grand débutant':'Débutants','Débutant':'Débutants','Intermédiaire':'Intermédiaire et avancé','Avancé':'Intermédiaire et avancé'};
 const TIMES={matin:h=>h<12,'après-midi':h=>h>=12&&h<18,soir:h=>h>=18};
@@ -645,8 +672,12 @@ function matches(){
     return{t,i,s,why}}).filter(Boolean).sort((a,b)=>b.s-a.s);
 }
 const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+// lien vers Google Agenda, et ce que le prof a laissé après le cours
+const agenda=l=>{const f=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');return`<a class="btn alt" target="_blank" rel="noopener" style="color:var(--ink);display:inline-flex;align-items:center;text-decoration:none" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent('Cours Lissane avec '+l.n)}&amp;dates=${f(l.d)}/${f(l.d+l.m*6e4)}&amp;details=${encodeURIComponent('Rejoindre la visio : '+ORIGIN)}">Ajouter à Google Agenda</a>`};
+const suite=l=>l.devoirs||(l.voc&&l.voc.length)?`<details style="flex-basis:100%"><summary style="cursor:pointer;font-weight:600;min-height:32px">Devoirs et vocabulaire</summary>${l.devoirs?`<p style="white-space:pre-wrap;margin:8px 0" dir="auto">${esc(l.devoirs)}</p>`:''}${(l.voc||[]).map(v=>`<div class="vrow" style="border-color:var(--line)"><span class="ar" dir="auto">${esc(v.a)}</span><span dir="auto">${esc(v.b)}</span></div>`).join('')}</details>`:'';
 function drawStudent(){
-  const now=Date.now(),up=E.lessons.filter(l=>l.d>now),pastL=E.lessons.filter(l=>l.d<=now),hrs=pastL.reduce((a,l)=>a+l.m,0)/60;
+  if(!E.live&&location.protocol==='https:'){$('sKpis').innerHTML=$('sTabs').innerHTML='';$('sPanel').innerHTML='<p>Chargement…</p>';return}
+  const now=Date.now(),fin=l=>l.d+l.m*6e4,up=E.lessons.filter(l=>fin(l)>now),pastL=E.lessons.filter(l=>fin(l)<=now),hrs=pastL.reduce((a,l)=>a+l.m,0)/60;
   $('sKpis').innerHTML=[[up.length,'cours à venir'],[pastL.length,'cours suivis'],[hrs.toLocaleString('fr-FR')+' h','de pratique'],[E.fav.length,'profs favoris']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   const T=[['find','Trouver mon prof'],['cours','Mes cours'],['profs','Mes profs'],['prog','Mes progrès'],['pay','Paiements'],['msg','Messages']];
   $('sTabs').innerHTML=T.map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${E.tab===k}">${l}</button>`).join('');
@@ -658,12 +689,12 @@ function drawStudent(){
     <div class="quiz"><label>Quelle langue ?<select id="qLang">${opt(LANGS,q.lang)}</select></label><label>Votre objectif<select id="qGoal">${opt(Object.keys(GOALS),q.goal)}</select></label><label>Votre niveau<select id="qLevel">${opt(Object.keys(LV),q.level)}</select></label><label>Budget max / heure<select id="qBudget">${['15','20','25','30','40'].map(b=>`<option value="${b}"${b===q.budget?' selected':''}>${b} €</option>`).join('')}</select></label><label>Moment préféré<select id="qTime">${opt(Object.keys(TIMES),q.time)}</select></label></div>
     <div class="match">${res.length?res.map((r,k)=>`<article><header style="display:flex;gap:12px;align-items:center">${av(r.t,r.i)}<div style="flex:1"><h3 style="font-size:20px">${esc(r.t.n)}</h3><div class="note">${esc(r.t.l)} · ${esc(r.t.p)} € / h</div></div><button type="button" class="fav" data-fav="${esc(r.t.n)}" aria-label="${E.fav.includes(r.t.n)?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${E.fav.includes(r.t.n)}">${E.fav.includes(r.t.n)?'♥':'♡'}</button></header><div class="score">${r.s} % compatible${k===0?' · Meilleur choix':''}</div><ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><div class="acts"><button class="btn alt" type="button" data-pro="${r.i}" style="color:var(--ink)">Profil</button><button class="btn" type="button" data-i="${r.i}">Réserver</button></div></article>`).join(''):'<p>Aucun prof ne correspond. Essayez un budget plus élevé ou une autre langue.</p>'}</div>`;
   } else if(E.tab==='msg'){
-    const names=[...new Set(Object.keys(E.msgs).concat(E.lessons.map(l=>l.n),E.fav))];if(!E.cur)E.cur=names[0];
+    const names=E.live?Object.keys(E.msgs):[...new Set(Object.keys(E.msgs).concat(E.lessons.map(l=>l.n),E.fav))];if(!E.cur)E.cur=names[0];if(E.live)msgLu('eleve');
     h=names.length?chatUI(E.msgs,names,E.cur,'eleve','Joindre un fichier','eleve'):'<p>Pas encore de conversation. Contactez un prof depuis son profil.</p>';saveE();
   } else if(E.tab==='cours'){
-    const row=(l,isUp)=>`<div class="row"><div><b>${esc(l.n)}</b> · ${esc(l.l)}<br><span class="note">${fmt(l)} · ${esc(l.lab)}</span></div>${isUp?`<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-join>Rejoindre la visio</button>${E.live&&l.price>0&&!l.paye?`<span class="badge wait">À payer</span><button class="btn mini" type="button" data-pay="${l.id}">Payer</button>`:''}<button class="btn alt" type="button" data-scancel="${l.d}" style="color:var(--ink)">Annuler</button></div>`:`<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge ok2">Terminé</span>${disputeBadge(l)}</span>`}</div>`;
+    const row=(l,isUp)=>`<div class="row"><div><b>${esc(l.n)}</b> · ${esc(l.l)}<br><span class="note">${fmt(l)} · ${esc(l.lab)}</span></div>${isUp?`<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${E.live&&(!l.price||l.paye)?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:''}${E.live&&l.price>0&&!l.paye?`<span class="badge wait">À payer</span><button class="btn mini" type="button" data-pay="${l.id}">Payer</button>`:''}${l.d<=now?'':E.live&&l.price>0&&l.paye?((E.disputes||[]).some(x=>x.key===l.id&&x.statut==='ouvert')?'<span class="badge wait">Rétractation demandée</span>':`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`):`<button class="btn alt" type="button" data-scancel="${l.d}" style="color:var(--ink)">Annuler</button>`}</div>`:`<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${E.live&&l.price>0&&!l.paye?'<span class="badge none">Non payé</span>':`<span class="badge ok2">Terminé</span>${E.live&&!E.avis.includes(l.id)?`<button class="btn mini" type="button" data-avis="${l.id}">Donner mon avis</button>`:''}${disputeBadge(l)}`}</span>`}${suite(l)}</div>`;
     const nu=up.slice().sort((a,b)=>a.d-b.d)[0];
-    h=remindUI(E.rem,'eleve',nu?fmt(nu)+' avec '+nu.n:'')+`<h3 style="margin:0 0 10px">À venir</h3><div class="rows">${up.length?up.sort((a,b)=>a.d-b.d).map(l=>row(l,1)).join(''):'<p class="note">Aucun cours prévu. Réservez depuis « Trouver mon prof ».</p>'}</div><h3 style="margin:20px 0 10px">Passés</h3><div class="rows">${pastL.sort((a,b)=>b.d-a.d).map(l=>row(l,0)).join('')||'<p class="note">Pas encore de cours.</p>'}</div>`;
+    h=remindUI(E.rem,'eleve',nu?fmt(nu)+' avec '+nu.n:'')+(E.live?forfHTML():'')+`<h3 style="margin:0 0 10px">À venir</h3><div class="rows">${up.length?up.sort((a,b)=>a.d-b.d).map(l=>row(l,1)).join(''):'<p class="note">Aucun cours prévu. Réservez depuis « Trouver mon prof ».</p>'}</div><h3 style="margin:20px 0 10px">Passés</h3><div class="rows">${pastL.sort((a,b)=>b.d-a.d).map(l=>row(l,0)).join('')||'<p class="note">Pas encore de cours.</p>'}</div>`;
   } else if(E.tab==='profs'){
     const names=[...new Set(E.lessons.map(l=>l.n).concat(E.fav))];
     h=names.length?`<div class="stu">${names.map(n=>{const i=all().findIndex(t=>t.n===n),t=all()[i];if(!t)return'';const c=E.lessons.filter(l=>l.n===n&&l.d<=now).length;return`<article><header style="display:flex;gap:12px;align-items:center">${av(t,i)}<div style="flex:1"><b style="font:700 20px Outfit,sans-serif">${esc(n)}</b><div class="note">${esc(t.l)} · ${c} cours suivis</div></div><button type="button" class="fav" data-fav="${esc(n)}" aria-label="${E.fav.includes(n)?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${E.fav.includes(n)}">${E.fav.includes(n)?'♥':'♡'}</button></header>${E.notes[n]?`<p style="margin:0"><b>Note du prof :</b> ${esc(E.notes[n])}</p>`:''}<div class="acts"><button class="btn alt" type="button" data-pro="${i}" style="color:var(--ink)">Profil</button><button class="btn" type="button" data-i="${i}">Réserver à nouveau</button></div></article>`}).join('')}</div>`:'<p>Vous n\'avez pas encore de prof. Commencez par « Trouver mon prof ».</p>';
@@ -671,8 +702,8 @@ function drawStudent(){
     const goalH=20,pct=Math.min(100,Math.round(hrs/goalH*100));
     h=`<p style="margin:0 0 6px"><b>Objectif :</b> ${esc(E.q.goal)} en ${esc(E.q.lang)} · niveau ${esc(E.q.level.toLowerCase())}</p><p class="note" style="margin:0 0 12px">${hrs.toLocaleString('fr-FR')} h de pratique sur ${goalH} h pour passer au niveau suivant</p><div class="bar2"><i style="width:${pct}%"></i></div><h3 style="margin:20px 0 10px">Ce que disent vos profs</h3>${Object.entries(E.notes).map(([n,x])=>`<div class="row"><span><b>${esc(n)}</b> : ${esc(x)}</span></div>`).join('')||'<p class="note">Pas encore de retour.</p>'}`;
   } else {
-    const paid=E.lessons.filter(l=>l.price>=0);const tot=paid.reduce((a,l)=>a+l.price,0);
-    h=`<div class="rows">${paid.sort((a,b)=>b.d-a.d).map(l=>`<div class="row"><span>${esc(l.n)} · ${new Date(l.d).toLocaleDateString('fr-FR')} · ${esc(l.lab)}</span><b>${l.price?eur(l.price):'Gratuit'}</b></div>`).join('')}<div class="row" style="background:var(--card)"><b>Total</b><b>${eur(tot)}</b></div></div><p class="note">Les factures seront téléchargeables ici une fois le paiement en ligne branché.</p>`;
+    const paid=E.live?E.lessons.filter(l=>!l.f&&l.price>0&&l.paye).concat(FORF.filter(f=>f.paye).map(f=>({n:f.teachers?f.teachers.prenom_affiche:'Prof',d:Date.parse(f.created_at),lab:'forfait de '+f.nb+' cours'+(+f.rembourse?', remboursé en partie':''),price:f.nb*f.prix_unitaire-f.rembourse}))):E.lessons.filter(l=>l.price>=0);const tot=paid.reduce((a,l)=>a+l.price,0);
+    h=`<div class="rows">${paid.sort((a,b)=>b.d-a.d).map(l=>`<div class="row"><span>${esc(l.n)} · ${new Date(l.d).toLocaleDateString('fr-FR')} · ${esc(l.lab)}</span><b>${l.price?eur(l.price):'Gratuit'}</b></div>`).join('')}<div class="row" style="background:var(--card)"><b>Total</b><b>${eur(tot)}</b></div></div>`;
   }
   $('sPanel').innerHTML=h;
 }
@@ -681,60 +712,246 @@ document.addEventListener('click',e=>{
   if(b.dataset.st){E.tab=b.dataset.st;saveE();drawStudent()}
   else if(b.dataset.fav){const n=b.dataset.fav;E.fav=E.fav.includes(n)?E.fav.filter(x=>x!==n):E.fav.concat(n);saveE();drawStudent()}
   else if(b.dataset.scancel){E.lessons=E.lessons.filter(l=>String(l.d)!==b.dataset.scancel);saveE();drawStudent()}
-  else if(b.hasAttribute('data-join')){b.textContent='Visio à brancher';b.disabled=true}
 });
 document.addEventListener('change',e=>{const m={qLang:'lang',qGoal:'goal',qLevel:'level',qBudget:'budget',qTime:'time'}[e.target.id];if(m){E.q[m]=e.target.value;saveE();drawStudent()}});
-// live classroom
-const RM={tab:'chat',chat:[],voc:[],notes:'',hw:'',files:[],who:'Sarah',left:3600,timer:null,tool:'pen',col:'#10211f'};
-function openRoom(n){RM.who=n||'Sarah';RM.chat=[{f:'eleve',t:'Bonjour ! Je suis prête.'}];RM.voc=[{a:'كِتاب',b:'livre'},{a:'قَلَم',b:'stylo'}];RM.notes='';RM.hw='';RM.files=[];RM.left=3600;location.hash='salle-de-cours'}
-function drawRoom(){
-  $('rTitle').textContent='Cours avec '+RM.who;$('vStuF').textContent=RM.who[0];$('vStuT').textContent=RM.who+' (élève)';
-  const T=[['chat','Discussion'],['voc','Vocabulaire'],['docs','Documents'],['notes','Notes'],['hw','Devoirs']];
-  $('rTabs').innerHTML=T.map(([k,l])=>`<button type="button" data-rt="${k}" aria-pressed="${RM.tab===k}">${l}</button>`).join('');
-  let h='';
-  if(RM.tab==='chat')h=`<div style="display:grid;gap:6px">${RM.chat.map(m=>`<div class="bub ${m.f==='prof'?'me':''}">${esc(m.t)}</div>`).join('')}</div><form id="rChatF" style="display:flex;gap:6px"><label class="sr" for="rChat">Message</label><input id="rChat" style="flex:1" placeholder="Écrire dans le chat…"><button class="btn" type="submit">Envoyer</button></form>`;
-  else if(RM.tab==='voc')h=`<p class="note" style="margin:0">Les mots ajoutés ici sont envoyés à l'élève à la fin du cours.</p><form id="rVocF" class="voc"><label class="sr" for="rVa">Mot</label><input id="rVa" placeholder="Mot (arabe…)" dir="auto"><label class="sr" for="rVb">Traduction</label><input id="rVb" placeholder="Traduction"><button class="btn" type="submit">Ajouter</button></form>${RM.voc.map((v,i)=>`<div class="vrow"><span class="ar" dir="auto">${esc(v.a)}</span><span>${esc(v.b)}</span><button type="button" class="link" data-vdel="${i}">Retirer</button></div>`).join('')}`;
-  else if(RM.tab==='docs')h=`<p class="note" style="margin:0">Partagez un PDF, une image ou un audio avec l'élève pendant le cours.</p><label class="btn alt" style="display:inline-flex;align-items:center;justify-content:center;color:#10211f;cursor:pointer;position:relative">Partager un document<input type="file" id="rFile" style="position:absolute;opacity:0;width:1px;height:1px"></label>${RM.files.map(f=>`<div class="vrow"><span>${esc(f)}</span><span class="badge ok2">Partagé</span></div>`).join('')||'<p class="note">Aucun document partagé.</p>'}`;
-  else if(RM.tab==='notes')h=`<label for="rNotes"><b>Notes privées du prof</b><br><span class="note">L'élève ne les voit pas. Elles s'ajoutent à sa fiche dans « Mes élèves ».</span></label><textarea id="rNotes" rows="10">${esc(RM.notes)}</textarea>`;
-  else h=`<label for="rHw"><b>Devoirs pour le prochain cours</b><br><span class="note">Envoyés à l'élève dans sa messagerie quand vous terminez le cours.</span></label><textarea id="rHw" rows="8">${esc(RM.hw)}</textarea>`;
-  $('rBody').innerHTML=h;
-  sizeWB();
-  if(!RM.timer)RM.timer=setInterval(()=>{if(document.body.dataset.view!=='room')return;RM.left=Math.max(0,RM.left-1);$('rTimer').textContent=String(Math.floor(RM.left/60)).padStart(2,'0')+':'+String(RM.left%60).padStart(2,'0')},1000);
+// ===== Salle de cours : visio, tableau et discussion en direct =====
+// La vidéo va directement d'un ordinateur à l'autre. Supabase sert à se trouver et à partager tableau et messages.
+var RM=null;
+const wb=$('wb'),ctx=wb.getContext('2d');
+const rState=t=>{$('rState').textContent=t};
+const rWait=(t,face)=>{const w=$('vWait');w.hidden=!t;w.innerHTML=t?(face?`<div class="face">${esc(face)}</div>`:'')+`<div>${esc(t)}</div>`:''};
+const rSend=(R,m)=>{if(R.ch&&R.ok)R.ch.send({type:'broadcast',event:'m',payload:Object.assign({},m,{sid:R.sid,prof:R.prof})})};
+const goRoom=id=>{try{sessionStorage.setItem('lissane-salle',id)}catch(e){}if(location.hash==='#salle-de-cours')startRoom(id);else location.hash='salle-de-cours'};
+async function rMedia(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return null;
+  const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true},g=c=>navigator.mediaDevices.getUserMedia(c);
+  try{return await g({audio,video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}})}catch(e){}
+  try{return await g({audio})}catch(e){}
+  try{return await g({video:true})}catch(e){return null}
 }
-// whiteboard
-const wb=$('wb'),ctx=wb.getContext('2d');let drawing=false,img=null;
-function sizeWB(){const w=wb.clientWidth;if(!w||wb.width===w)return;img=wb.width?ctx.getImageData(0,0,wb.width,wb.height):null;wb.width=w;wb.height=340;if(img)ctx.putImageData(img,0,0)}
-const wbRO=new ResizeObserver(sizeWB);wbRO.observe(wb);
-const pt=e=>{const r=wb.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-wb.addEventListener('pointerdown',e=>{drawing=true;wb.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)});
-wb.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pt(e);ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=RM.tool==='erase'?'destination-out':'source-over';ctx.lineWidth=RM.tool==='erase'?24:3;ctx.strokeStyle=RM.col;ctx.lineTo(x,y);ctx.stroke()});
-wb.addEventListener('pointerup',()=>{drawing=false});
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!b.closest('#room'))return;
-  if(b.dataset.rt){RM.tab=b.dataset.rt;drawRoom()}
-  else if(b.dataset.tool){RM.tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
-  else if(b.dataset.col){RM.col=b.dataset.col;RM.tool='pen';document.querySelectorAll('[data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool==='pen'))}
-  else if(b.id==='wbClear')ctx.clearRect(0,0,wb.width,wb.height);
-  else if(b.id==='wbText'){const t=(RM.voc[RM.voc.length-1]||{}).a||'مرحبا';ctx.globalCompositeOperation='source-over';ctx.fillStyle=RM.col;ctx.font='bold 40px sans-serif';ctx.fillText(t,30+Math.random()*(wb.width-200),60+Math.random()*220)}
-  else if(b.id==='cMic'||b.id==='cCam'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=(b.id==='cMic'?'Micro':'Caméra')+(on?'':' coupé');if(b.id==='cCam')$('vProf').classList.toggle('off',!on)}
-  else if(b.id==='cShare'||b.id==='cRec'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.style.background=on?'#0f8a5f':'#1d4f50';b.textContent=b.id==='cShare'?(on?'Écran partagé':"Partager l'écran"):(on?'Enregistrement…':'Enregistrer')}
-  else if(b.dataset.vdel){RM.voc.splice(+b.dataset.vdel,1);drawRoom()}
+async function startRoom(id){
+  leaveRoom();
+  const jeton=startRoom.n=(startRoom.n||0)+1,ici=()=>jeton===startRoom.n&&location.hash==='#salle-de-cours';
+  $('rTitle').textContent='Salle de cours';$('rTimer').textContent='';$('rTabs').innerHTML='';$('rBody').innerHTML='';rWait('Ouverture de la salle…');rState('');
+  const stop=m=>{if(!ici())return;rWait(m);rState('')};
+  if(!LIVE||!SES)return stop('Connectez-vous pour entrer dans la salle.');
+  const {data:l,error}=await sb.from('lessons').select('id,starts_at,duree_min,prix,paye,statut,devoirs,vocabulaire,teacher_id,student_id,teachers(prenom_affiche),profiles!lessons_student_id_fkey(prenom)').eq('id',id).single();
+  if(!ici())return;
+  if(error||!l)return stop('Ce cours est introuvable. Revenez à votre espace.');
+  if(l.statut==='annule')return stop('Ce cours a été annulé.');
+  if(+l.prix>0&&!l.paye)return stop("Ce cours n'est pas encore payé. La salle s'ouvre dès que le paiement est reçu.");
+  const start=Date.parse(l.starts_at),end=start+l.duree_min*6e4;
+  if(Date.now()>end+36e5)return stop('Ce cours est terminé.');
+  const prof=l.teacher_id===SES.uid,other=(prof?l.profiles&&l.profiles.prenom:l.teachers&&l.teachers.prenom_affiche)||(prof?'Élève':'Prof');
+  const R=RM={id:l.id,prof,other,eleve:l.student_id,start,end,tab:'chat',chat:[],voc:Array.isArray(l.vocabulaire)?l.vocabulaire:[],hw:l.devoirs||'',notes:'',files:[],tool:'pen',col:'#10211f',
+    sid:crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now(),peer:null,traits:[],q:Promise.resolve(),mic:true,cam:true,essais:0};
+  $('rTitle').textContent='Cours avec '+other;$('vRemoteT').textContent=other;$('cEnd').textContent=prof?'Terminer le cours':'Quitter';
+  $('cShare').hidden=!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);$('cSon').hidden=true;
+  ['cMic','cCam'].forEach(k=>rBtn(k,true));$('cShare').textContent="Partager l'écran";$('cShare').style.background='#1d4f50';
+  rTools();rDraw();drawSide();rTick();R.timer=setInterval(rTick,1000);
+  if(prof)sb.from('student_notes').select('note').eq('teacher_id',SES.uid).eq('student_id',R.eleve).maybeSingle().then(({data})=>{if(data&&RM===R&&!R.notes){R.notes=data.note||'';if(R.tab==='notes')drawSide()}});
+  rWait('Autorisez la caméra et le micro pour commencer.');
+  const [flux,ice]=await Promise.all([rMedia(),rIce(l.id)]);
+  if(RM!==R){if(flux)flux.getTracks().forEach(t=>t.stop());return}
+  R.flux=flux;R.ice=ice;$('vLocal').srcObject=flux;
+  if(!flux||!flux.getAudioTracks().length){R.mic=false;rBtn('cMic',false)}
+  if(!flux||!flux.getVideoTracks().length){R.cam=false;rBtn('cCam',false)}
+  $('vSelf').classList.toggle('off',!R.cam);
+  if(!flux)R.alerte="Caméra et micro bloqués : autorisez-les dans votre navigateur, puis rechargez la page.";
+  rAttend(R);
+  await sb.realtime.setAuth();if(RM!==R)return;
+  R.ch=sb.channel('cours:'+l.id,{config:{private:true,broadcast:{self:false}}});
+  R.ch.on('broadcast',{event:'m'},({payload})=>rMsg(R,payload)).subscribe(s=>{
+    if(RM!==R)return;
+    if(s==='SUBSCRIBED'){R.ok=true;rState(R.alerte||'');rSend(R,{t:'hi'})}
+    else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){R.ok=false;rState('Connexion à la salle perdue, nouvel essai…')}
+  });
+}
+async function rIce(id){try{const d=await fn({action:'ice',lesson_id:id});if(d&&d.iceServers)return d.iceServers}catch(e){}return[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]}
+const rAttend=R=>rWait(R.other+" n'est pas encore là. La vidéo démarre dès son arrivée.",R.other[0]);
+const rTrack=(R,k)=>k==='video'&&R.ecran?R.ecran.getVideoTracks()[0]:(R.flux&&R.flux.getTracks().find(t=>t.kind===k))||null;
+function rClose(R){if(R.pc){R.pc.ontrack=R.pc.onicecandidate=R.pc.onconnectionstatechange=null;R.pc.close();R.pc=null}R.dc=null;$('vRemote').srcObject=null}
+// le prof envoie toujours l'offre, l'élève répond
+function rConnect(R){
+  rClose(R);R.essais=0;const pc=R.pc=new RTCPeerConnection({iceServers:R.ice}),rs=new MediaStream();
+  R.q=Promise.resolve();rWait('Connexion avec '+R.other+'…',R.other[0]);
+  pc.ontrack=e=>{rs.addTrack(e.track);const v=$('vRemote');if(v.srcObject!==rs)v.srcObject=rs;v.play().then(()=>{$('cSon').hidden=true},()=>{$('cSon').hidden=false})};
+  pc.onicecandidate=e=>{if(e.candidate)rSend(R,{t:'ice',c:e.candidate.toJSON()})};
+  pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;
+    if(s==='connected'){R.essais=0;rState(R.alerte||'Connecté');rWait(R.pCam===false?R.other+' a coupé sa caméra':'',R.other[0]);rSend(R,{t:'etat',cam:R.cam||!!R.ecran})}
+    else if(s==='disconnected')rState('Connexion instable…');
+    else if(s==='failed'){if(R.essais++<3){rState('Connexion coupée, nouvel essai…');R.prof?rOffer(R,true):rSend(R,{t:'relance'})}
+      else{rState('');rWait('La vidéo ne passe pas sur ce réseau. Essayez un autre Wi-Fi ou la 4G. Le tableau et la discussion continuent de marcher.')}}};
+  R.dc=pc.createDataChannel('fichiers',{negotiated:true,id:1});R.dc.binaryType='arraybuffer';rFichiers(R,R.dc);
+  if(R.prof){for(const k of['audio','video']){const t=pc.addTransceiver(k,{direction:'sendrecv'});t.sender.replaceTrack(rTrack(R,k)).catch(()=>{})}rOffer(R)}
+}
+function rOffer(R,iceRestart){const pc=R.pc;R.q=R.q.then(async()=>{if(R.pc!==pc)return;await pc.setLocalDescription(await pc.createOffer({iceRestart:!!iceRestart}));rSend(R,{t:'sdp',d:pc.localDescription.toJSON()})}).catch(e=>console.warn('offre',e))}
+function rMsg(R,m){
+  if(RM!==R||!m||!m.sid)return;
+  if(m.prof===R.prof){if(m.t==='hi'&&m.sid!==R.sid){leaveRoom();rWait('Cette salle est ouverte dans une autre fenêtre ou sur un autre appareil.')}return}
+  if(m.t==='hi'){
+    const nouveau=m.sid!==R.peer;R.peer=m.sid;
+    if(!m.re){rSend(R,{t:'hi',re:true});rSync(R)}
+    if(nouveau||!R.pc||['failed','closed'].includes(R.pc.connectionState))rConnect(R);
+    return;
+  }
+  if(m.sid!==R.peer)return;
+  const pc=R.pc;
+  if(m.t==='sdp'&&pc)R.q=R.q.then(async()=>{if(R.pc!==pc)return;await pc.setRemoteDescription(m.d);
+    if(m.d.type==='offer'){for(const t of pc.getTransceivers()){t.direction='sendrecv';await t.sender.replaceTrack(rTrack(R,t.receiver.track.kind))}
+      await pc.setLocalDescription(await pc.createAnswer());rSend(R,{t:'sdp',d:pc.localDescription.toJSON()})}}).catch(e=>console.warn('sdp',e));
+  else if(m.t==='ice'&&pc)R.q=R.q.then(()=>pc.addIceCandidate(m.c)).catch(()=>{});
+  else if(m.t==='relance'&&R.prof&&pc)rOffer(R,true);
+  else if(m.t==='etat'){R.pCam=m.cam;if(pc&&pc.connectionState==='connected')rWait(m.cam?'':R.other+' a coupé sa caméra',R.other[0])}
+  else if(m.t==='bye'){R.peer=null;R.pCam=undefined;rClose(R);rWait(m.fin?'Le prof a terminé le cours. Les devoirs et le vocabulaire sont dans « Mes cours ».':R.other+' a quitté la salle.',R.other[0]);rState('')}
+  else if(m.t==='chat'){R.chat.push({p:m.prof,t:String(m.x||'').slice(0,2000)});if(R.tab!=='chat')R.nonlu=(R.nonlu||0)+1;drawSide()}
+  else if(m.t==='trait')rTrait(R,m);
+  else if(m.t==='clear'){R.traits=[];rDraw()}
+  else if(m.t==='sync'){
+    if(m.chat&&m.chat.length>R.chat.length)R.chat=m.chat.map(x=>({p:!!x.p,t:String(x.t)}));
+    if(m.voc&&!R.prof)R.voc=m.voc;if(m.hw!==undefined&&!R.prof)R.hw=m.hw;
+    if(m.traits){const ids=new Set(R.traits.map(x=>x.id));m.traits.forEach(x=>{if(!ids.has(x.id))R.traits.push(x)});rDraw()}
+    drawSide();
+  }
+}
+function rSync(R){rSend(R,Object.assign({t:'sync',chat:R.chat},R.prof?{voc:R.voc,hw:R.hw}:{}));for(let i=0;i<R.traits.length;i+=25)rSend(R,{t:'sync',traits:R.traits.slice(i,i+25)})}
+function leaveRoom(fin){
+  const R=RM;if(!R)return;rSend(R,{t:'bye',fin:!!fin});RM=null;clearInterval(R.timer);clearTimeout(R.save);if(R.aSauver)rSave(R);
+  rClose(R);[R.flux,R.ecran].forEach(f=>f&&f.getTracks().forEach(t=>t.stop()));$('vLocal').srcObject=null;
+  if(R.ch){const ch=R.ch;setTimeout(()=>sb.removeChannel(ch),300)}
+  R.files.forEach(f=>f.url&&setTimeout(()=>URL.revokeObjectURL(f.url),6e4));
+}
+addEventListener('pagehide',()=>{if(RM)rSend(RM,{t:'bye'})});
+function rTick(){
+  const R=RM;if(!R)return;const n=Date.now(),f=s=>{s=Math.max(0,Math.floor(s/1000));const h=Math.floor(s/3600);return(h?h+' h ':'')+String(Math.floor(s%3600/60)).padStart(2,'0')+(h?'':':'+String(s%60).padStart(2,'0'))};
+  $('rTimer').textContent=n<R.start?(R.start-n>864e5?'Cours le '+new Date(R.start).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}):'Début dans '+f(R.start-n)):n<R.end?f(R.end-n):'Temps écoulé';
+}
+function rBtn(id,on){const b=$(id);b.setAttribute('aria-pressed',on);b.textContent=(id==='cMic'?'Micro':'Caméra')+(on?'':id==='cMic'?' coupé':' coupée')}
+async function rShare(R,on){
+  if(on){let s;try{s=await navigator.mediaDevices.getDisplayMedia({video:true})}catch(e){return}
+    if(RM!==R){s.getTracks().forEach(t=>t.stop());return}R.ecran=s;const t=s.getVideoTracks()[0];t.contentHint='detail';t.onended=()=>{if(RM===R&&R.ecran===s)rShare(R,false)}}
+  else{const s=R.ecran;R.ecran=null;if(s)s.getTracks().forEach(t=>t.stop())}
+  const tr=R.pc&&R.pc.getTransceivers().find(t=>t.receiver.track.kind==='video');if(tr)await tr.sender.replaceTrack(rTrack(R,'video')).catch(()=>{});
+  $('vLocal').srcObject=R.ecran||R.flux;$('vSelf').classList.toggle('ecran',!!R.ecran);$('vSelf').classList.toggle('off',!R.ecran&&!R.cam);
+  $('cShare').textContent=R.ecran?'Arrêter le partage':"Partager l'écran";$('cShare').style.background=R.ecran?'#0f8a5f':'#1d4f50';
+  rSend(R,{t:'etat',cam:R.cam||!!R.ecran});
+}
+// enregistrement du vocabulaire, des devoirs et des notes (prof)
+async function rSave(R){
+  R.aSauver=false;if(!R.prof)return;
+  const a=await sb.from('lessons').update({devoirs:R.hw.trim()||null,vocabulaire:R.voc}).eq('id',R.id);
+  const b=R.notesMod?await sb.from('student_notes').upsert({teacher_id:SES.uid,student_id:R.eleve,note:R.notes,updated_at:new Date().toISOString()}):{};
+  if(RM===R&&(a.error||b.error))rState("Vos notes n'ont pas pu être enregistrées. Vérifiez votre connexion.");
+}
+const rLater=R=>{R.aSauver=true;clearTimeout(R.save);R.save=setTimeout(()=>{rSave(R);rSend(R,{t:'sync',voc:R.voc,hw:R.hw})},900)};
+// documents : envoyés directement à l'autre personne, sans passer par un serveur
+const MAXF=25*1048576;
+function rFichiers(R,dc){let cur=null;
+  dc.onmessage=e=>{
+    if(typeof e.data==='string'){let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.f&&m.size>0&&m.size<=MAXF)cur={n:String(m.f).slice(0,120),size:m.size,got:0,parts:[]};return}
+    if(!cur)return;cur.parts.push(e.data);cur.got+=e.data.byteLength;if(cur.got>cur.size){cur=null;return}
+    if(cur.got===cur.size){R.files.push({n:cur.n,url:URL.createObjectURL(new Blob(cur.parts,{type:'application/octet-stream'}))});cur=null;if(R.tab!=='docs')R.nonvu=(R.nonvu||0)+1;drawSide()}};
+}
+async function rEnvoi(R,file){
+  const dc=R.dc,it={n:file.name,etat:'Envoi…'};
+  if(file.size>MAXF){R.files.push({n:file.name,etat:'Trop lourd (25 Mo maximum)'});return drawSide()}
+  if(!file.size||!dc||dc.readyState!=='open'){R.files.push({n:file.name,etat:R.other+" n'est pas connecté"});return drawSide()}
+  R.files.push(it);drawSide();
+  R.envoi=(R.envoi||Promise.resolve()).then(async()=>{const buf=await file.arrayBuffer();dc.send(JSON.stringify({f:file.name,size:buf.byteLength}));
+    for(let i=0;i<buf.byteLength;i+=16384){while(dc.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,30));dc.send(buf.slice(i,i+16384))}it.etat='Envoyé'}).catch(()=>{it.etat='Envoi interrompu'}).then(()=>{if(RM===R)drawSide()});
+}
+function drawSide(){
+  const R=RM;if(!R)return;const act=document.activeElement,keep={};$('rBody').querySelectorAll('input:not([type=file]),textarea').forEach(e=>keep[e.id]=[e.value,e.selectionStart]);const foc=act&&act.closest('#rBody')?act.id:'';
+  const T=[['chat','Discussion'+(R.nonlu?' ('+R.nonlu+')':'')],['voc','Vocabulaire'],['docs','Documents'+(R.nonvu?' ('+R.nonvu+')':'')]].concat(R.prof?[['notes','Notes']]:[],[['hw','Devoirs']]);
+  $('rTabs').innerHTML=T.map(([k,l])=>`<button type="button" data-rt="${k}" aria-pressed="${R.tab===k}">${l}</button>`).join('');
+  let h='';
+  if(R.tab==='chat')h=`<div class="rmsgs" id="rMsgs">${R.chat.map(m=>`<div class="bub ${m.p===R.prof?'me':''}" dir="auto">${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">Les messages de cette discussion ne sont pas conservés après le cours.</p>'}</div><form id="rChatF" style="display:flex;gap:6px"><label class="sr" for="rChat">Message</label><input id="rChat" dir="auto" autocomplete="off" maxlength="2000" style="flex:1" placeholder="Écrire un message…"><button class="btn" type="submit">Envoyer</button></form>`;
+  else if(R.tab==='voc')h=`<p class="note" style="margin:0">${R.prof?"L'élève voit ces mots en direct et les retrouve dans « Mes cours ».":'Les mots du cours. Vous les retrouverez dans « Mes cours ».'}</p>${R.prof?'<form id="rVocF" class="voc"><label class="sr" for="rVa">Mot</label><input id="rVa" placeholder="Mot" dir="auto" autocomplete="off"><label class="sr" for="rVb">Traduction</label><input id="rVb" placeholder="Traduction" dir="auto" autocomplete="off"><button class="btn" type="submit">Ajouter</button></form>':''}${R.voc.map((v,i)=>`<div class="vrow"><span class="ar" dir="auto">${esc(v.a)}</span><span dir="auto">${esc(v.b)}</span>${R.prof?`<button type="button" class="link" data-vdel="${i}">Retirer</button>`:''}</div>`).join('')||'<p class="note">Aucun mot pour le moment.</p>'}`;
+  else if(R.tab==='docs')h=`<p class="note" style="margin:0">PDF, image, audio… 25 Mo maximum. Téléchargez les documents reçus avant de quitter : ils ne sont pas conservés.</p><label class="btn alt" style="display:inline-flex;align-items:center;justify-content:center;color:#10211f;cursor:pointer;position:relative">Envoyer un document<input type="file" id="rFile" style="position:absolute;opacity:0;width:1px;height:1px"></label>${R.files.map(f=>`<div class="vrow"><span style="overflow-wrap:anywhere">${esc(f.n)}</span>${f.url?`<a href="${f.url}" download="${esc(f.n)}" style="color:#0f3d3e;font-weight:600">Télécharger</a>`:`<span class="note">${esc(f.etat)}</span>`}</div>`).join('')}`;
+  else if(R.tab==='notes')h=`<label for="rNotes"><b>Notes privées</b><br><span class="note">L'élève ne les voit pas. Elles sont enregistrées dans « Mes élèves ».</span></label><textarea id="rNotes" rows="10" dir="auto">${esc(R.notes)}</textarea>`;
+  else h=R.prof?`<label for="rHw"><b>Devoirs pour le prochain cours</b><br><span class="note">L'élève les retrouve dans « Mes cours ».</span></label><textarea id="rHw" rows="8" dir="auto">${esc(R.hw)}</textarea>`:`<b>Devoirs pour le prochain cours</b><p style="margin:0;white-space:pre-wrap" dir="auto">${R.hw?esc(R.hw):'Pas encore de devoirs.'}</p>`;
+  $('rBody').innerHTML=h;
+  for(const id in keep)if($(id)&&['rChat','rVa','rVb'].includes(id))$(id).value=keep[id][0];
+  if(foc&&$(foc)){$(foc).focus();try{$(foc).setSelectionRange(keep[foc][1],keep[foc][1])}catch(e){}}
+  if($('rMsgs'))$('rMsgs').scrollTop=1e6;
+}
+// tableau blanc partagé (coordonnées communes de 1600 × 900)
+function rSeg(x,p,from){ctx.lineCap=ctx.lineJoin='round';ctx.globalCompositeOperation=x.g?'destination-out':'source-over';ctx.lineWidth=x.g?60:6;ctx.strokeStyle=x.c;ctx.beginPath();const a=from||p[0];ctx.moveTo(a[0],a[1]);p.forEach(q=>ctx.lineTo(q[0],q[1]));ctx.stroke();ctx.globalCompositeOperation='source-over'}
+function rTxt(x){ctx.globalCompositeOperation='source-over';ctx.fillStyle=x.c;ctx.font='bold 72px sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(x.txt,x.x,x.y,1560)}
+function rDraw(){ctx.clearRect(0,0,1600,900);if(RM)RM.traits.forEach(x=>x.txt?rTxt(x):rSeg(x,x.p))}
+function rTrait(R,m){
+  if(m.txt){const x={id:m.id,txt:String(m.txt).slice(0,80),x:+m.x,y:+m.y,c:String(m.c)};R.traits.push(x);return rTxt(x)}
+  if(!Array.isArray(m.p)||!m.p.length)return;let x=R.traits.find(t=>t.id===m.id),from;
+  if(x){from=x.p[x.p.length-1];x.p.push(...m.p)}else R.traits.push(x={id:m.id,g:!!m.g,c:String(m.c),p:m.p.slice()});rSeg(x,m.p,from);
+}
+let trait=null,lot=[],lotT=null;
+const pt=e=>{const r=wb.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1600),Math.round((e.clientY-r.top)/r.height*900)]};
+const vide=()=>{clearTimeout(lotT);lotT=null;if(RM&&trait&&lot.length)rSend(RM,{t:'trait',id:trait.id,g:trait.g,c:trait.c,p:lot});lot=[]};
+wb.addEventListener('pointerdown',e=>{if(!RM)return;try{wb.setPointerCapture(e.pointerId)}catch(x){}const p=pt(e);trait={id:RM.sid.slice(0,8)+Date.now()+Math.random().toString(36).slice(2,5),g:RM.tool==='erase',c:RM.col,p:[p]};RM.traits.push(trait);lot=[p];rSeg(trait,[p])});
+wb.addEventListener('pointermove',e=>{if(!trait||!RM)return;const p=pt(e),a=trait.p[trait.p.length-1];trait.p.push(p);lot.push(p);rSeg(trait,[p],a);if(!lotT)lotT=setTimeout(vide,100)});
+['pointerup','pointercancel'].forEach(k=>wb.addEventListener(k,()=>{vide();trait=null}));
+function rTools(){document.querySelectorAll('#room [data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===RM.tool));document.querySelectorAll('#room [data-col]').forEach(x=>x.setAttribute('aria-pressed',RM.tool==='pen'&&x.dataset.col===RM.col))}
+function rEcrire(R,t){t=t.trim().slice(0,80);if(!t)return;const n=R.traits.filter(x=>x.txt).length,x={id:R.sid.slice(0,8)+Date.now(),txt:t,x:50,y:110+(n%9)*92,c:R.col};R.traits.push(x);rTxt(x);rSend(R,Object.assign({t:'trait'},x))}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.visio){goRoom(b.dataset.visio);return}
+  const R=RM;if(!R||!b.closest('#room'))return;
+  if(b.dataset.rt){R.tab=b.dataset.rt;if(R.tab==='chat')R.nonlu=0;if(R.tab==='docs')R.nonvu=0;drawSide()}
+  else if(b.dataset.tool){R.tool=b.dataset.tool;rTools()}
+  else if(b.dataset.col){R.col=b.dataset.col;R.tool='pen';rTools()}
+  else if(b.id==='wbClear'){R.traits=[];rDraw();rSend(R,{t:'clear'})}
+  else if(b.id==='wbText'){const d=(R.voc[R.voc.length-1]||{}).a||'';$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Écrire au tableau</h2><form id="wbTextF" class="rf"><label class="note" for="wbT">Votre texte, dans la langue du cours</label><input id="wbT" dir="auto" maxlength="80" autocomplete="off" value="${esc(d)}" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Écrire</button></form>`;$('dlg').showModal();$('wbT').select()}
+  else if(b.id==='cMic'||b.id==='cCam'){const k=b.id==='cMic'?'audio':'video',c=k==='audio'?'mic':'cam',t=R.flux&&R.flux.getTracks().find(x=>x.kind===k);
+    if(!t){rState((k==='audio'?'Micro':'Caméra')+' introuvable ou non autorisé. Vérifiez les réglages du navigateur, puis rechargez la page.');return}
+    R[c]=t.enabled=!R[c];rBtn(b.id,R[c]);if(k==='video'&&!R.ecran)$('vSelf').classList.toggle('off',!R.cam);rSend(R,{t:'etat',cam:R.cam||!!R.ecran})}
+  else if(b.id==='cShare')rShare(R,!R.ecran);
+  else if(b.id==='cFull'){const m=$('vMain'),v=$('vRemote');if(document.fullscreenElement)document.exitFullscreen();else if(m.requestFullscreen)m.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
+  else if(b.id==='cSon')$('vRemote').play().then(()=>{b.hidden=true},()=>{});
+  else if(b.dataset.vdel){R.voc.splice(+b.dataset.vdel,1);rLater(R);drawSide()}
   else if(b.id==='cEnd'){
-    const s=D.students.find(x=>x.n===RM.who);if(s){s.done++;if(RM.notes.trim())s.note=(s.note?s.note+'\n':'')+RM.notes.trim()}
-    const parts=[];if(RM.hw.trim())parts.push('Devoirs : '+RM.hw.trim());if(RM.voc.length)parts.push('Vocabulaire du cours : '+RM.voc.map(v=>v.a+' = '+v.b).join(' ; '));
-    if(parts.length)(D.msgs[RM.who]=D.msgs[RM.who]||[]).push({from:'prof',t:parts.join('\n'),file:RM.files.join(', '),ts:Date.now()});
-    saveD();
-    $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Cours terminé</h2><p>Durée : ${Math.round((3600-RM.left)/60)} min avec ${esc(RM.who)}.</p><ul><li>${RM.voc.length} mots de vocabulaire envoyés</li><li>${RM.hw.trim()?'Devoirs envoyés dans la messagerie':'Pas de devoirs donnés'}</li><li>${RM.notes.trim()?'Notes ajoutées à la fiche de l\'élève':'Pas de notes prises'}</li><li>${RM.files.length} document(s) partagé(s)</li></ul><a class="btn" href="#tableau-prof" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Retour au tableau de bord</a>`;
-    $('dlg').showModal();
+    const prof=R.prof;clearTimeout(R.save);if(prof)await rSave(R);leaveRoom(prof);try{sessionStorage.removeItem('lissane-salle')}catch(x){}
+    location.hash=prof?'tableau-prof':'espace-eleve';
+    if(prof)setTimeout(()=>{$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Cours terminé</h2><p>Pour ${esc(R.other)}, dans « Mes cours » : ${R.voc.length} mot${R.voc.length>1?'s':''} de vocabulaire, ${R.hw.trim()?'et les devoirs':'pas de devoirs'}.</p>`;if(!$('dlg').open)$('dlg').showModal()},400);
   }
 });
 document.addEventListener('submit',e=>{
-  if(e.target.id==='rChatF'){e.preventDefault();const v=$('rChat').value.trim();if(v){RM.chat.push({f:'prof',t:v});drawRoom()}}
-  if(e.target.id==='rVocF'){e.preventDefault();const a=$('rVa').value.trim(),b=$('rVb').value.trim();if(a){RM.voc.push({a,b});drawRoom()}}
+  const R=RM,i=e.target.id;if(!R||!['rChatF','rVocF','wbTextF'].includes(i))return;e.preventDefault();
+  if(i==='rChatF'){const v=$('rChat').value.trim();if(v){$('rChat').value='';R.chat.push({p:R.prof,t:v});rSend(R,{t:'chat',x:v});drawSide()}}
+  else if(i==='rVocF'){const a=$('rVa').value.trim(),b=$('rVb').value.trim();if(a){$('rVa').value=$('rVb').value='';R.voc.push({a,b});rLater(R);drawSide();$('rVa').focus()}}
+  else{rEcrire(R,$('wbT').value);$('dlg').close()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='rNotes')RM.notes=e.target.value;if(e.target.id==='rHw')RM.hw=e.target.value});
-document.addEventListener('change',e=>{if(e.target.id==='rFile'&&e.target.files[0]){RM.files.push(e.target.files[0].name);drawRoom()}});
+document.addEventListener('input',e=>{const R=RM;if(!R)return;if(e.target.id==='rNotes'){R.notes=e.target.value;R.notesMod=true;rLater(R)}if(e.target.id==='rHw'){R.hw=e.target.value;rLater(R)}});
+document.addEventListener('change',e=>{if(RM&&e.target.id==='rFile'&&e.target.files[0]){rEnvoi(RM,e.target.files[0]);e.target.value=''}});
 document.addEventListener('click',e=>{if(e.target.id==='close2')$('dlg').close()});
+addEventListener('hashchange',()=>{if(location.hash!=='#salle-de-cours')leaveRoom()});
+// ===== Messagerie réelle entre élèves et profs =====
+var MSG={eleve:{},prof:{}};
+async function loadMsgs(kind){
+  const S=kind==='prof'?D:E,{data}=await sb.from('messages').select('id,sender_id,recipient_id,body,read_at,created_at').order('created_at',{ascending:false}).limit(500);
+  const L=(data||[]).filter(m=>m.sender_id===SES.uid||m.recipient_id===SES.uid).reverse(),noms={},ids=MSG[kind]={};
+  const nom=(id,n)=>{if(noms[id])return noms[id];const d=n||(kind==='prof'?'Nouvel élève':'Prof');let x=d,k=2;while(ids[x])x=d+' '+k++;ids[x]=id;return noms[id]=x};
+  if(kind==='prof')S.students.forEach(s=>s.n=nom(s.id,s.n));else{S.lessons.forEach(l=>nom(l.tid,l.n));base.forEach(t=>{if(t.id&&((S.fav||[]).includes(t.n)||L.some(m=>m.sender_id===t.id||m.recipient_id===t.id)))nom(t.id,t.n)})}
+  S.msgs={};Object.keys(ids).forEach(n=>S.msgs[n]=[]);
+  L.forEach(m=>{const moi=m.sender_id===SES.uid,n=nom(moi?m.recipient_id:m.sender_id);(S.msgs[n]=S.msgs[n]||[]).push({from:moi?kind:kind==='prof'?'eleve':'prof',t:m.body,ts:Date.parse(m.created_at),read:!!m.read_at})});
+  if(!S.msgs[S.cur])S.cur=Object.keys(S.msgs)[0]||'';
+}
+function msgLu(kind){const S=kind==='prof'?D:E,id=MSG[kind][S.cur];if(!id||!(S.msgs[S.cur]||[]).some(m=>m.from!==kind&&!m.read))return;sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient_id',SES.uid).eq('sender_id',id).is('read_at',null).then(()=>{})}
+document.addEventListener('submit',async e=>{
+  const k=e.target.dataset&&e.target.dataset.send;if(!k||!LIVE||!SES)return;e.preventDefault();e.stopImmediatePropagation();
+  const S=k==='prof'?D:E,t=$('mt-'+k).value.trim(),id=MSG[k][S.cur],btn=e.target.querySelector('[type=submit]');if(!t||!id||btn.disabled)return;btn.disabled=true;
+  const {error}=await sb.from('messages').insert({sender_id:SES.uid,recipient_id:id,body:t.slice(0,4000)});
+  if(error){btn.disabled=false;liveErr(e.target,"Votre message n'est pas parti. Réessayez dans un instant.");return}
+  await loadMsgs(k);k==='prof'?drawDash():drawStudent();const m=$('msgs-'+k);if(m)m.scrollTop=m.scrollHeight;
+},true);
+// depuis la fiche d'un prof : lui écrire
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.id!=='contact'||!LIVE||!cur||!cur.id)return;e.stopImmediatePropagation();
+  if(!SES||SES.role==='prof'){alertBox(SES?'Connectez-vous avec un compte élève pour écrire à un prof.':'Connectez-vous avec votre compte élève pour écrire à ce prof.');return}
+  MSG.vers={id:cur.id,n:cur.n};E.tab='msg';$('dlg').close();if(location.hash==='#espace-eleve')liveRoute();else location.hash='espace-eleve';
+},true);
+// relève les nouveaux messages quand la messagerie est ouverte
+setInterval(async()=>{const v=document.body.dataset.view,k=v==='dash'?'prof':v==='student'?'eleve':'';if(!k||!LIVE||!SES||document.hidden)return;const S=k==='prof'?D:E;if(!S.live||(k==='prof'?S.dtab:S.tab)!=='msg')return;
+  const ta=$('mt-'+k);if(!ta||ta.value)return;const n=JSON.stringify(S.msgs).length,c=S.cur;await loadMsgs(k);if(S.cur===c&&JSON.stringify(S.msgs).length!==n&&!ta.value)k==='prof'?drawDash():drawStudent()},15000);
 // admin space
 let A;try{A=JSON.parse(localStorage.getItem('lissane-admin')||'null')}catch(e){}
 if(!A){const n=Date.now();A={tab:'valid',rate:20,susp:{},paidOut:{},logged:false,hiddenRev:{},
@@ -753,8 +970,8 @@ function disputesHTML(){
 function monthKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function exportRows(month){
   const r=[['Date','Élève','Prof','Durée','Type','Montant payé (€)','Commission (€)','Reversé au prof (€)']],f=v=>v.toFixed(2).replace('.',',');
-  adminLessons().filter(l=>l.d<=Date.now()&&monthKey(l.d)===month).sort((a,b)=>a.d-b.d).forEach(l=>r.push([new Date(l.d).toLocaleDateString('fr-FR'),l.el,l.prof,l.m+' min',l.trial?'Échange découverte':'Cours',f(l.price),f(l.price*A.rate/100),f(l.price*(100-A.rate)/100)]));
-  refunds().filter(x=>monthKey(x.ts)===month).forEach(x=>r.push([new Date(x.ts).toLocaleDateString('fr-FR'),x.el,x.prof,'','Remboursement',f(-x.refund),f(-x.refund*A.rate/100),f(-x.refund*(100-A.rate)/100)]));
+  adminLessons().filter(l=>l.d<=Date.now()&&monthKey(l.d)===month&&(!A.live||l.trial||l.paye)).sort((a,b)=>a.d-b.d).forEach(l=>r.push([new Date(l.d).toLocaleDateString('fr-FR'),l.el,l.prof,l.m+' min',l.trial?'Échange découverte':'Cours',f(l.price),f(l.price*(l.com??A.rate)/100),f(l.price*(100-(l.com??A.rate))/100)]));
+  refunds().filter(x=>monthKey(x.ts)===month).forEach(x=>r.push([new Date(x.ts).toLocaleDateString('fr-FR'),x.el,x.prof,'','Remboursement',f(-x.refund),f(-x.refund*(x.com??A.rate)/100),f(-x.refund*(100-(x.com??A.rate))/100)]));
   return r;
 }
 const toCSV=rows=>'\ufeff'+rows.map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n');
@@ -817,11 +1034,11 @@ function adminLessons(){
 }
 const DOCN={kbis:'Extrait Kbis ou RNE',id:"Pièce d'identité",rib:'RIB',dip:'Diplômes (facultatif)'};
 function drawAdmin(){
-  const W=$('adminWrap');
+  const W=$('adminWrap');if(!A.live&&location.protocol==='https:')A.logged=false;
   if(!A.logged){W.innerHTML=`<form class="alog" id="admLogin"><h2 style="font-size:32px">Administration</h2><p class="note" style="margin:0">Accès réservé à l'équipe Lissane.</p><label>E-mail<input id="admMail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="admPass" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Se connecter</button><button class="link" type="button" id="admForgot">Mot de passe oublié ?</button><p class="note" style="margin:0">${typeof LIVE!=='undefined'&&LIVE?'Connexion à votre base Supabase.':'Démonstration : n\'importe quel e-mail et mot de passe fonctionnent.'}</p></form>`;return}
-  const L=adminLessons(),now=Date.now(),done=L.filter(l=>l.d<=now&&!l.trial),ca=done.reduce((a,l)=>a+l.price,0)-refunds().reduce((a,x)=>a+x.refund,0),com=ca*A.rate/100;
+  const L=adminLessons(),now=Date.now(),pct=l=>l.com??A.rate,done=L.filter(l=>!l.trial&&(A.live?l.paye:l.d<=now)),ca=done.reduce((a,l)=>a+l.price,0)-refunds().reduce((a,x)=>a+x.refund,0),com=done.reduce((a,l)=>a+l.price*pct(l)/100,0)-refunds().reduce((a,x)=>a+x.refund*pct(x)/100,0);
   const profs=all();
-  const k=[[eur(ca),'chiffre d\'affaires des cours'],[eur(com),'votre commission ('+A.rate+' %)'],[eur(ca-com),'à reverser aux profs'],[profs.filter(visible).length,'profs en ligne'],[A.pending.length,'profs à valider'],[new Set(L.map(l=>l.el)).size,'élèves actifs']];
+  const k=[[eur(ca),A.live?'encaissés, remboursements déduits':'chiffre d\'affaires des cours'],[eur(com),'votre commission ('+A.rate+' %)'],[eur(ca-com),A.live?'part des profs':'à reverser aux profs'],[profs.filter(visible).length,'profs en ligne'],[A.pending.length,'profs à valider'],[new Set(L.map(l=>l.el)).size,'élèves actifs']];
   const T=[['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],['profs','Profs'],['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],['pay','Paiements et commission'],['avis','Avis']];
   let h='';
   if(A.tab==='valid'){
@@ -832,13 +1049,21 @@ function drawAdmin(){
   } else if(A.tab==='profs'){
     h=`<div class="scroll"><table class="ttab stack"><thead><tr><th>Prof</th><th>Langue</th><th class="num">Prix / h</th><th class="num">Cours</th><th>Note</th><th>Statut</th><th></th></tr></thead><tbody>${profs.map(t=>{const a=avg(t),c=L.filter(l=>l.prof===t.n&&l.d<=now&&!l.trial).length,s=A.susp[t.n];return`<tr><td><b>${esc(t.n)}</b></td><td>${esc(t.l)}</td><td class="num">${esc(t.p)} €</td><td class="num">${c}</td><td>${a?'★ '+a:'—'}</td><td><span class="badge ${s?'wait':'ok2'}">${s?'Suspendu':'En ligne'}</span></td><td><button class="btn alt mini" type="button" data-susp="${esc(t.n)}" style="color:var(--ink)">${s?'Réactiver':'Suspendre'}</button></td></tr>`}).join('')}</tbody></table></div><p class="note">Un prof suspendu n'apparaît plus dans la recherche des élèves.</p>`;
   } else if(A.tab==='cours'){
-    h=`<div class="scroll"><table class="ttab stack"><thead><tr><th>Date</th><th>Élève</th><th>Prof</th><th>Durée</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>${L.map(l=>`<tr><td>${new Date(l.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</td><td>${esc(l.el)}</td><td>${esc(l.prof)}</td><td>${l.m} min</td><td class="num">${l.price?eur(l.price):'Gratuit'}</td><td><span class="badge ${l.trial?'none':l.d>now?'wait':'ok2'}">${l.trial?'Échange découverte':l.d>now?'À venir':'Terminé'}</span></td></tr>`).join('')}</tbody></table></div>`;
+    h=`<div class="scroll"><table class="ttab stack"><thead><tr><th>Date</th><th>Élève</th><th>Prof</th><th>Durée</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>${L.map(l=>`<tr><td>${new Date(l.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</td><td>${esc(l.el)}</td><td>${esc(l.prof)}</td><td>${l.m} min</td><td class="num">${l.price?eur(l.price):'Gratuit'}</td><td><span class="badge ${l.trial?'none':l.d>now||(A.live&&!l.paye)?'wait':'ok2'}">${l.trial?'Échange découverte':A.live&&!l.paye?'Non payé':l.d>now?'Payé, à venir':'Terminé'}</span></td></tr>`).join('')}</tbody></table></div>`;
   } else if(A.tab==='lit'){
     h=disputesHTML();
+  } else if(A.tab==='pay'&&A.live){
+    const f=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+    h=exportHTML()+`<div class="rate"><label for="admRate"><b>Votre commission sur chaque cours</b></label><input id="admRate" type="number" min="0" max="50" step="1" value="${A.rate}"><span>%</span><span class="note">S'applique aux prochains paiements. Les frais Stripe sont pris sur votre commission.</span></div>
+    <div class="rate"><b>Remise sur les forfaits</b><label for="admR5">5 cours</label><input id="admR5" type="number" min="0" max="50" step="1" value="${REG.remise_5}"><span>%</span><label for="admR10">10 cours</label><input id="admR10" type="number" min="0" max="50" step="1" value="${REG.remise_10}"><span>%</span><span class="note">0 % = aucune remise. Une remise baisse votre commission et la part du prof.</span></div>
+    ${(A.forf||[]).length?`<h3 style="margin:0 0 10px">Forfaits vendus</h3><div class="rows" style="margin-bottom:18px">${A.forf.map(x=>`<div class="row"><span><b>${esc(x.profiles&&x.profiles.prenom||'Élève')}</b> avec ${esc(x.teachers?x.teachers.prenom_affiche:'')} · ${jourFr(x.created_at)}<br><span class="note">${x.nb} cours, ${eur(x.nb*x.prix_unitaire)} encaissés</span></span><span class="badge ${x.statut==='rembourse'?'none':'ok2'}">${x.statut==='rembourse'?'Remboursé '+eur(+x.rembourse):x.restants+' cours à utiliser, '+eur(x.restants*x.prix_unitaire)}</span></div>`).join('')}</div><h3 style="margin:0 0 10px">Cours payés</h3>`:''}
+    ${done.length?`<div class="scroll"><table class="ttab stack"><thead><tr><th>Cours du</th><th>Élève</th><th>Prof</th><th class="num">Payé</th><th class="num">Commission</th><th class="num">Part du prof</th><th>Versement</th></tr></thead><tbody>${done.map(l=>`<tr><td>${f(l.d)}</td><td>${esc(l.el)}</td><td>${esc(l.prof)}</td><td class="num">${eur(l.price)}</td><td class="num">${eur(l.price*pct(l)/100)}</td><td class="num"><b>${eur(l.price*(100-pct(l))/100)}</b></td><td><span class="badge ${l.verse?'ok2':'wait'}">${l.verse?'Versé le '+f(l.verse):'Prévu le '+f(l.d+l.m*6e4+7*864e5)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p>Aucun paiement pour le moment.</p>'}<p class="note">Stripe verse la part des profs automatiquement, 7 jours après le cours. Un litige ouvert bloque le versement. Ne faites pas de virement vous-même.</p>`;
   } else if(A.tab==='pay'){
     const by={};done.forEach(l=>{by[l.prof]=(by[l.prof]||0)+l.price});refunds().forEach(x=>{by[x.prof]=(by[x.prof]||0)-x.refund});
     h=exportHTML()+`<div class="rate"><label for="admRate"><b>Votre commission sur chaque cours</b></label><input id="admRate" type="number" min="0" max="50" step="1" value="${A.rate}"><span>%</span><span class="note">Le prof touche ${100-A.rate} % du prix du cours. L'échange découverte gratuit ne rapporte rien.</span></div>
     <div class="scroll"><table class="ttab stack"><thead><tr><th>Prof</th><th class="num">Encaissé</th><th class="num">Commission</th><th class="num">À reverser</th><th>Versement</th></tr></thead><tbody>${Object.entries(by).map(([p,v])=>`<tr><td><b>${esc(p)}</b></td><td class="num">${eur(v)}</td><td class="num">${eur(v*A.rate/100)}</td><td class="num"><b>${eur(v*(100-A.rate)/100)}</b></td><td>${A.paidOut[p]?'<span class="badge ok2">Payé</span>':`<button class="btn mini" type="button" data-payout="${esc(p)}">Marquer payé</button>`}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${eur(ca)}</b></td><td class="num"><b>${eur(com)}</b></td><td class="num"><b>${eur(ca-com)}</b></td><td></td></tr></tbody></table></div><p class="note">Les virements aux profs se feront depuis votre banque ou le service de paiement, une fois branché.</p>`;
+  } else if(A.live){
+    h=(A.avis||[]).length?`<div class="rows">${A.avis.map(x=>`<div class="row"><span><b>${esc(x.teachers?x.teachers.prenom_affiche:'')}</b> · ${stars(x.etoiles)} · <span class="note">par ${esc(x.profiles&&x.profiles.prenom||'un élève')}, ${jourFr(x.created_at)}</span><br>${esc(x.commentaire||'Sans commentaire')}</span><button class="btn alt mini" type="button" data-mavis="${x.id}" style="color:var(--ink)">${x.masque?'Republier':'Masquer'}</button></div>`).join('')}</div><p class="note">Masquez seulement un avis injurieux, illicite ou hors sujet. Masquer un avis parce qu'il est négatif est interdit.</p>`:'<p>Aucun avis pour le moment.</p>';
   } else {
     const rv=[];profs.forEach(t=>st(t).reviews.forEach((r,j)=>rv.push({t,r,j})));
     h=rv.length?`<div class="rows">${rv.map(({t,r,j})=>{const id=t.n+'|'+j,hid=A.hiddenRev[id];return`<div class="row"><span><b>${esc(t.n)}</b> · ${stars(r.s)} · <span class="note">${esc(r.d)}</span><br>${esc(r.x)}</span><button class="btn alt mini" type="button" data-hrev="${esc(id)}" style="color:var(--ink)">${hid?'Republier':'Masquer'}</button></div>`}).join('')}</div>`:'<p>Aucun avis pour le moment. Les avis laissés par les élèves après un cours apparaîtront ici pour modération.</p>';
@@ -862,8 +1087,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const b=e.target.closest('[data-refok]');if(!b)return;const c=A.pending.splice(+b.dataset.refok,1)[0];A.refused.push({n:c.n,l:c.l,why:$('refWhy').value});saveA();$('dlg').close();drawAdmin()});
 // auth
 let role='eleve',tab='in',authDone=false;
-const SIDE={eleve:{h:'Votre espace élève',p:'Retrouvez vos cours, vos profs et vos progrès au même endroit.',li:['Vos prochains cours et le lien de la visio','Vos profs favoris et vos messages','Vos factures et vos crédits de cours']},
-prof:{h:'Votre espace professeur',p:'Gérez vos élèves, votre agenda et vos revenus.',li:['Votre profil public, photo et vidéo','Vos disponibilités et vos réservations','Vos revenus, versés chaque mois']}};
+const SIDE={eleve:{h:'Votre espace élève',p:'Retrouvez vos cours, vos profs et vos progrès au même endroit.',li:['Vos prochains cours et le lien de la visio','Vos profs favoris et vos messages','Vos devoirs et votre vocabulaire']},
+prof:{h:'Votre espace professeur',p:'Gérez vos élèves, votre agenda et vos revenus.',li:['Votre profil public, photo et vidéo','Vos disponibilités et vos réservations','Vos revenus, versés 7 jours après chaque cours']}};
 function drawAuth(){
   if(role==='prof')tab='in';
   const s=SIDE[role];
@@ -873,17 +1098,17 @@ function drawAuth(){
   $('tIn').setAttribute('aria-pressed',tab==='in');$('tUp').setAttribute('aria-pressed',tab==='up');
   if(authDone){$('aBody').innerHTML=`<div class="done"><b>${tab==='in'?'Vous êtes connecté':'Compte créé'}.</b><br>${role==='prof'?'Prochaine étape : compléter votre profil de prof.':'Vous pouvez maintenant réserver un cours.'}${role==='prof'&&tab==='up'&&sent.length?`<br><br><b>Documents reçus, en attente de vérification :</b><ul style="margin:6px 0 0;padding-left:20px">${sent.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div><button class="btn" type="button" id="aNext">${role==='prof'?'Compléter mon profil':'Trouver un prof'}</button>`;return}
   const langs=LANGS.map(l=>`<option>${l}</option>`).join('');
-  const g=`<button class="gbtn" type="button" id="aGoogle">Continuer avec Google</button><div class="or">ou avec votre e-mail</div>`;
+  const g='';
   if(tab==='in') $('aBody').innerHTML=`${g}<form class="af" id="aForm"><label class="full">E-mail<input id="liMail" type="email" autocomplete="email" required></label><label class="full">Mot de passe<input id="liPass" type="password" autocomplete="current-password" required></label><button class="link" type="button" id="aForgot">Mot de passe oublié ?</button><button class="btn full" type="submit">Se connecter</button>${role==='prof'?'<p class="note full" style="margin:0">Pas encore prof sur Lissane ? <a href="#devenir" style="color:var(--coral);font-weight:600">Devenir prof</a></p>':''}</form>`;
-  else if(role==='eleve') $('aBody').innerHTML=`${g}<form class="af" id="aForm"><label>Prénom<input id="suFirst" autocomplete="given-name" required></label><label>E-mail<input id="suMail" type="email" autocomplete="email" required></label><label>Langue à apprendre<select id="suLang">${langs}</select></label><label>Mot de passe<input id="suPass" type="password" autocomplete="new-password" minlength="8" required></label><label class="full chk"><input id="suCgu" type="checkbox" required>J'accepte les conditions générales et la politique de confidentialité</label><button class="btn full" type="submit">Créer mon compte élève</button></form>`;
+  else if(role==='eleve') $('aBody').innerHTML=`${g}<form class="af" id="aForm"><label>Prénom<input id="suFirst" autocomplete="given-name" required></label><label>E-mail<input id="suMail" type="email" autocomplete="email" required></label><label>Langue à apprendre<select id="suLang">${langs}</select></label><label>Mot de passe<input id="suPass" type="password" autocomplete="new-password" minlength="8" required></label><label class="full chk"><input id="suCgu" type="checkbox" required>J'accepte les <a href="#cgv" target="_blank" style="color:inherit">conditions d'utilisation</a> et la <a href="#confidentialite" target="_blank" style="color:inherit">politique de confidentialité</a></label><button class="btn full" type="submit">Créer mon compte élève</button></form>`;
   else $('aBody').innerHTML=`${g}<form class="af" id="aForm"><label>Prénom<input id="spFirst" autocomplete="given-name" required></label><label>Nom<input id="spLast" autocomplete="family-name" required></label><label>E-mail<input id="spMail" type="email" autocomplete="email" required></label><label>Téléphone<input id="spTel" type="tel" autocomplete="tel"></label><label>Langue enseignée<select id="spLang">${langs}</select></label><label>Pays de résidence<input id="spCountry" autocomplete="country-name" value="France"></label><label class="full">Mot de passe<input id="spPass" type="password" autocomplete="new-password" minlength="8" required></label><fieldset class="full docs"><legend>Documents à transmettre</legend><label>Extrait Kbis ou extrait RNE (micro-entreprise)<input id="spKbis" type="file" accept=".pdf,image/*" required></label><label>Pièce d'identité (recto verso)<input id="spId" type="file" accept=".pdf,image/*" multiple required></label><label>RIB, pour recevoir vos paiements<input id="spRib" type="file" accept=".pdf,image/*" required></label><label>Diplômes ou certificats (facultatif)<input id="spDip" type="file" accept=".pdf,image/*" multiple></label><span class="note">PDF, JPG ou PNG. Vérifiés par l'équipe Lissane avant la mise en ligne du profil.</span></fieldset><label class="full chk"><input id="spCgu" type="checkbox" required>J'accepte les conditions générales des professeurs</label><label class="full chk"><input id="spStat" type="checkbox">Je déclare mes revenus de cours (micro-entreprise ou autre statut)</label><button class="btn full" type="submit">Créer mon compte professeur</button></form>`;
 }
 function route(){
   if($('dlg').open)$('dlg').close();
   const h=location.hash.slice(1);
   const on=h==='connexion-eleve'||h==='connexion-prof';
-  const v=on?'auth':h==='admin'?'admin':h==='salle-de-cours'?'room':h==='espace-eleve'?'student':h==='tableau-prof'?'dash':h==='comment'?'comment':h==='devenir'?'devenir':'home';
-  if(v==='dash')drawDash();if(v==='student')drawStudent();if(v==='room')drawRoom();if(v==='admin')drawAdmin();
+  const v=on?'auth':h==='admin'?'admin':h==='salle-de-cours'?'room':h==='espace-eleve'?'student':h==='tableau-prof'?'dash':h==='comment'?'comment':h==='devenir'?'devenir':Object.hasOwn(LEGAL,h)?'legal':'home';if(v==='legal')drawLegal(h);
+  if(v==='dash')drawDash();if(v==='student')drawStudent();if(v==='admin')drawAdmin();
   document.body.dataset.view=v;
   document.querySelectorAll('nav .links a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
   if(on){role=h==='connexion-prof'?'prof':'eleve';authDone=false;drawAuth()}
@@ -901,7 +1126,6 @@ document.addEventListener('click',e=>{
   else if(b.id==='toApply'){$('apply').scrollIntoView({behavior:'smooth'});$('aName').focus({preventScroll:true})}
   else if(b.id==='aNext'){location.hash=role==='prof'?'devenir':'profs'}
 });
-route();
 addEventListener('claude:export',e=>e.detail.setRows('#list',all().map(t=>({Prof:t.n,Langue:t.l,Niveaux:t.lv,'Prix / h':t.p+' €','Langues parlées':t.sp||'',Expérience:t.xp||'',Présentation:t.bio,Avis:st(t).reviews.length,'Cours donnés':st(t).lessons}))));
 // ===== Vidéo de présentation : filmer en direct ou envoyer un fichier =====
 let recBlob=null,recStream=null,recMR=null,recT=null,recLeft=120;
@@ -950,17 +1174,19 @@ async function loadTeachers(){
   try{
     const {data,error}=await sb.from('teachers').select('*').eq('statut','valide');
     if(error)throw error;
-    LIVE=true;
+    LIVE=true;ETAT='';
     if(data.length){
       base.splice(0,base.length,...data.map(r=>({id:r.id,n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees||'',xp:r.experience||'',tags:(r.specialites&&r.specialites.length)?r.specialites:['Nouveau'],bio:r.presentation,img:pubUrl(r.photo_path),pay:!!r.stripe_ready,h:[10,14,18]})));
       extra.length=0;Object.keys(videos).forEach(k=>delete videos[k]);
       data.forEach((r,i)=>{if(r.video_path)videos[i]=pubUrl(r.video_path)});
       $('listNote').textContent='Profs vérifiés par l\'équipe Lissane';
-    }else{base.splice(0,base.length,...SAMPLE)}
+    }else if(ONLINE){base.length=extra.length=0;ETAT='Les premiers profs arrivent bientôt.'}else{base.splice(0,base.length,...SAMPLE)}
     render();
-    await loadAvail();await loadSession();liveRoute();
-  }catch(e){LIVE=false}
+    await Promise.all([loadAvail(),loadReg(),loadAvis(),loadSession()]);await loadForf();liveRoute();
+  }catch(e){LIVE=false;panne()}
 }
+function panne(){if(!ONLINE)return;base.length=extra.length=0;ETAT='Impossible de charger les profs pour le moment. Vérifiez votre connexion, puis rechargez la page.';render()}
+document.addEventListener('submit',e=>{if(!ONLINE||LIVE||!['aForm','apply','admLogin'].includes(e.target.id))return;e.preventDefault();e.stopImmediatePropagation();liveErr(e.target,'Connexion à Lissane impossible pour le moment. Rechargez la page dans quelques minutes.')},true);
 function liveErr(form,msg,ok){let p=form.querySelector('.liveMsg');if(!p){p=document.createElement('p');p.className='liveMsg full';p.setAttribute('role','alert');form.prepend(p)}p.style.cssText='margin:0;padding:10px 12px;border-radius:12px;'+(ok?'background:#dff5ec;color:#0b4d34':'background:#ffe1da;color:#7a1b0c');p.textContent=msg}
 const frErr=m=>/Invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/already registered|already exists/i.test(m)?'Un compte existe déjà avec cet e-mail. Connectez-vous.':/Password should be/i.test(m)?'Le mot de passe doit faire au moins 8 caractères.':/Email not confirmed/i.test(m)?'Confirmez d\'abord votre e-mail avec le lien reçu.':/rate limit/i.test(m)?'Trop de tentatives, réessayez dans quelques minutes.':/Failed to fetch|NetworkError|Load failed/i.test(m)?'Connexion à la base impossible. Vérifiez votre connexion internet.':m;
 async function roleOf(uid){const {data}=await sb.from('profiles').select('role').eq('id',uid).single();return data&&data.role}
@@ -1061,7 +1287,7 @@ function paintPayBanner(){
   const el=$('payBanner');if(!el)return;if(!LIVE||!D.live){el.innerHTML='';return}
   const p=D.pay||{};let h;
   if(!ONLINE)h='<b>Paiements</b> : l\'activation de votre compte de paiement sera possible dès que le site sera en ligne.';
-  else if(p.ready)h='<b>Paiements activés.</b> Les élèves peuvent réserver vos cours payants, et Stripe vous verse votre part automatiquement.';
+  else if(p.ready)h='<b>Paiements activés.</b> Les élèves peuvent réserver vos cours payants, et Stripe vous verse votre part automatiquement, 7 jours après chaque cours.';
   else h=`<b>Activez vos paiements</b> pour que les élèves puissent réserver vos cours payants. Stripe vous demandera votre identité et votre RIB, en quelques minutes.<br><button class="btn mini" type="button" id="payOnboard" style="margin-top:10px">${p.started?'Terminer mon inscription Stripe':'Activer mes paiements'}</button>`;
   el.innerHTML=`<div class="row" style="margin-bottom:16px;background:${p.ready?'#dff5ec':'#fff6dc'};color:#10211f;border-color:transparent;display:block">${h}</div>`;
 }
@@ -1085,22 +1311,29 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.id!=='confirm'||!LIVE||!cur||!cur.id||slot===null)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(!SES){$('dlBody').innerHTML='<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Connectez-vous pour réserver</h2><p>Créez votre compte élève en une minute, puis revenez choisir votre créneau.</p><a class="btn" href="#connexion-eleve" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Me connecter ou créer un compte</a>';return}
+  const forf=dur===60&&monForf(cur);
+  if(dur!=='essai'&&!forf&&!CGVOK){liveErr($('dlBody').querySelector('.sum'),'Cochez la case des conditions de vente pour continuer.');return}
   b.disabled=true;
   const att=dur==='essai'&&$('bGoal')?{objectif:$('bGoal').value,niveau:$('bLevel').value,message:$('bNote').value.trim()}:null;
-  if(dur!=='essai'&&!cur.pay){b.disabled=false;liveErr($('dlBody').querySelector('.sum'),"Ce prof n'accepte pas encore les paiements en ligne. Vous pouvez réserver l'échange découverte gratuit.");return}
-  const {data:lid,error}=await sb.rpc('book_lesson',{p_teacher:cur.id,p_start:iso(day,slot),p_duree:dur==='essai'?30:+dur,p_type:dur==='essai'?'decouverte':'cours',p_attentes:att});
+  if(dur!=='essai'&&!forf&&!cur.pay){b.disabled=false;liveErr($('dlBody').querySelector('.sum'),"Ce prof n'accepte pas encore les paiements en ligne. Vous pouvez réserver l'échange découverte gratuit.");return}
+  const {data:lid,error}=forf?await sb.rpc('book_forfait',{p_teacher:cur.id,p_start:iso(day,slot)}):await sb.rpc('book_lesson',{p_teacher:cur.id,p_start:iso(day,slot),p_duree:dur==='essai'?30:+dur,p_type:dur==='essai'?'decouverte':'cours',p_attentes:att});
   if(error){b.disabled=false;liveErr($('dlBody').querySelector('.sum'),error.message);return}
-  const d=days[day];$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p><p class="note">Vous retrouvez ce cours dans votre espace élève. Le paiement en ligne sera ajouté avec Stripe.</p><a class="btn" href="#espace-eleve" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Voir mes cours</a>`;
+  const d=days[day];$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p><p class="note">Vous retrouvez ce cours dans « Mes cours », avec le bouton pour rejoindre la visio. Une confirmation vous est envoyée par e-mail.</p><a class="btn" href="#espace-eleve" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Voir mes cours</a>`;
   await loadAvail();
-  if(dur!=='essai'){$('dlBody').querySelector('h2').textContent='Cours réservé : il reste à payer';await payLesson(lid)}
+  if(forf)await loadForf();
+  else if(dur!=='essai'){$('dlBody').querySelector('h2').textContent='Cours réservé : il reste à payer';await payLesson(lid)}
 },true);
 // espace élève
+const favs=()=>{let f=[];try{f=JSON.parse(localStorage.getItem('lissane-fav')||'[]')}catch(e){}return f.filter(n=>base.some(t=>t.id&&t.n===n))};
 async function loadStudent(){
   const {data}=await sb.from('lessons').select('*, teachers(prenom_affiche,langue)').eq('student_id',SES.uid).neq('statut','annule').order('starts_at');
   const {data:ds}=await sb.from('disputes').select('*').eq('student_id',SES.uid);
   const {data:rv}=await sb.from('reviews').select('lesson_id').eq('student_id',SES.uid);
-  E=Object.assign({},E,{live:true,lessons:(data||[]).map(l=>({id:l.id,tid:l.teacher_id,n:l.teachers?l.teachers.prenom_affiche:'Prof',l:l.teachers?l.teachers.langue:'',d:Date.parse(l.starts_at),h:new Date(l.starts_at).getHours(),lab:l.type==='decouverte'?'Échange découverte gratuit, 30 min':l.duree_min+' min',m:l.duree_min,price:+l.prix,paye:l.paye,sid:l.stripe_session_id})),
-    disputes:(ds||[]).map(x=>({key:x.lesson_id,statut:x.statut,refund:+x.montant_rembourse||0})),notes:{},fav:E.fav||[]});
+  E=Object.assign({},E,{live:true,lessons:(data||[]).map(l=>({id:l.id,tid:l.teacher_id,n:l.teachers?l.teachers.prenom_affiche:'Prof',l:l.teachers?l.teachers.langue:'',d:Date.parse(l.starts_at),h:new Date(l.starts_at).getHours(),lab:l.type==='decouverte'?'Échange découverte gratuit, 30 min':l.duree_min+' min',m:l.duree_min,price:+l.prix,paye:l.paye,sid:l.stripe_session_id,devoirs:l.devoirs,voc:Array.isArray(l.vocabulaire)?l.vocabulaire:[],f:l.forfait_id,cree:Date.parse(l.created_at)})),avis:(rv||[]).map(x=>x.lesson_id),
+    disputes:(ds||[]).map(x=>({key:x.lesson_id,statut:x.statut,refund:+x.montant_rembourse||0})),notes:{},fav:favs()});
+  $('stuNote').textContent=SES.prenom?'Bonjour '+SES.prenom:'';
+  await loadForf();await loadMsgs('eleve');
+  if(MSG.vers){const v=MSG.vers;MSG.vers=null;let n=Object.keys(MSG.eleve).find(k=>MSG.eleve[k]===v.id);if(!n){n=v.n;while(MSG.eleve[n])n+=' (2)';MSG.eleve[n]=v.id;E.msgs[n]=[]}E.cur=n;E.tab='msg'}
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!LIVE||!E.live||!b.closest('#student'))return;
@@ -1131,10 +1364,15 @@ async function loadDash(){
     const s=stu[l.student_id]=stu[l.student_id]||{id:l.student_id,n,lv:(l.attentes&&l.attentes.niveau)||'',goal:(l.attentes&&l.attentes.objectif)||'',done:0,note:''};
     if(ts<=now){s.done++;if(l.type==='cours'&&new Date(ts).getMonth()===new Date().getMonth())paid.push([n,l.duree_min])}});
   (nt||[]).forEach(x=>{if(stu[x.student_id])stu[x.student_id].note=x.note});
+  const pr=l=>(l.profiles&&l.profiles.prenom)||'Élève';
+  const next=(ls||[]).filter(l=>Date.parse(l.starts_at)+l.duree_min*6e4>now&&(l.paye||+l.prix===0||now-Date.parse(l.created_at)<36e5)).map(l=>({id:l.id,n:pr(l),d:Date.parse(l.starts_at),m:l.duree_min,gratuit:+l.prix===0,ok:l.paye||+l.prix===0,att:l.attentes?[l.attentes.objectif,l.attentes.niveau,l.attentes.message].filter(Boolean).join(' · '):''}));
+  const gains=(ls||[]).filter(l=>l.paye&&+l.prix>0).map(l=>({n:pr(l),d:Date.parse(l.starts_at),m:l.duree_min,prix:+l.prix,net:l.verse_le?+l.verse_montant:+l.prix*(100-(l.commission_pct??15))/100,verse:l.verse_le?Date.parse(l.verse_le):0})).sort((a,b)=>b.d-a.d);
   const S={conforme:'ok2',non_conforme:'wait',a_verifier:'wait'};
   let pay={};if(ONLINE){try{pay=await fn({action:'connect_status'})}catch(e){pay={err:e.message}}}
-  D=Object.assign({},D,{live:true,pay,price:t?+t.prix_heure:D.price,avail,books,bookIds,students:Object.values(stu),paid,
+  D=Object.assign({},D,{live:true,next,gains,pay,price:t?+t.prix_heure:D.price,avail,books,bookIds,students:Object.values(stu),paid,
     docs:DOCT.map(([k,n])=>{const r=(dc||[]).filter(x=>x.type===k);return{n,type:k,s:r.length?(r.some(x=>x.statut==='conforme')?'ok2':'wait'):'none'}}),statut:t&&t.statut});
+  $('dashNote').textContent=SES.prenom?'Bonjour '+SES.prenom:'';
+  await loadMsgs('prof');
 }
 let noteT=null;
 document.addEventListener('click',async e=>{
@@ -1142,6 +1380,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.slot){e.stopImmediatePropagation();const[k,h]=b.dataset.slot.split('-').map(Number),on=D.avail[b.dataset.slot];b.disabled=true;
     const q=on?sb.from('availability').delete().eq('teacher_id',SES.uid).eq('starts_at',iso(k,h)):sb.from('availability').insert({teacher_id:SES.uid,starts_at:iso(k,h)});
     const {error}=await q;if(error){alertBox(error.message)}else{on?delete D.avail[b.dataset.slot]:D.avail[b.dataset.slot]=1}drawDash()}
+  else if(b.dataset.lcancel){e.stopImmediatePropagation();b.disabled=true;const {error}=await sb.rpc('cancel_lesson',{p_id:+b.dataset.lcancel});if(error){alertBox(error.message);b.disabled=false;return}await loadDash();drawDash()}
   else if(b.dataset.cancel){e.stopImmediatePropagation();const {error}=await sb.rpc('cancel_lesson',{p_id:D.bookIds[b.dataset.cancel]});if(error){alertBox(error.message);return}await loadDash();drawDash()}
 },true);
 document.addEventListener('input',e=>{const t=e.target;if(!LIVE||!D.live||!t.dataset||t.dataset.note===undefined)return;const s=D.students[+t.dataset.note];clearTimeout(noteT);noteT=setTimeout(()=>sb.from('student_notes').upsert({teacher_id:SES.uid,student_id:s.id,note:t.value,updated_at:new Date().toISOString()}),800)});
@@ -1151,11 +1390,13 @@ document.addEventListener('change',async e=>{const t=e.target;if(!LIVE||!D.live|
 async function loadAdminData(){
   const [{data:ls},{data:st},{data:ds}]=await Promise.all([
     sb.from('lessons').select('*, teachers(prenom_affiche), profiles!lessons_student_id_fkey(prenom)').neq('statut','annule').order('starts_at',{ascending:false}),
-    sb.from('settings').select('commission_pct').eq('id',1).single(),
-    sb.from('disputes').select('*, lessons(starts_at,prix), teachers(prenom_affiche), profiles!disputes_student_id_fkey(prenom)').order('created_at',{ascending:false})]);
-  A.liveLessons=(ls||[]).map(l=>({prof:l.teachers?l.teachers.prenom_affiche:'',el:(l.profiles&&l.profiles.prenom)||'Élève',m:l.duree_min,d:Date.parse(l.starts_at),price:+l.prix,trial:l.type==='decouverte'}));
+    sb.from('settings').select('*').eq('id',1).single(),
+    sb.from('disputes').select('*, lessons(starts_at,prix,commission_pct), teachers(prenom_affiche), profiles!disputes_student_id_fkey(prenom)').order('created_at',{ascending:false})]);
+  A.liveLessons=(ls||[]).map(l=>({prof:l.teachers?l.teachers.prenom_affiche:'',el:(l.profiles&&l.profiles.prenom)||'Élève',m:l.duree_min,d:Date.parse(l.starts_at),price:+l.prix,trial:l.type==='decouverte',paye:l.paye,com:l.commission_pct??undefined,verse:l.verse_le?Date.parse(l.verse_le):0}));
   if(st)A.rate=+st.commission_pct;
-  A.disputes=(ds||[]).map(x=>({id:x.id,live:true,el:(x.profiles&&x.profiles.prenom)||'Élève',prof:x.teachers?x.teachers.prenom_affiche:'',d:x.lessons?Date.parse(x.lessons.starts_at):Date.parse(x.created_at),price:x.lessons?+x.lessons.prix:0,motif:x.motif,txt:x.description,statut:x.statut,refund:+x.montant_rembourse||0,why:x.motif_refus,ts:Date.parse(x.created_at)}));
+  const [{data:av},{data:fo}]=await Promise.all([sb.from('reviews').select('id,etoiles,commentaire,masque,created_at,teachers(prenom_affiche),profiles!reviews_student_id_fkey(prenom)').order('created_at',{ascending:false}),sb.from('forfaits').select('*, teachers(prenom_affiche), profiles!forfaits_student_id_fkey(prenom)').eq('paye',true).order('created_at',{ascending:false})]);
+  A.avis=av||[];A.forf=fo||[];
+  A.disputes=(ds||[]).map(x=>({id:x.id,live:true,el:(x.profiles&&x.profiles.prenom)||'Élève',prof:x.teachers?x.teachers.prenom_affiche:'',d:x.lessons?Date.parse(x.lessons.starts_at):Date.parse(x.created_at),price:x.lessons?+x.lessons.prix:0,motif:x.motif,txt:x.description,statut:x.statut,refund:+x.montant_rembourse||0,com:(x.lessons&&x.lessons.commission_pct)??undefined,why:x.motif_refus,ts:Date.parse(x.created_at)}));
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!LIVE||!A.live||!b.closest('#admin, dialog'))return;
@@ -1168,22 +1409,140 @@ document.addEventListener('change',async e=>{if(e.target.id!=='admRate'||!LIVE||
 // navigation : charger les vraies données selon la page
 async function liveRoute(){
   if(!LIVE)return;const h=location.hash.slice(1);
-  if(h==='espace-eleve'||h==='tableau-prof'){
+  if(h==='espace-eleve'||h==='tableau-prof'||h==='salle-de-cours'){
     await loadSession();
     if(!SES){location.hash=h==='tableau-prof'?'connexion-prof':'connexion-eleve';return}
-    if(h==='espace-eleve'){await loadStudent();drawStudent();confirmPayments()}
+    if(h==='salle-de-cours'){let id=0;try{id=+sessionStorage.getItem('lissane-salle')}catch(e){}if(id)await startRoom(id);else location.hash=SES.role==='prof'?'tableau-prof':'espace-eleve';return}
+    if(h==='espace-eleve'){await loadStudent();drawStudent();confirmPayments();confirmForf()}
     else{if(SES.role!=='prof'&&SES.role!=='admin'){location.hash='connexion-prof';return}await loadDash();drawDash()}
   }
 }
 addEventListener('hashchange',liveRoute);
 
+// ===== Forfaits, annulation, avis =====
+var FORF=[],REG={remise_5:0,remise_10:0,annulation_h:24},CGVOK=false;
+async function loadReg(){const {data}=await sb.from('settings').select('*').eq('id',1).single();if(data)['remise_5','remise_10','annulation_h'].forEach(k=>{if(data[k]!==undefined&&data[k]!==null)REG[k]=+data[k]})}
+async function loadForf(){FORF=[];if(!SES||SES.role==='prof')return;const {data}=await sb.from('forfaits').select('*, teachers(prenom_affiche)').eq('student_id',SES.uid).order('created_at',{ascending:false});FORF=data||[]}
+const monForf=t=>FORF.filter(f=>f.teacher_id===t.id&&f.paye&&f.statut==='actif'&&f.restants>0&&Date.parse(f.expire_le)>Date.now()).pop();
+const enDialogue=(t,h)=>{$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${t}</h2>${h}`;if(!$('dlg').open)$('dlg').showModal()};
+function offre(t){
+  if(!t.id||dur==='essai')return'';
+  const f=dur===60&&monForf(t);
+  if(f)return`<div class="rf"><h4>Votre forfait</h4><p class="note" style="margin:0">Il vous reste ${f.restants} cours avec ${esc(t.n)}. Celui-ci sera pris sur votre forfait, sans nouveau paiement.</p></div>`;
+  return(dur===60&&t.pay?`<div class="rf"><h4>Ou prenez un forfait</h4><p class="note" style="margin:0">Des cours de 60 min avec ${esc(t.n)}, à réserver quand vous voulez pendant 12 mois. Les cours non utilisés sont remboursables.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${[5,10].map(n=>{const r=REG['remise_'+n],u=Math.round(t.p*(100-r))/100;return`<button class="btn alt" type="button" data-forf="${n}" style="color:var(--ink)">${n} cours, payer ${eur(u*n)}${r?` (−${String(r).replace('.',',')} %)`:''}</button>`}).join('')}</div></div>`:'')
+    +`<label class="chk2" style="align-items:flex-start"><input type="checkbox" id="bCgv" ${CGVOK?'checked':''}><span style="font-size:14px">J'accepte les <a href="#cgv" target="_blank" style="color:inherit">conditions de vente</a> et je demande que les cours puissent commencer avant la fin de mon délai de rétractation de 14 jours.</span></label>`;
+}
+$('dlg').addEventListener('close',()=>{CGVOK=false});
+document.addEventListener('change',e=>{if(e.target.id==='bCgv')CGVOK=e.target.checked});
+const jourFr=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+function forfHTML(){
+  const L=FORF.filter(f=>f.paye&&(f.restants>0||f.statut==='rembourse'));if(!L.length)return'';
+  return`<h3 style="margin:0 0 10px">Mes forfaits</h3><div class="rows" style="margin-bottom:20px">${L.map(f=>{const i=base.findIndex(t=>t.id===f.teacher_id),n=f.teachers?f.teachers.prenom_affiche:'Prof';return f.statut==='rembourse'?`<div class="row"><span><b>${esc(n)}</b> · forfait de ${f.nb} cours</span><span class="badge ok2">Remboursé ${eur(+f.rembourse)}</span></div>`:`<div class="row"><div><b>${esc(n)}</b> · ${f.restants} cours restant${f.restants>1?'s':''} sur ${f.nb}<br><span class="note">Cours de 60 min, à réserver avant le ${jourFr(f.expire_le)}</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${i>=0?`<button class="btn" type="button" data-i="${i}">Réserver un cours</button>`:''}<button class="btn alt" type="button" data-fremb="${f.id}" style="color:var(--ink)">Renoncer au contrat ici</button></div></div>`}).join('')}</div>`;
+}
+async function confirmForf(){
+  if(!ONLINE||!SES)return;const todo=FORF.filter(f=>!f.paye&&f.stripe_session_id&&Date.now()-Date.parse(f.created_at)<864e5);
+  if(/[?&]paiement=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);if(!todo.length)return;
+  const r=await Promise.all(todo.map(f=>fn({action:'forfait_confirm',forfait_id:f.id}).catch(()=>({}))));
+  if(r.some(x=>x&&x.paid)){await loadStudent();E.tab='cours';drawStudent();enDialogue('Votre forfait est prêt','<p>Merci ! Réservez vos cours depuis « Mes cours ».</p>')}
+}
+const coursDe=id=>(document.body.dataset.view==='dash'?D.next:E.lessons).find(l=>String(l.id)===String(id));
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!LIVE)return;const d=b.dataset;
+  const agir=async(f)=>{b.disabled=true;const t=b.textContent;b.textContent='Un instant…';try{await f()}catch(err){b.disabled=false;b.textContent=t;const p=b.closest('#dlBody');p&&$('dlg').open?liveErr(p,err.message||String(err)):alertBox(err.message||String(err))}};
+  if(d.forf){
+    if(!SES)return enDialogue('Connectez-vous pour acheter un forfait','<p>Créez votre compte élève en une minute, puis revenez choisir votre forfait.</p><a class="btn" href="#connexion-eleve" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Me connecter ou créer un compte</a>');
+    if(!CGVOK)return liveErr($('dlBody').querySelector('.sum'),'Cochez la case des conditions de vente pour continuer.');
+    if(!ONLINE)return alertBox('Le paiement fonctionne seulement sur le site en ligne.');
+    agir(async()=>{const r=await fn({action:'forfait_checkout',teacher_id:cur.id,nb:+d.forf});location.href=r.url});
+  }else if(d.fremb){const f=FORF.find(x=>String(x.id)===d.fremb);if(f)enDialogue('Renoncer au forfait',`<p>Vos ${f.restants} cours non utilisés avec ${esc(f.teachers?f.teachers.prenom_affiche:'ce prof')} seront remboursés : <b>${eur(f.restants*f.prix_unitaire)}</b>, sur la carte utilisée pour l'achat. Vos cours déjà réservés ne changent pas.</p><button class="btn" type="button" data-frembok="${f.id}">Confirmer la rétractation</button>`)}
+  else if(d.frembok)agir(async()=>{const r=await fn({action:'forfait_rembourser',forfait_id:+d.frembok});await loadStudent();drawStudent();enDialogue('Remboursement lancé',`<p>${eur(r.refunded)} vous sont remboursés, en général sous 5 à 10 jours.</p>`)});
+  else if(d.panul){
+    const l=coursDe(d.panul),prof=document.body.dataset.view==='dash';if(!l)return;const q=`${new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00`,h=REG.annulation_h;
+    if(prof)enDialogue('Annuler ce cours ?',`<p>Cours avec ${esc(l.n)}, ${q}. L'élève est prévenu par e-mail et récupère son argent ou son cours de forfait. Vous ne touchez rien pour ce cours.</p><button class="btn" type="button" data-panulok="${l.id}">Confirmer l'annulation</button>`);
+    else if(l.d-Date.now()>=h*36e5)enDialogue('Annuler ce cours ?',`<p>Cours avec ${esc(l.n)}, ${q}. ${l.f?'Le cours revient dans votre forfait.':`Vous êtes remboursé de <b>${eur(l.price)}</b> sur votre carte, en général sous 5 à 10 jours.`}</p><button class="btn" type="button" data-panulok="${l.id}">Confirmer l'annulation</button>`);
+    else enDialogue("L'annulation n'est plus possible",`<p>Un cours payé s'annule au plus tard ${h} heures avant. Celui-ci a lieu ${q}.</p><p class="note">Vous pouvez écrire à votre prof depuis « Messages ».</p>${Date.now()-l.cree<14*864e5?`<div class="rf"><h4>Droit de rétractation</h4><p class="note" style="margin:0">Vous avez payé ce cours il y a moins de 14 jours. Vous pouvez demander à renoncer au contrat : l'équipe Lissane vous répond sous 48 heures.</p><button class="btn alt" type="button" data-renon="${l.id}" style="color:var(--ink)">Renoncer au contrat ici</button></div>`:''}`);
+  }else if(d.panulok)agir(async()=>{const prof=document.body.dataset.view==='dash',r=await fn({action:'annuler',lesson_id:+d.panulok});if(prof){await loadDash();drawDash()}else{await loadStudent();drawStudent()}loadAvail();enDialogue('Cours annulé',`<p>${prof?"L'élève est prévenu par e-mail.":r.forfait?'Le cours est revenu dans votre forfait.':'Votre remboursement est lancé.'}</p>`)});
+  else if(d.renon){if(!d.sur){d.sur=1;b.textContent='Confirmer la rétractation';return}agir(async()=>{await fn({action:'renoncer',lesson_id:+d.renon});await loadStudent();drawStudent();enDialogue('Demande enregistrée',`<p>Votre demande de rétractation est reçue le ${new Date().toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}. Un e-mail de confirmation vous est envoyé.</p>`)})}
+  else if(d.avis){const l=coursDe(d.avis);if(l)enDialogue('Votre avis sur '+esc(l.n),`<form id="avisF" class="rf" data-l="${l.id}" data-t="${l.tid}"><label class="note" for="avS">Note</label><select id="avS">${[5,4,3,2,1].map(n=>`<option value="${n}">${stars(n)} ${n} sur 5</option>`).join('')}</select><label class="note" for="avT">Commentaire (facultatif)</label><textarea id="avT" rows="4" maxlength="1000"></textarea><p class="note" style="margin:0">Votre avis est public, sans votre nom. Il ne peut plus être modifié ensuite.</p><button class="btn" type="submit">Publier mon avis</button></form>`)}
+  else if(d.mavis){const r=A.avis.find(x=>String(x.id)===d.mavis);agir(async()=>{const {error}=await sb.from('reviews').update({masque:!r.masque}).eq('id',r.id);if(error)throw error;await loadAdminData();await loadAvis();drawAdmin()})}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='avisF')return;e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;
+  const {error}=await sb.from('reviews').insert({lesson_id:+f.dataset.l,teacher_id:f.dataset.t,student_id:SES.uid,etoiles:+$('avS').value,commentaire:$('avT').value.trim()||null});
+  if(error){b.disabled=false;return liveErr(f,/duplicate|unique/i.test(error.message)?'Vous avez déjà donné votre avis sur ce cours.':"Votre avis n'a pas pu être publié. Réessayez.")}
+  await loadAvis();await loadStudent();drawStudent();enDialogue('Merci !','<p>Votre avis est publié sur la fiche du prof.</p>');
+});
+async function loadAvis(){
+  const [{data:r},{data:c}]=await Promise.all([sb.from('reviews').select('id,teacher_id,etoiles,commentaire,created_at').eq('masque',false).order('created_at',{ascending:true}).limit(2000),sb.rpc('stats_profs')]);
+  stats={};base.forEach(t=>{if(!t.id)return;const s=st(t);s.lessons=+((c||[]).find(x=>x.teacher_id===t.id)||{cours:0}).cours;s.reviews=(r||[]).filter(x=>x.teacher_id===t.id).map(x=>({s:x.etoiles,x:x.commentaire||'Sans commentaire',d:new Date(x.created_at).toLocaleDateString('fr-FR')}))});
+  render();
+}
+document.addEventListener('change',async e=>{const c={admR5:'remise_5',admR10:'remise_10'}[e.target.id];if(!c||!LIVE||!A.live)return;const v=Math.max(0,Math.min(50,+e.target.value||0)),{error}=await sb.from('settings').update({[c]:v}).eq('id',1);if(error)return alertBox(error.message);REG[c]=v;drawAdmin()});
+
+// ===== Pages légales =====
+// À compléter avant d'encaisser de vrais paiements : remplissez les guillemets.
+const INFOS={
+  nom:'',          // prénom et nom de l'entrepreneur
+  siret:'',        // numéro SIRET
+  adresse:'',      // adresse de l'entreprise
+  email:'',        // e-mail de contact
+  telephone:'',    // téléphone
+  tva:'',          // numéro de TVA, ou « TVA non applicable, article 293 B du CGI »
+  mediateur:'',    // nom, adresse et site du médiateur de la consommation choisi
+};
+const inf=(k,l)=>INFOS[k]?esc(INFOS[k]):`<mark>[à compléter : ${l}]</mark>`;
+const MAJ='22 décembre 2026';
+const LEGAL={
+'mentions-legales':()=>`<h2>Mentions légales</h2>
+<h3>Éditeur du site</h3><p>Lissane est édité par ${inf('nom','prénom et nom')}, entrepreneur individuel (EI).<br>Adresse : ${inf('adresse','adresse')}<br>SIRET : ${inf('siret','numéro SIRET')}<br>TVA : ${inf('tva','numéro ou mention de TVA')}<br>E-mail : ${inf('email','e-mail de contact')}<br>Téléphone : ${inf('telephone','téléphone')}<br>Directeur de la publication : ${inf('nom','prénom et nom')}.</p>
+<h3>Hébergement</h3><p>Pages du site : GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis, +1 877 448 4820.<br>Comptes, réservations et fichiers : Supabase, Inc., données stockées dans l'Union européenne.</p>
+<h3>Rôle de Lissane</h3><p>Lissane est une plateforme en ligne qui met en relation des élèves et des professeurs indépendants. Les cours sont donnés par les professeurs, sous leur responsabilité.</p>
+<h3>Médiation</h3><p>Médiateur de la consommation : ${inf('mediateur','nom, adresse et site du médiateur')}.</p>
+<h3>Contenus</h3><p>Les textes, le logo et les images du site sont protégés. Chaque professeur reste responsable de sa présentation, de sa photo et de sa vidéo. Pour signaler un contenu illicite, utilisez la page <a href="#contact">Contact</a>.</p>`,
+'cgv':()=>`<h2>Conditions d'utilisation et de vente</h2><p class="note">Pour les élèves. Version du ${MAJ}.</p>
+<h3>1. Qui fait quoi</h3><p>Lissane, édité par ${inf('nom','prénom et nom')} (EI), met en relation des élèves et des professeurs indépendants. Le contrat de cours est conclu entre l'élève et le professeur. Lissane fournit le site, la salle de visio, et encaisse le prix au nom et pour le compte du professeur, par Stripe. Le statut de chaque professeur (professionnel déclaré) est vérifié par Lissane sur présentation d'un extrait Kbis ou RNE.</p>
+<h3>2. Compte</h3><p>L'élève donne des informations exactes et garde son mot de passe secret. Un mineur utilise Lissane avec l'accord et sous la responsabilité d'un parent, qui crée le compte et paie.</p>
+<h3>3. Classement des professeurs</h3><p>La page d'accueil affiche les professeurs validés, sans ordre de préférence. « Trouver mon prof » les classe selon les réponses de l'élève : langue, niveau, objectif, budget et horaire. Aucun professeur ne paie pour être mieux placé. Tous versent à Lissane la même commission sur les cours payés.</p>
+<h3>4. Prix et paiement</h3><p>Le prix, en euros et toutes taxes comprises, est affiché avant la réservation. L'échange découverte de 30 minutes est gratuit. Le paiement se fait par carte sur la page sécurisée de Stripe : Lissane ne voit jamais le numéro de carte. Un créneau non payé dans les 30 minutes peut être libéré.</p>
+<h3>5. Forfaits</h3><p>Un forfait donne droit à 5 ou 10 cours de 60 minutes avec un même professeur, à réserver dans les 12 mois. Les cours non utilisés sont remboursables à tout moment, au prix payé par cours, depuis « Mes cours ». Si le professeur quitte Lissane, les cours restants sont remboursés.</p>
+<h3>6. Annulation</h3><p>L'élève peut annuler un cours payé jusqu'à ${REG.annulation_h} heures avant le début, depuis « Mes cours ». Il est remboursé en totalité, ou retrouve son cours dans son forfait. Après ce délai, le cours est dû, sous réserve de l'article 7. Si le professeur annule ou ne se présente pas, l'élève est remboursé en totalité.</p>
+<h3>7. Droit de rétractation</h3><p>L'élève consommateur a 14 jours après l'achat pour se rétracter, sans donner de motif. Il utilise le bouton « Renoncer au contrat ici » dans « Mes cours », ou envoie le formulaire ci-dessous. Le remboursement est fait dans les 14 jours qui suivent la demande, par le même moyen de paiement.</p><p>En réservant, l'élève demande que les cours puissent commencer avant la fin de ce délai. S'il se rétracte ensuite, les cours déjà donnés restent dus. Le droit de rétractation ne s'applique plus à un cours entièrement donné avec cet accord.</p>
+<details><summary>Formulaire de rétractation</summary><p>À l'attention de ${inf('nom','prénom et nom')}, Lissane, ${inf('adresse','adresse')}, ${inf('email','e-mail de contact')} :<br>Je vous notifie par la présente ma rétractation du contrat portant sur la prestation de services ci-dessous :<br>Cours ou forfait commandé le : …<br>Nom de l'élève : …<br>Adresse de l'élève : …<br>Date : …<br>Signature (seulement en cas d'envoi sur papier) : …</p></details>
+<h3>8. Problème pendant un cours</h3><p>L'élève signale un problème avec le bouton « Signaler un problème » dans « Mes cours », de préférence dans les 7 jours. Lissane écoute les deux parties, répond sous 48 heures et peut rembourser tout ou partie du cours. Les garanties légales de l'élève restent entières.</p>
+<h3>9. Avis</h3><p>Seul un élève qui a suivi un cours payé ou un échange découverte peut laisser un avis, une fois par cours. Les avis sont publiés sans contrepartie, du plus récent au plus ancien, sans le nom de l'élève. Lissane masque un avis seulement s'il est injurieux, illicite, sans rapport avec le cours, ou s'il contient des données personnelles. L'élève concerné peut en demander la raison.</p>
+<h3>10. Règles de conduite</h3><p>Sont interdits : les propos haineux ou déplacés, l'enregistrement d'un cours sans l'accord de l'autre, et l'usage du compte d'un tiers. Lissane peut suspendre un compte en cas de manquement grave, après en avoir donné la raison, et rembourse les cours non donnés.</p>
+<h3>11. Responsabilité</h3><p>L'élève doit disposer d'une connexion, d'un micro et d'une caméra en état de marche. Si un problème du site empêche un cours, il est remboursé ou reporté, au choix de l'élève.</p>
+<h3>12. Litiges</h3><p>Écrivez d'abord à Lissane par la page <a href="#contact">Contact</a>. Sans solution, l'élève consommateur peut saisir gratuitement le médiateur : ${inf('mediateur','nom, adresse et site du médiateur')}. Le droit français s'applique, sans priver l'élève des protections de son pays de résidence. Les tribunaux compétents sont ceux prévus par la loi.</p>`,
+'conditions-profs':()=>`<h2>Conditions des professeurs</h2><p class="note">Version du ${MAJ}.</p>
+<h3>1. Un professeur indépendant</h3><p>Le professeur est un professionnel indépendant, déclaré, qui fixe ses prix, ses horaires et sa méthode. Il n'est pas salarié de Lissane et peut travailler ailleurs. Il fournit un extrait Kbis ou RNE, une pièce d'identité, un RIB et une vidéo de présentation, et les tient à jour. Il déclare lui-même ses revenus et paie ses cotisations et ses impôts.</p>
+<h3>2. Mandat</h3><p>Le professeur charge Lissane de présenter ses cours, de prendre les réservations et d'encaisser le prix en son nom et pour son compte, par Stripe. Il accepte les conditions de Stripe lors de l'activation de ses paiements.</p>
+<h3>3. Commission et versement</h3><p>Lissane retient une commission de ${A.rate} % sur chaque cours payé, forfaits compris. L'échange découverte est gratuit pour l'élève, et n'est pas payé au professeur. La part du professeur est versée 7 jours après le cours. Un changement de commission est annoncé par e-mail au moins 30 jours avant, et ne touche pas les cours déjà payés.</p>
+<h3>4. Annulation, absence, remboursement</h3><p>L'élève peut annuler jusqu'à ${REG.annulation_h} heures avant le cours. Si le professeur annule ou est absent, l'élève est remboursé et rien n'est versé au professeur. En cas de signalement, le versement attend la décision de Lissane, prise après avoir écouté le professeur.</p>
+<h3>5. Remboursement après versement</h3><p>Si un cours est remboursé après avoir été versé au professeur, pour une absence, un manquement établi ou un paiement contesté, le professeur rend la part reçue. Lissane peut la retenir sur ses versements suivants, après l'avoir prévenu par e-mail du montant et du motif. Le professeur a 14 jours pour contester.</p>
+<h3>6. Qualité et conduite</h3><p>Le professeur est à l'heure, respectueux, et connaît la langue qu'il enseigne. Il n'enregistre pas les cours sans l'accord de l'élève et utilise ses données seulement pour les cours. Avec un élève mineur, il agit avec une vigilance particulière et accepte la présence d'un parent.</p>
+<h3>7. Classement et avis</h3><p>Le classement et les avis suivent les règles des <a href="#cgv">conditions d'utilisation</a>, articles 3 et 9.</p>
+<h3>8. Impôts</h3><p>Chaque année, Lissane peut devoir transmettre à l'administration fiscale l'identité du professeur et les montants perçus sur la plateforme, et lui en remet le récapitulatif. Informations utiles : impots.gouv.fr et urssaf.fr.</p>
+<h3>9. Fin</h3><p>Le professeur peut quitter Lissane à tout moment, après avoir donné ou annulé ses cours réservés. Lissane peut mettre fin au compte avec un préavis de 30 jours par e-mail, en donnant ses raisons, ou sans préavis en cas de faute grave, de faux document ou de danger pour un élève. Les cours donnés sont payés.</p>
+<h3>10. Réclamation</h3><p>Le professeur écrit à Lissane par la page <a href="#contact">Contact</a>. Lissane répond avec ses raisons. Le droit français s'applique.</p>`,
+'confidentialite':()=>`<h2>Confidentialité</h2><p class="note">Version du ${MAJ}.</p>
+<h3>Responsable</h3><p>${inf('nom','prénom et nom')} (EI), ${inf('adresse','adresse')}, ${inf('email','e-mail de contact')}.</p>
+<h3>Données et raisons</h3><ul><li><b>Compte :</b> prénom, nom, e-mail, téléphone et pays selon le compte, pour fournir le service (contrat).</li><li><b>Cours :</b> réservations, objectifs, messages, devoirs, vocabulaire et notes du professeur, pour organiser les cours (contrat).</li><li><b>Professeurs :</b> photo, vidéo, Kbis ou RNE, pièce d'identité, RIB, diplômes, pour vérifier et payer (contrat et obligations légales). Les documents ne sont visibles que par le professeur et l'administrateur.</li><li><b>Paiements :</b> montants et références, pour encaisser, verser et tenir la comptabilité (contrat et obligations légales).</li><li><b>Avis :</b> note et commentaire, pour informer les élèves (intérêt légitime).</li></ul>
+<h3>Visio</h3><p>L'image, le son et les documents partagés passent directement entre l'élève et le professeur, chiffrés. Si le réseau l'impose, ils passent par un relais, toujours chiffrés. Lissane ne les enregistre pas. Pendant l'appel, les deux appareils échangent leurs adresses réseau.</p>
+<h3>Qui reçoit les données</h3><p>L'élève et le professeur concernés, l'administrateur, et ces prestataires : Supabase (base de données), Stripe (paiements), Brevo (e-mails), GitHub (pages du site), Cloudflare et Google (mise en relation des appels, polices de caractères) et jsDelivr (bibliothèque du site). Certains sont aux États-Unis : les transferts sont encadrés par les clauses types de la Commission européenne ou le cadre de protection des données UE-États-Unis. Les données ne sont pas vendues.</p>
+<h3>Durées</h3><ul><li>Compte et cours : tant que le compte existe, puis 3 ans après la dernière activité.</li><li>Factures et paiements : 10 ans.</li><li>Documents d'un professeur : jusqu'à la fin de son activité sur Lissane, puis le temps des obligations légales. Dossier refusé : 6 mois.</li></ul>
+<h3>Cookies</h3><p>Lissane n'utilise ni publicité ni mesure d'audience. Le navigateur garde seulement la connexion et vos favoris, nécessaires au service.</p>
+<h3>Vos droits</h3><p>Vous pouvez demander l'accès, la correction, l'effacement, la limitation ou la copie de vos données, et vous opposer à leur usage, par la page <a href="#contact">Contact</a>. Réponse sous un mois. Vous pouvez aussi saisir la CNIL : cnil.fr.</p>`,
+'contact':()=>`<h2>Contact</h2><p>E-mail : ${INFOS.email?`<a href="mailto:${esc(INFOS.email)}">${esc(INFOS.email)}</a>`:inf('email','e-mail de contact')}<br>Téléphone : ${inf('telephone','téléphone')}<br>Courrier : ${inf('nom','prénom et nom')}, Lissane, ${inf('adresse','adresse')}</p><p>Pour un problème pendant un cours, utilisez « Signaler un problème » dans « Mes cours » : nous retrouvons votre dossier plus vite.</p>`};
+function drawLegal(h){$('legalWrap').innerHTML=LEGAL[h]()}
+
 // retour depuis le lien reçu par e-mail : choisir le nouveau mot de passe
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev!=='PASSWORD_RECOVERY')return;$('dlBody').innerHTML='<h2>Nouveau mot de passe</h2><form id="newPassF" class="rf"><label class="note" for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Enregistrer</button></form>';if(!$('dlg').open)$('dlg').showModal()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;e.preventDefault();const {error}=await sb.auth.updateUser({password:$('newPass').value});liveErr(e.target,error?frErr(error.message):'Mot de passe changé. Vous êtes connecté.',!error)});
 
-loadTeachers();
+if(ONLINE){base.length=extra.length=0;ETAT='Chargement des profs…'}
+if(sb)loadTeachers();else panne();
 
-render();
+render();route();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
