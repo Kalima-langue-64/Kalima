@@ -379,6 +379,10 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
   .rgrid.doc .side2{min-height:300px}
 }
 @media(max-width:900px){.avecdoc .wbw{height:60vh;min-height:300px}}
+.bibd{border:1px solid #d5e2df;border-radius:14px;margin:0 0 10px;background:#fff}
+.bibd>summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:18px;color:#10211f;min-height:48px}
+.bibd>summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px;border-radius:14px}
+.bibd>.rows{padding:0 12px 12px}
 .rmsgs{display:grid;gap:6px;max-height:380px;overflow:auto}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ctrl button{min-height:48px;padding:0 18px;border-radius:999px;border:0;background:#1d4f50;color:#fff;font-weight:600}
@@ -945,7 +949,7 @@ wb.addEventListener('pointermove',e=>{if(!trait||!RM)return;const p=pt(e),a=trai
 function rTools(){wb.style.touchAction=RM.tool==='main'?'auto':'none';wb.style.cursor=RM.tool==='main'?'grab':'crosshair';document.querySelectorAll('#room [data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===RM.tool));document.querySelectorAll('#room [data-col]').forEach(x=>x.setAttribute('aria-pressed',RM.tool==='pen'&&x.dataset.col===RM.col))}
 function rEcrire(R,t){t=t.trim().slice(0,80);if(!t)return;const k=surf(R),n=R.traits.filter(x=>x.txt&&(x.s||'')===k).length,x={id:R.sid.slice(0,8)+Date.now(),s:k,txt:t,x:50,y:110+(n%9)*92,c:R.col};R.traits.push(x);rTxt(x);rSend(R,Object.assign({t:'trait'},x))}
 // ===== Bibliothèque du prof : ses supports, à rouvrir à chaque cours =====
-const BIB={l:null,err:'',charge:null};const BMAX=40;
+const BIB={o:new Set(),l:null,err:'',charge:null};const BMAX=40;
 const poids=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(n/1024))+' Ko';
 const bibType=f=>({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'})[String(f.name||f.n||'').split('.').pop().toLowerCase()]||f.type;
 function bibRedraw(){if(RM&&RM.prof){if(RM.tab==='docs')drawSide()}else if(D.dtab==='biblio'&&document.body.dataset.view==='dash')drawDash()}
@@ -965,8 +969,8 @@ async function bibEnvoi(f){
   return{type,taille:f.size,path};
 }
 const bibOte=p=>sb.storage.from('bibliotheque').remove([p]);
-async function bibAjoute(f){
-  const v=await bibEnvoi(f),{error}=await sb.from('bibliotheque').insert({teacher_id:SES.uid,nom:f.name.slice(0,160),...v});
+async function bibAjoute(f,langue){
+  const v=await bibEnvoi(f),{error}=await sb.from('bibliotheque').insert({teacher_id:SES.uid,nom:f.name.slice(0,160),langue:langue||null,...v});
   if(error){await bibOte(v.path);throw new Error(`« ${f.name} » n'a pas pu être enregistré. Réessayez.`)}
 }
 // remplacer : la fiche commune n'est jamais touchée, seule la copie du prof change
@@ -979,20 +983,23 @@ async function bibPrend(x){const {data,error}=await sb.storage.from('bibliothequ
 const bibListe=salle=>{
   if(!BIB.l||BIB.uid!==SES.uid){if(!BIB.charge)setTimeout(bibCharge,0);return'<p class="note">Chargement de votre bibliothèque…</p>'}
   if(BIB.err)return`<p class="note">${BIB.err} <button type="button" class="btn mini" data-bre="1">Réessayer</button></p>`;
-  const q=(BIB.q||'').toLowerCase();
-  return(BIB.l.length>6?`<label class="note" for="bibQ">Chercher un document</label><input type="search" id="bibQ" value="${esc(BIB.q||'')}" style="width:100%">`:'')+`<div class="rows">${BIB.l.map(x=>`<div class="row" data-bn="${esc(x.nom.toLowerCase())}"${q&&!x.nom.toLowerCase().includes(q)?' hidden':''}><div style="min-width:0;overflow-wrap:anywhere"><b>${esc(x.nom)}</b><br><span class="note">${x.path.startsWith('base/')?'Fiche Lissane · ':''}${poids(x.taille)} · ajouté le ${new Date(x.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${salle?`<button type="button" class="btn mini" data-bouvre="${x.id}">Ouvrir dans le cours</button>`:`<button type="button" class="btn alt" style="color:var(--ink)" data-bvoir="${x.id}">Voir</button><button type="button" class="btn alt" style="color:var(--ink)" data-bnom="${x.id}">Renommer</button><label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">Remplacer<input type="file" data-brem="${x.id}" accept=".pdf,image/png,image/jpeg,image/webp,image/gif" style="position:absolute;opacity:0;width:1px;height:1px"></label><button type="button" class="btn alt" style="color:var(--ink)" data-bsup="${x.id}">Supprimer</button>`}</div></div>`).join('')||'<p>Votre bibliothèque est vide pour le moment.</p>'}</div>`};
-const bibUI=()=>`<p style="margin:0 0 12px">Lissane vous offre des fiches de départ dans votre langue. Gardez-les, renommez-les, remplacez-les, supprimez-les, et ajoutez vos propres PDF et images : vos changements ne concernent que vous. Pendant un cours, ouvrez-les en un clic à côté de la vidéo. Vous seul voyez cette bibliothèque : l'élève ne voit que le document que vous ouvrez avec lui.</p><p><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;position:relative">Ajouter des documents<input type="file" id="bibF" multiple accept=".pdf,image/png,image/jpeg,image/webp,image/gif" style="position:absolute;opacity:0;width:1px;height:1px"></label></p><p class="note" id="bibEtat" role="status">${BIB.l&&BIB.uid===SES.uid?bibPerso()+' / '+BMAX+' documents personnels, 25 Mo maximum chacun':''}</p><form id="bibBase" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 14px"><label class="note" for="bibL">Ajouter ou récupérer les fiches Lissane<br><select id="bibL" style="min-height:44px;min-width:150px;font-size:16px;padding:0 10px">${LANGS.map(l=>`<option${l===BIB.lg?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn alt" style="color:var(--ink)">Ajouter ces fiches</button></form>${bibListe(false)}`;
+  const q=(BIB.q||'').toLowerCase(),G=new Map();
+  // un dossier par langue, fiches dans l'ordre ; les documents personnels sans langue à la fin
+  [...BIB.l].sort((a,b)=>(a.ordre??100)-(b.ordre??100)||a.nom.localeCompare(b.nom,'fr',{numeric:true})).forEach(x=>{const k=x.langue||'';G.has(k)?G.get(k).push(x):G.set(k,[x])});
+  const cles=[...G.keys()].sort((a,b)=>!a-!b||a.localeCompare(b,'fr')),ligne=x=>`<div class="row" data-bn="${esc(x.nom.toLowerCase())}"${q&&!x.nom.toLowerCase().includes(q)?' hidden':''}><div style="min-width:0;overflow-wrap:anywhere"><b>${esc(x.nom)}</b><br><span class="note">${x.path.startsWith('base/')?'Fiche Lissane · ':''}${poids(x.taille)} · ajouté le ${new Date(x.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${salle?`<button type="button" class="btn mini" data-bouvre="${x.id}">Ouvrir dans le cours</button>`:`<button type="button" class="btn alt" style="color:var(--ink)" data-bvoir="${x.id}">Voir</button><button type="button" class="btn alt" style="color:var(--ink)" data-bnom="${x.id}">Renommer</button><label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">Remplacer<input type="file" data-brem="${x.id}" accept=".pdf,image/png,image/jpeg,image/webp,image/gif" style="position:absolute;opacity:0;width:1px;height:1px"></label><button type="button" class="btn alt" style="color:var(--ink)" data-bsup="${x.id}">Supprimer</button>`}</div></div>`;
+  return(BIB.l.length>6?`<label class="note" for="bibQ">Chercher un document</label><input type="search" id="bibQ" value="${esc(BIB.q||'')}" style="width:100%;margin-bottom:12px">`:'')+(cles.map(k=>`<details class="bibd" data-bg="${esc(k)}"${q||cles.length===1||BIB.o.has(k)?' open':''}><summary>${esc(k||'Mes documents')} <span class="note">${G.get(k).length} document${G.get(k).length>1?'s':''}</span></summary><div class="rows">${G.get(k).map(ligne).join('')}</div></details>`).join('')||'<p>Votre bibliothèque est vide pour le moment.</p>')};
+const bibUI=()=>`<p style="margin:0 0 12px">Lissane vous offre des fiches de départ dans votre langue. Gardez-les, renommez-les, remplacez-les, supprimez-les, et ajoutez vos propres PDF et images : vos changements ne concernent que vous. Pendant un cours, ouvrez-les en un clic à côté de la vidéo. Vous seul voyez cette bibliothèque : l'élève ne voit que le document que vous ouvrez avec lui.</p><p><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;position:relative">Ajouter des documents<input type="file" id="bibF" multiple accept=".pdf,image/png,image/jpeg,image/webp,image/gif" style="position:absolute;opacity:0;width:1px;height:1px"></label> <label class="note" for="bibDans" style="margin-left:8px">dans le dossier</label> <select id="bibDans" style="min-height:44px;font-size:16px;padding:0 10px"><option value="">Mes documents</option>${LANGS.map(l=>`<option${l===BIB.dans?' selected':''}>${l}</option>`).join('')}</select></p><p class="note" id="bibEtat" role="status">${BIB.l&&BIB.uid===SES.uid?bibPerso()+' / '+BMAX+' documents personnels, 25 Mo maximum chacun':''}</p><form id="bibBase" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 14px"><label class="note" for="bibL">Ajouter ou récupérer les fiches Lissane<br><select id="bibL" style="min-height:44px;min-width:150px;font-size:16px;padding:0 10px">${LANGS.map(l=>`<option${l===BIB.lg?' selected':''}>${l}</option>`).join('')}</select></label><button class="btn alt" style="color:var(--ink)">Ajouter ces fiches</button></form>${bibListe(false)}`;
 document.addEventListener('change',async e=>{
   if(e.target.id!=='bibF'||!e.target.files.length)return;const fs=[...e.target.files],pb=[];e.target.disabled=true;
-  for(let i=0;i<fs.length;i++){const s=$('bibEtat');if(s)s.textContent=`Enregistrement ${i+1} / ${fs.length} : ${fs[i].name}`;try{await bibAjoute(fs[i])}catch(x){pb.push(x.message)}}
+  for(let i=0;i<fs.length;i++){const s=$('bibEtat');if(s)s.textContent=`Enregistrement ${i+1} / ${fs.length} : ${fs[i].name}`;try{await bibAjoute(fs[i],BIB.dans);BIB.o.add(BIB.dans||'')}catch(x){pb.push(x.message)}}
   await bibCharge();if(pb.length)alertBox(pb.join(' '));
 });
 document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.brem,f=id&&e.target.files[0],x=f&&BIB.l.find(v=>String(v.id)===id);if(!x)return;const s=$('bibEtat');if(s)s.textContent='Remplacement de « '+x.nom+' »…';try{await bibRemplace(x,f)}catch(err){alertBox(err.message)}await bibCharge()});
 document.addEventListener('submit',async e=>{
-  if(e.target.id==='bibBase'){e.preventDefault();const l=BIB.lg=$('bibL').value,b=e.target.querySelector('button');b.disabled=true;const {data,error}=await sb.rpc('biblio_recevoir',{p_langue:l});if(error){b.disabled=false;alertBox("Les fiches n'ont pas pu être ajoutées. Réessayez.");return}await bibCharge();const s=$('bibEtat');if(s)s.textContent=data?data+' fiches ajoutées ('+l+')':'Vous avez déjà toutes les fiches : '+l}
+  if(e.target.id==='bibBase'){e.preventDefault();const l=BIB.lg=$('bibL').value,b=e.target.querySelector('button');b.disabled=true;const {data,error}=await sb.rpc('biblio_recevoir',{p_langue:l});if(error){b.disabled=false;alertBox("Les fiches n'ont pas pu être ajoutées. Réessayez.");return}BIB.o.add(l);await bibCharge();const s=$('bibEtat');if(s)s.textContent=data?data+' fiches ajoutées ('+l+')':'Vous avez déjà toutes les fiches : '+l}
   else if(e.target.id==='bibNom'){e.preventDefault();const x=BIB.l.find(v=>String(v.id)===e.target.dataset.id),t=$('bibN').value.trim().slice(0,150);if(!x||!t)return;const ext=(x.nom.match(/\.[a-z0-9]+$/i)||[''])[0],nom=ext&&!t.toLowerCase().endsWith(ext.toLowerCase())?t+ext:t,{error}=await sb.from('bibliotheque').update({nom}).eq('id',x.id);if(error){alertBox("Le nom n'a pas pu être changé. Réessayez.");return}$('dlg').close();await bibCharge()}
 });
-document.addEventListener('input',e=>{if(e.target.id!=='bibQ')return;BIB.q=e.target.value;const q=BIB.q.toLowerCase();document.querySelectorAll('[data-bn]').forEach(r=>{r.hidden=!r.dataset.bn.includes(q)})});
+document.addEventListener('input',e=>{if(e.target.id!=='bibQ')return;BIB.q=e.target.value;const q=BIB.q.toLowerCase();document.querySelectorAll('[data-bn]').forEach(r=>{r.hidden=!r.dataset.bn.includes(q)});document.querySelectorAll('.bibd').forEach(g=>{const n=[...g.querySelectorAll('[data-bn]')].some(r=>!r.hidden);g.hidden=!n;if(q)g.open=n;else g.open=BIB.o.has(g.dataset.bg)||document.querySelectorAll('.bibd').length===1})});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,x=BIB.l&&BIB.l.find(v=>String(v.id)===(d.bouvre||d.bvoir||d.bnom||d.bsup||d.bsupok)),R=RM;
   if(d.bre){BIB.l=null;bibCharge()}
@@ -1006,6 +1013,9 @@ document.addEventListener('click',async e=>{
   else if(d.bsup&&x){$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Supprimer ce document ?</h2><p>« ${esc(x.nom)} » sera retiré de votre bibliothèque. ${x.path.startsWith('base/')?'Vous pourrez la récupérer avec « Ajouter ces fiches ».':'Cette action est définitive.'}</p><button type="button" class="btn" data-bsupok="${x.id}">Supprimer</button>`;$('dlg').showModal()}
   else if(d.bsupok&&x){b.disabled=true;const {error}=x.path.startsWith('base/')?{}:await bibOte(x.path);const r=error?{error}:await sb.from('bibliotheque').delete().eq('id',x.id);if(r.error){alertBox("Le document n'a pas pu être supprimé. Réessayez.");return}$('dlg').close();await bibCharge()}
 });
+
+document.addEventListener('click',e=>{const s=e.target.closest('.bibd>summary');if(s&&!BIB.q){const g=s.parentElement;g.open?BIB.o.delete(g.dataset.bg):BIB.o.add(g.dataset.bg)}});
+document.addEventListener('change',e=>{if(e.target.id==='bibDans')BIB.dans=e.target.value});
 // ===== Document regardé ensemble : pages, zoom, défilement et annotations partagés =====
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
 let pdfLib=null,docT=null,docDist=0,docPan=null,docRend=null;
