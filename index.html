@@ -353,6 +353,32 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 .vfull{position:absolute;right:10px;bottom:10px;min-height:36px;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;padding:0 14px;font-size:14px}
 .vson{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
 #wb{width:100%;height:auto;aspect-ratio:16/9;display:block;touch-action:none;cursor:crosshair}
+.rperm{background:#fff;color:#10211f;border-radius:16px;padding:16px;display:grid;gap:10px;justify-items:start}.rperm[hidden]{display:none}.rperm p{margin:0}.rperm ol{margin:0;padding-left:20px}
+.wbw{position:relative;overflow:hidden}
+#wbIn{position:relative}
+#docC{position:absolute;inset:0;width:100%;height:100%}
+#wb{position:relative}
+.avecdoc #wb{mix-blend-mode:multiply}
+.avecdoc .wbw{overflow:auto;height:calc(100vh - 250px);min-height:380px;background:#e6ecea;overscroll-behavior:contain}
+.board .seuldoc{display:none}.board.avecdoc .seuldoc{display:inline-flex;align-items:center}
+.dbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px;background:#e3f3ec;color:#10211f}
+.dbar[hidden],#docM[hidden],#wbDot[hidden]{display:none}
+.dbar b{flex:1 1 140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbar button,.dopen{min-height:40px;min-width:40px;border-radius:10px;border:1px solid #cfdcda;background:#fff;color:#10211f;font-weight:600;padding:0 12px;cursor:pointer}
+.dbar button:disabled{opacity:.4}
+.dopen{display:inline-flex;align-items:center;position:relative;background:#ffd23f;border-color:#ffd23f}
+.dopen[hidden]{display:none}.dopen input{position:absolute;opacity:0;width:1px;height:1px}.dopen:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+#docM{padding:40px 16px;text-align:center;font-weight:600;color:#10211f}
+#wbDot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:rgba(255,107,74,.85);box-shadow:0 0 0 4px rgba(255,107,74,.3);pointer-events:none}
+@media(min-width:901px){
+  .rgrid.doc{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);grid-template-rows:auto auto auto 1fr;align-items:start}
+  .rgrid.doc .stage{display:contents}
+  .rgrid.doc .board{grid-column:1;grid-row:1/5}
+  .rgrid.doc .vmain,.rgrid.doc .rperm,.rgrid.doc .ctrl,.rgrid.doc .side2{grid-column:2}
+  .rgrid.doc .ctrl button{min-height:44px;padding:0 14px;font-size:14px}
+  .rgrid.doc .side2{min-height:300px}
+}
+@media(max-width:900px){.avecdoc .wbw{height:60vh;min-height:300px}}
 .rmsgs{display:grid;gap:6px;max-height:380px;overflow:auto}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ctrl button{min-height:48px;padding:0 18px;border-radius:999px;border:0;background:#1d4f50;color:#fff;font-weight:600}
@@ -371,7 +397,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 </style>
 <section class="band" id="room" data-v="room"><div class="wrap">
   <div class="rtop"><div><h2 id="rTitle">Salle de cours</h2><span class="note" style="color:#a9c7c2" id="rState" role="status"></span></div><div class="timer" id="rTimer" aria-live="off"></div></div>
-  <div class="rgrid">
+  <div class="rgrid" id="rGrid">
     <div class="stage">
       <div class="vmain" id="vMain">
         <video id="vRemote" autoplay playsinline></video>
@@ -381,6 +407,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
         <button type="button" class="btn vson" id="cSon" hidden>Activer le son</button>
         <div class="vself" id="vSelf"><video id="vLocal" autoplay playsinline muted></video><span class="tag">Vous</span></div>
       </div>
+      <div class="rperm" id="rPerm" role="alert" hidden></div>
       <div class="ctrl">
         <button type="button" id="cMic" aria-pressed="true">Micro</button>
         <button type="button" id="cCam" aria-pressed="true">Caméra</button>
@@ -389,7 +416,11 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
       </div>
       <div class="board">
         <div class="btools" role="toolbar" aria-label="Outils du tableau">
+          <label class="dopen">Ouvrir un document<input type="file" id="dOpen" accept=".pdf,image/png,image/jpeg,image/webp,image/gif"></label>
+          <button type="button" class="dopen" id="bibSalle" hidden>Ma bibliothèque</button>
+          <button type="button" class="seuldoc" data-tool="main" aria-pressed="false">Déplacer</button>
           <button type="button" data-tool="pen" aria-pressed="true">Stylo</button>
+          <button type="button" class="seuldoc" data-tool="hl" aria-pressed="false">Surligneur</button>
           <button type="button" data-tool="erase" aria-pressed="false">Gomme</button>
           <button type="button" class="sw" data-col="#10211f" aria-label="Noir" style="background:#10211f"></button>
           <button type="button" class="sw" data-col="#d9472a" aria-label="Rouge" style="background:#d9472a"></button>
@@ -398,7 +429,8 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
           <button type="button" id="wbText">Écrire du texte</button>
           <button type="button" id="wbClear" style="margin-left:auto">Effacer tout</button>
         </div>
-        <canvas id="wb" width="1600" height="900" aria-label="Tableau blanc partagé"></canvas>
+        <div class="dbar" id="dBar" hidden><b id="dNom"></b><button type="button" id="dPrec" aria-label="Page précédente">◀</button><span id="dPage" aria-live="polite"></span><button type="button" id="dSuiv" aria-label="Page suivante">▶</button><button type="button" id="dMoins" aria-label="Réduire">−</button><span id="dZoom"></span><button type="button" id="dPlus" aria-label="Agrandir">+</button><button type="button" id="dFin">Fermer le document</button></div>
+        <div class="wbw" id="wbW"><div id="docM" role="status" hidden></div><div id="wbIn"><canvas id="docC" width="1" height="1"></canvas><canvas id="wb" width="1600" height="900" aria-label="Tableau blanc partagé"></canvas><span id="wbDot" hidden></span></div></div>
       </div>
     </div>
     <div class="side2">
@@ -611,7 +643,7 @@ function drawDash(){
   setTimeout(paintPayBanner,0);
   const books=Object.entries(D.books),earn=D.live?D.gains.filter(g=>g.d<=Date.now()&&monthKey(g.d)===monthKey(Date.now())).reduce((a,g)=>a+g.net,0):D.paid.reduce((a,[,m])=>a+D.price*m/60,0);
   $('kpis').innerHTML=[[D.live?D.next.length:books.length,D.live?'cours à venir':'cours cette semaine'],[D.students.length,'élèves suivis'],[eur(earn),'gagnés ce mois-ci'],[D.docs.some(d=>d.s!=='ok2'&&!/Diplômes/.test(d.n))?'À compléter':'Validés','documents']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  const T=[['agenda','Agenda et disponibilités'],['resa','Réservations'],['eleves','Mes élèves'],['docs','Mes documents'],['revenus','Revenus'],['msg','Messages']];
+  const T=[['agenda','Agenda et disponibilités'],['resa','Réservations'],['eleves','Mes élèves'],...(D.live?[['biblio','Ma bibliothèque']]:[]),['docs','Mes documents'],['revenus','Revenus'],['msg','Messages']];
   $('dtabs').innerHTML=T.map(([k,l])=>`<button type="button" data-dt="${k}" aria-pressed="${D.dtab===k}">${l}</button>`).join('');
   let h='';
   if(D.dtab==='agenda'){
@@ -623,7 +655,8 @@ function drawDash(){
   } else if(D.dtab==='resa'){
     const list=books.map(([id,n])=>{const [k,hr]=id.split('-').map(Number);return{id,n,k,hr}}).sort((a,b)=>a.k-b.k||a.hr-b.hr);
     const nx=list[0]?days[list[0].k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})+' pour le cours de '+list[0].hr+':00 avec '+list[0].n:'';
-    h=remindUI(D.rem,'prof',nx)+(list.length?`<div class="rows">${list.map(r=>`<div class="row"><div><b>${esc(r.n)}</b><br><span class="note">${days[r.k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${r.hr}:00 · 60 min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-visio="${r.id}">Lancer la visio</button><button class="btn alt" type="button" data-cancel="${r.id}" style="color:var(--ink)">Annuler</button></div></div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
+    h=remindUI(D.rem,'prof',nx)+(list.length?`<div class="rows">${list.map(r=>`<div class="row"><div><b>${esc(r.n)}</b><br><span class="note">${days[r.k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${r.hr}:00 · 60 min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" type="button" data-cancel="${r.id}" style="color:var(--ink)">Annuler</button></div></div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
+  } else if(D.dtab==='biblio'&&D.live){h=bibUI();
   } else if(D.dtab==='eleves'){
     h=`<div class="stu">${D.students.map((s,i)=>`<article><div style="display:flex;justify-content:space-between;gap:8px"><b style="font:700 20px Outfit,sans-serif">${esc(s.n)}</b><span class="badge none">${s.done} cours</span></div><div class="note">${esc(s.lv)} · ${esc(s.goal)}</div><label class="note" for="sn${i}">Mes notes sur l'élève</label><textarea id="sn${i}" data-note="${i}">${esc(s.note)}</textarea></article>`).join('')}</div>`;
   } else if(D.dtab==='docs'){
@@ -726,8 +759,23 @@ async function rMedia(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return null;
   const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true},g=c=>navigator.mediaDevices.getUserMedia(c);
   try{return await g({audio,video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'}})}catch(e){}
-  try{return await g({audio})}catch(e){}
-  try{return await g({video:true})}catch(e){return null}
+  try{return await g({audio})}catch(e){rMedia.err=e.name}
+  try{return await g({video:true})}catch(e){rMedia.err=e.name;return null}
+}
+// installe la caméra et le micro, y compris pendant un appel déjà commencé
+function rPose(R,f){
+  if(R.flux&&R.flux!==f)R.flux.getTracks().forEach(t=>t.stop());R.flux=f;
+  R.mic=!!f&&f.getAudioTracks().length>0;R.cam=!!f&&f.getVideoTracks().length>0;rBtn('cMic',R.mic);rBtn('cCam',R.cam);
+  if(!R.ecran)$('vLocal').srcObject=f;$('vSelf').classList.toggle('off',!R.ecran&&!R.cam);
+  if(R.pc)R.pc.getTransceivers().forEach(t=>t.sender.replaceTrack(rTrack(R,t.receiver.track.kind)).catch(()=>{}));
+  rSend(R,{t:'etat',cam:R.cam||!!R.ecran});rPerm(R);
+}
+function rPerm(R,refus){
+  const p=$('rPerm'),non=!R.mic&&!R.cam;p.hidden=!!(R.mic&&R.cam);if(p.hidden){p.innerHTML='';return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),safari=/Safari/.test(ua)&&!/Chrom|CriOS|FxiOS|Edg|Android/.test(ua);
+  const occupe=rMedia.err==='NotReadableError'||rMedia.err==='AbortError',absent=rMedia.err==='NotFoundError'||rMedia.err==='OverconstrainedError';
+  const etapes=ios?['Touchez le bouton à gauche de l\'adresse du site, puis « Réglages du site web ».','Mettez Caméra et Micro sur « Autoriser ».','Revenez ici et touchez de nouveau le bouton.']:safari?['En haut de l\'écran, ouvrez le menu « Safari », puis « Réglages pour ce site web ».','Mettez Caméra et Micro sur « Autoriser ».','Revenez ici et cliquez de nouveau sur le bouton.']:['Cliquez sur l\'icône à gauche de l\'adresse du site.','Autorisez la caméra et le micro.','Revenez ici et cliquez de nouveau sur le bouton.'];
+  p.innerHTML=`<b>${non?'Activez votre caméra et votre micro':R.cam?'Votre micro est coupé':'Votre caméra est coupée'}</b>${refus?(occupe?'<p>Votre caméra est utilisée par une autre application. Fermez-la, puis réessayez.</p>':absent?'<p>Aucune caméra ou aucun micro trouvé sur cet appareil. Branchez-les, puis réessayez.</p>':`<p>Votre navigateur a gardé un refus. Pour le changer :</p><ol>${etapes.map(x=>`<li>${x}</li>`).join('')}</ol>`):`<p>Cliquez sur le bouton, puis choisissez « Autoriser » dans le message de votre navigateur.</p>`}<button class="btn" type="button" id="cPerm">Autoriser la caméra et le micro</button>`;
 }
 async function startRoom(id){
   leaveRoom();
@@ -743,27 +791,23 @@ async function startRoom(id){
   const start=Date.parse(l.starts_at),end=start+l.duree_min*6e4;
   if(Date.now()>end+36e5)return stop('Ce cours est terminé.');
   const prof=l.teacher_id===SES.uid,other=(prof?l.profiles&&l.profiles.prenom:l.teachers&&l.teachers.prenom_affiche)||(prof?'Élève':'Prof');
-  const R=RM={id:l.id,prof,other,eleve:l.student_id,start,end,tab:'chat',chat:[],voc:Array.isArray(l.vocabulaire)?l.vocabulaire:[],hw:l.devoirs||'',notes:'',files:[],tool:'pen',col:'#10211f',
+  const R=RM={id:l.id,prof,other,eleve:l.student_id,start,end,tab:'chat',chat:[],voc:Array.isArray(l.vocabulaire)?l.vocabulaire:[],hw:l.devoirs||'',notes:'',files:[],docs:new Map(),doc:null,tool:'pen',col:'#10211f',
     sid:crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now(),peer:null,traits:[],q:Promise.resolve(),mic:true,cam:true,essais:0};
   $('rTitle').textContent='Cours avec '+other;$('vRemoteT').textContent=other;$('cEnd').textContent=prof?'Terminer le cours':'Quitter';
-  $('cShare').hidden=!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);$('cSon').hidden=true;
+  $('cShare').hidden=!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);$('cSon').hidden=true;$('rPerm').hidden=true;
   ['cMic','cCam'].forEach(k=>rBtn(k,true));$('cShare').textContent="Partager l'écran";$('cShare').style.background='#1d4f50';
-  rTools();rDraw();drawSide();rTick();R.timer=setInterval(rTick,1000);
+  $('bibSalle').hidden=!R.prof;docFerme(R);rDraw();drawSide();rTick();R.timer=setInterval(rTick,1000);
   if(prof)sb.from('student_notes').select('note').eq('teacher_id',SES.uid).eq('student_id',R.eleve).maybeSingle().then(({data})=>{if(data&&RM===R&&!R.notes){R.notes=data.note||'';if(R.tab==='notes')drawSide()}});
   rWait('Autorisez la caméra et le micro pour commencer.');
   const [flux,ice]=await Promise.all([rMedia(),rIce(l.id)]);
   if(RM!==R){if(flux)flux.getTracks().forEach(t=>t.stop());return}
-  R.flux=flux;R.ice=ice;$('vLocal').srcObject=flux;
-  if(!flux||!flux.getAudioTracks().length){R.mic=false;rBtn('cMic',false)}
-  if(!flux||!flux.getVideoTracks().length){R.cam=false;rBtn('cCam',false)}
-  $('vSelf').classList.toggle('off',!R.cam);
-  if(!flux)R.alerte="Caméra et micro bloqués : autorisez-les dans votre navigateur, puis rechargez la page.";
+  R.ice=ice;rPose(R,flux);
   rAttend(R);
   await sb.realtime.setAuth();if(RM!==R)return;
   R.ch=sb.channel('cours:'+l.id,{config:{private:true,broadcast:{self:false}}});
   R.ch.on('broadcast',{event:'m'},({payload})=>rMsg(R,payload)).subscribe(s=>{
     if(RM!==R)return;
-    if(s==='SUBSCRIBED'){R.ok=true;rState(R.alerte||'');rSend(R,{t:'hi'})}
+    if(s==='SUBSCRIBED'){R.ok=true;rState('');rSend(R,{t:'hi'})}
     else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){R.ok=false;rState('Connexion à la salle perdue, nouvel essai…')}
   });
 }
@@ -778,11 +822,12 @@ function rConnect(R){
   pc.ontrack=e=>{rs.addTrack(e.track);const v=$('vRemote');if(v.srcObject!==rs)v.srcObject=rs;v.play().then(()=>{$('cSon').hidden=true},()=>{$('cSon').hidden=false})};
   pc.onicecandidate=e=>{if(e.candidate)rSend(R,{t:'ice',c:e.candidate.toJSON()})};
   pc.onconnectionstatechange=()=>{if(R.pc!==pc)return;const s=pc.connectionState;
-    if(s==='connected'){R.essais=0;rState(R.alerte||'Connecté');rWait(R.pCam===false?R.other+' a coupé sa caméra':'',R.other[0]);rSend(R,{t:'etat',cam:R.cam||!!R.ecran})}
+    if(s==='connected'){R.essais=0;rState('Connecté');rWait(R.pCam===false?R.other+' a coupé sa caméra':'',R.other[0]);rSend(R,{t:'etat',cam:R.cam||!!R.ecran})}
     else if(s==='disconnected')rState('Connexion instable…');
     else if(s==='failed'){if(R.essais++<3){rState('Connexion coupée, nouvel essai…');R.prof?rOffer(R,true):rSend(R,{t:'relance'})}
       else{rState('');rWait('La vidéo ne passe pas sur ce réseau. Essayez un autre Wi-Fi ou la 4G. Le tableau et la discussion continuent de marcher.')}}};
   R.dc=pc.createDataChannel('fichiers',{negotiated:true,id:1});R.dc.binaryType='arraybuffer';rFichiers(R,R.dc);
+  R.vif=pc.createDataChannel('vif',{negotiated:true,id:2,ordered:false,maxRetransmits:0});R.vif.onmessage=e=>{try{docPoint(R,JSON.parse(e.data))}catch(x){}};
   if(R.prof){for(const k of['audio','video']){const t=pc.addTransceiver(k,{direction:'sendrecv'});t.sender.replaceTrack(rTrack(R,k)).catch(()=>{})}rOffer(R)}
 }
 function rOffer(R,iceRestart){const pc=R.pc;R.q=R.q.then(async()=>{if(R.pc!==pc)return;await pc.setLocalDescription(await pc.createOffer({iceRestart:!!iceRestart}));rSend(R,{t:'sdp',d:pc.localDescription.toJSON()})}).catch(e=>console.warn('offre',e))}
@@ -802,11 +847,13 @@ function rMsg(R,m){
       await pc.setLocalDescription(await pc.createAnswer());rSend(R,{t:'sdp',d:pc.localDescription.toJSON()})}}).catch(e=>console.warn('sdp',e));
   else if(m.t==='ice'&&pc)R.q=R.q.then(()=>pc.addIceCandidate(m.c)).catch(()=>{});
   else if(m.t==='relance'&&R.prof&&pc)rOffer(R,true);
+  else if(m.t==='reoffre'&&R.prof&&pc)rOffer(R);
   else if(m.t==='etat'){R.pCam=m.cam;if(pc&&pc.connectionState==='connected')rWait(m.cam?'':R.other+' a coupé sa caméra',R.other[0])}
   else if(m.t==='bye'){R.peer=null;R.pCam=undefined;rClose(R);rWait(m.fin?'Le prof a terminé le cours. Les devoirs et le vocabulaire sont dans « Mes cours ».':R.other+' a quitté la salle.',R.other[0]);rState('')}
   else if(m.t==='chat'){R.chat.push({p:m.prof,t:String(m.x||'').slice(0,2000)});if(R.tab!=='chat')R.nonlu=(R.nonlu||0)+1;drawSide()}
   else if(m.t==='trait')rTrait(R,m);
-  else if(m.t==='clear'){R.traits=[];rDraw()}
+  else if(m.t==='clear'){const k=String(m.s||'');R.traits=R.traits.filter(x=>(x.s||'')!==k);rDraw()}
+  else if(m.t==='doc'||m.t==='docfin'||m.t==='docveux')docRecu(R,m);
   else if(m.t==='sync'){
     if(m.chat&&m.chat.length>R.chat.length)R.chat=m.chat.map(x=>({p:!!x.p,t:String(x.t)}));
     if(m.voc&&!R.prof)R.voc=m.voc;if(m.hw!==undefined&&!R.prof)R.hw=m.hw;
@@ -814,7 +861,7 @@ function rMsg(R,m){
     drawSide();
   }
 }
-function rSync(R){rSend(R,Object.assign({t:'sync',chat:R.chat},R.prof?{voc:R.voc,hw:R.hw}:{}));for(let i=0;i<R.traits.length;i+=25)rSend(R,{t:'sync',traits:R.traits.slice(i,i+25)})}
+function rSync(R){rSend(R,Object.assign({t:'sync',chat:R.chat},R.prof?{voc:R.voc,hw:R.hw}:{}));for(let i=0;i<R.traits.length;i+=25)rSend(R,{t:'sync',traits:R.traits.slice(i,i+25)});if(R.doc)rSend(R,docEtat(R.doc))}
 function leaveRoom(fin){
   const R=RM;if(!R)return;rSend(R,{t:'bye',fin:!!fin});RM=null;clearInterval(R.timer);clearTimeout(R.save);if(R.aSauver)rSave(R);
   rClose(R);[R.flux,R.ecran].forEach(f=>f&&f.getTracks().forEach(t=>t.stop()));$('vLocal').srcObject=null;
@@ -832,6 +879,7 @@ async function rShare(R,on){
     if(RM!==R){s.getTracks().forEach(t=>t.stop());return}R.ecran=s;const t=s.getVideoTracks()[0];t.contentHint='detail';t.onended=()=>{if(RM===R&&R.ecran===s)rShare(R,false)}}
   else{const s=R.ecran;R.ecran=null;if(s)s.getTracks().forEach(t=>t.stop())}
   const tr=R.pc&&R.pc.getTransceivers().find(t=>t.receiver.track.kind==='video');if(tr)await tr.sender.replaceTrack(rTrack(R,'video')).catch(()=>{});
+  if(R.pc&&R.pc.connectionState==='connected')R.prof?rOffer(R):rSend(R,{t:'reoffre'});
   $('vLocal').srcObject=R.ecran||R.flux;$('vSelf').classList.toggle('ecran',!!R.ecran);$('vSelf').classList.toggle('off',!R.ecran&&!R.cam);
   $('cShare').textContent=R.ecran?'Arrêter le partage':"Partager l'écran";$('cShare').style.background=R.ecran?'#0f8a5f':'#1d4f50';
   rSend(R,{t:'etat',cam:R.cam||!!R.ecran});
@@ -847,17 +895,20 @@ const rLater=R=>{R.aSauver=true;clearTimeout(R.save);R.save=setTimeout(()=>{rSav
 // documents : envoyés directement à l'autre personne, sans passer par un serveur
 const MAXF=25*1048576;
 function rFichiers(R,dc){let cur=null;
+  dc.onopen=()=>{if(R.dc!==dc)return;if(R.attend)rSend(R,{t:'docveux',id:R.attend.id});if(R.voulus){const v=[...R.voulus];R.voulus=null;v.forEach(id=>docEnvoi(R,id))}};
   dc.onmessage=e=>{
-    if(typeof e.data==='string'){let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.f&&m.size>0&&m.size<=MAXF)cur={n:String(m.f).slice(0,120),size:m.size,got:0,parts:[]};return}
+    if(typeof e.data==='string'){let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.f&&m.size>0&&m.size<=MAXF)cur={n:String(m.f).slice(0,120),id:String(m.id||''),type:String(m.type||''),size:m.size,got:0,parts:[]};return}
     if(!cur)return;cur.parts.push(e.data);cur.got+=e.data.byteLength;if(cur.got>cur.size){cur=null;return}
-    if(cur.got===cur.size){R.files.push({n:cur.n,url:URL.createObjectURL(new Blob(cur.parts,{type:'application/octet-stream'}))});cur=null;if(R.tab!=='docs')R.nonvu=(R.nonvu||0)+1;drawSide()}};
+    if(R.attend&&R.attend.id===cur.id)docMsg('Réception du document… '+Math.floor(cur.got/cur.size*100)+' %');
+    if(cur.got===cur.size){const c=cur,b=new Blob(c.parts,{type:'application/octet-stream'});cur=null;if(!R.docs.has(c.id)){R.files.push({n:c.n,id:docOk(c)?c.id:'',url:URL.createObjectURL(b)});if(R.tab!=='docs')R.nonvu=(R.nonvu||0)+1}
+      drawSide();if(docOk(c)&&c.id)b.arrayBuffer().then(buf=>{if(RM!==R)return;if(!R.docs.has(c.id))R.docs.set(c.id,{n:c.n,type:c.type,buf});drawSide();if(R.attend&&R.attend.id===c.id)docOuvre(R,c.id,R.attend.e)})}};
 }
-async function rEnvoi(R,file){
+async function rEnvoi(R,file,idDoc){
   const dc=R.dc,it={n:file.name,etat:'Envoi…'};
   if(file.size>MAXF){R.files.push({n:file.name,etat:'Trop lourd (25 Mo maximum)'});return drawSide()}
   if(!file.size||!dc||dc.readyState!=='open'){R.files.push({n:file.name,etat:R.other+" n'est pas connecté"});return drawSide()}
-  R.files.push(it);drawSide();
-  R.envoi=(R.envoi||Promise.resolve()).then(async()=>{const buf=await file.arrayBuffer();dc.send(JSON.stringify({f:file.name,size:buf.byteLength}));
+  const id=idDoc||R.sid.slice(0,8)+Date.now();if(!idDoc){R.files.push(it);drawSide()}
+  R.envoi=(R.envoi||Promise.resolve()).then(async()=>{const buf=await file.arrayBuffer();if(!idDoc&&docOk(file)){R.docs.set(id,{n:file.name.slice(0,120),type:file.type,buf});it.id=id}dc.send(JSON.stringify({f:file.name,size:buf.byteLength,id,type:file.type}));
     for(let i=0;i<buf.byteLength;i+=16384){while(dc.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,30));dc.send(buf.slice(i,i+16384))}it.etat='Envoyé'}).catch(()=>{it.etat='Envoi interrompu'}).then(()=>{if(RM===R)drawSide()});
 }
 function drawSide(){
@@ -867,7 +918,7 @@ function drawSide(){
   let h='';
   if(R.tab==='chat')h=`<div class="rmsgs" id="rMsgs">${R.chat.map(m=>`<div class="bub ${m.p===R.prof?'me':''}" dir="auto">${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">Les messages de cette discussion ne sont pas conservés après le cours.</p>'}</div><form id="rChatF" style="display:flex;gap:6px"><label class="sr" for="rChat">Message</label><input id="rChat" dir="auto" autocomplete="off" maxlength="2000" style="flex:1" placeholder="Écrire un message…"><button class="btn" type="submit">Envoyer</button></form>`;
   else if(R.tab==='voc')h=`<p class="note" style="margin:0">${R.prof?"L'élève voit ces mots en direct et les retrouve dans « Mes cours ».":'Les mots du cours. Vous les retrouverez dans « Mes cours ».'}</p>${R.prof?'<form id="rVocF" class="voc"><label class="sr" for="rVa">Mot</label><input id="rVa" placeholder="Mot" dir="auto" autocomplete="off"><label class="sr" for="rVb">Traduction</label><input id="rVb" placeholder="Traduction" dir="auto" autocomplete="off"><button class="btn" type="submit">Ajouter</button></form>':''}${R.voc.map((v,i)=>`<div class="vrow"><span class="ar" dir="auto">${esc(v.a)}</span><span dir="auto">${esc(v.b)}</span>${R.prof?`<button type="button" class="link" data-vdel="${i}">Retirer</button>`:''}</div>`).join('')||'<p class="note">Aucun mot pour le moment.</p>'}`;
-  else if(R.tab==='docs')h=`<p class="note" style="margin:0">PDF, image, audio… 25 Mo maximum. Téléchargez les documents reçus avant de quitter : ils ne sont pas conservés.</p><label class="btn alt" style="display:inline-flex;align-items:center;justify-content:center;color:#10211f;cursor:pointer;position:relative">Envoyer un document<input type="file" id="rFile" style="position:absolute;opacity:0;width:1px;height:1px"></label>${R.files.map(f=>`<div class="vrow"><span style="overflow-wrap:anywhere">${esc(f.n)}</span>${f.url?`<a href="${f.url}" download="${esc(f.n)}" style="color:#0f3d3e;font-weight:600">Télécharger</a>`:`<span class="note">${esc(f.etat)}</span>`}</div>`).join('')}`;
+  else if(R.tab==='docs')h=`<p class="note" style="margin:0">Pour regarder un PDF ou une image à deux, utilisez « Ouvrir un document » au-dessus du tableau. 25 Mo maximum. Téléchargez les documents reçus avant de quitter : ils ne sont pas conservés.</p><label class="btn alt" style="display:inline-flex;align-items:center;justify-content:center;color:#10211f;cursor:pointer;position:relative">Envoyer un document<input type="file" id="rFile" style="position:absolute;opacity:0;width:1px;height:1px"></label>${R.files.map(f=>`<div class="vrow"><span style="overflow-wrap:anywhere">${esc(f.n)}</span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${f.id&&R.docs.has(f.id)?`<button type="button" class="btn mini" data-dvoir="${esc(f.id)}">Regarder ensemble</button>${R.prof&&!R.docs.get(f.id).bib?R.docs.get(f.id).garde?'<span class="note">Dans ma bibliothèque</span>':`<button type="button" class="btn mini" data-bgarde="${esc(f.id)}">Garder dans ma bibliothèque</button>`:''}`:''}${f.url?`<a href="${f.url}" download="${esc(f.n)}" style="color:#0f3d3e;font-weight:600">Télécharger</a>`:`<span class="note">${esc(f.etat)}</span>`}</span></div>`).join('')}${R.prof?`<div id="bibCours"><h3 style="margin:14px 0 8px">Ma bibliothèque</h3>${bibListe(true)}</div>`:''}`;
   else if(R.tab==='notes')h=`<label for="rNotes"><b>Notes privées</b><br><span class="note">L'élève ne les voit pas. Elles sont enregistrées dans « Mes élèves ».</span></label><textarea id="rNotes" rows="10" dir="auto">${esc(R.notes)}</textarea>`;
   else h=R.prof?`<label for="rHw"><b>Devoirs pour le prochain cours</b><br><span class="note">L'élève les retrouve dans « Mes cours ».</span></label><textarea id="rHw" rows="8" dir="auto">${esc(R.hw)}</textarea>`:`<b>Devoirs pour le prochain cours</b><p style="margin:0;white-space:pre-wrap" dir="auto">${R.hw?esc(R.hw):'Pas encore de devoirs.'}</p>`;
   $('rBody').innerHTML=h;
@@ -876,22 +927,142 @@ function drawSide(){
   if($('rMsgs'))$('rMsgs').scrollTop=1e6;
 }
 // tableau blanc partagé (coordonnées communes de 1600 × 900)
-function rSeg(x,p,from){ctx.lineCap=ctx.lineJoin='round';ctx.globalCompositeOperation=x.g?'destination-out':'source-over';ctx.lineWidth=x.g?60:6;ctx.strokeStyle=x.c;ctx.beginPath();const a=from||p[0];ctx.moveTo(a[0],a[1]);p.forEach(q=>ctx.lineTo(q[0],q[1]));ctx.stroke();ctx.globalCompositeOperation='source-over'}
+function rSeg(x,p,from){ctx.lineCap=ctx.lineJoin='round';ctx.globalCompositeOperation=x.g?'destination-out':'source-over';ctx.lineWidth=x.g?60:x.h?34:6;ctx.strokeStyle=x.c;ctx.beginPath();const a=from||p[0];ctx.moveTo(a[0],a[1]);p.forEach(q=>ctx.lineTo(q[0],q[1]));ctx.stroke();ctx.globalCompositeOperation='source-over'}
 function rTxt(x){ctx.globalCompositeOperation='source-over';ctx.fillStyle=x.c;ctx.font='bold 72px sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(x.txt,x.x,x.y,1560)}
-function rDraw(){ctx.clearRect(0,0,1600,900);if(RM)RM.traits.forEach(x=>x.txt?rTxt(x):rSeg(x,x.p))}
+function rDraw(){ctx.clearRect(0,0,1600,wb.height);if(RM){const k=surf(RM);RM.traits.forEach(x=>{if((x.s||'')===k)x.txt?rTxt(x):rSeg(x,x.p)})}}
 function rTrait(R,m){
-  if(m.txt){const x={id:m.id,txt:String(m.txt).slice(0,80),x:+m.x,y:+m.y,c:String(m.c)};R.traits.push(x);return rTxt(x)}
+  const s=String(m.s||''),vu=s===surf(R);
+  if(m.txt){const x={id:m.id,s,txt:String(m.txt).slice(0,80),x:+m.x,y:+m.y,c:String(m.c)};R.traits.push(x);if(vu)rTxt(x);return}
   if(!Array.isArray(m.p)||!m.p.length)return;let x=R.traits.find(t=>t.id===m.id),from;
-  if(x){from=x.p[x.p.length-1];x.p.push(...m.p)}else R.traits.push(x={id:m.id,g:!!m.g,c:String(m.c),p:m.p.slice()});rSeg(x,m.p,from);
+  if(x){from=x.p[x.p.length-1];x.p.push(...m.p)}else R.traits.push(x={id:m.id,s,g:!!m.g,h:!!m.h,c:String(m.c),p:m.p.slice()});if(vu)rSeg(x,m.p,from);
 }
 let trait=null,lot=[],lotT=null;
-const pt=e=>{const r=wb.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1600),Math.round((e.clientY-r.top)/r.height*900)]};
-const vide=()=>{clearTimeout(lotT);lotT=null;if(RM&&trait&&lot.length)rSend(RM,{t:'trait',id:trait.id,g:trait.g,c:trait.c,p:lot});lot=[]};
-wb.addEventListener('pointerdown',e=>{if(!RM)return;try{wb.setPointerCapture(e.pointerId)}catch(x){}const p=pt(e);trait={id:RM.sid.slice(0,8)+Date.now()+Math.random().toString(36).slice(2,5),g:RM.tool==='erase',c:RM.col,p:[p]};RM.traits.push(trait);lot=[p];rSeg(trait,[p])});
+const pt=e=>{const r=wb.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*1600),Math.round((e.clientY-r.top)/r.height*wb.height)]};
+const vide=()=>{clearTimeout(lotT);lotT=null;if(RM&&trait&&lot.length)rSend(RM,{t:'trait',id:trait.id,s:trait.s,g:trait.g,h:trait.h,c:trait.c,p:lot});lot=[]};
+wb.addEventListener('pointerdown',e=>{if(!RM||RM.tool==='main')return;try{wb.setPointerCapture(e.pointerId)}catch(x){}const p=pt(e);trait={id:RM.sid.slice(0,8)+Date.now()+Math.random().toString(36).slice(2,5),s:surf(RM),g:RM.tool==='erase',h:RM.tool==='hl',c:RM.tool==='hl'?'#ffe45c':RM.col,p:[p]};RM.traits.push(trait);lot=[p];rSeg(trait,[p])});
 wb.addEventListener('pointermove',e=>{if(!trait||!RM)return;const p=pt(e),a=trait.p[trait.p.length-1];trait.p.push(p);lot.push(p);rSeg(trait,[p],a);if(!lotT)lotT=setTimeout(vide,100)});
 ['pointerup','pointercancel'].forEach(k=>wb.addEventListener(k,()=>{vide();trait=null}));
-function rTools(){document.querySelectorAll('#room [data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===RM.tool));document.querySelectorAll('#room [data-col]').forEach(x=>x.setAttribute('aria-pressed',RM.tool==='pen'&&x.dataset.col===RM.col))}
-function rEcrire(R,t){t=t.trim().slice(0,80);if(!t)return;const n=R.traits.filter(x=>x.txt).length,x={id:R.sid.slice(0,8)+Date.now(),txt:t,x:50,y:110+(n%9)*92,c:R.col};R.traits.push(x);rTxt(x);rSend(R,Object.assign({t:'trait'},x))}
+function rTools(){wb.style.touchAction=RM.tool==='main'?'auto':'none';wb.style.cursor=RM.tool==='main'?'grab':'crosshair';document.querySelectorAll('#room [data-tool]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tool===RM.tool));document.querySelectorAll('#room [data-col]').forEach(x=>x.setAttribute('aria-pressed',RM.tool==='pen'&&x.dataset.col===RM.col))}
+function rEcrire(R,t){t=t.trim().slice(0,80);if(!t)return;const k=surf(R),n=R.traits.filter(x=>x.txt&&(x.s||'')===k).length,x={id:R.sid.slice(0,8)+Date.now(),s:k,txt:t,x:50,y:110+(n%9)*92,c:R.col};R.traits.push(x);rTxt(x);rSend(R,Object.assign({t:'trait'},x))}
+// ===== Bibliothèque du prof : ses supports, à rouvrir à chaque cours =====
+const BIB={l:null,err:'',charge:null};const BMAX=40;
+const poids=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' Mo':Math.max(1,Math.round(n/1024))+' Ko';
+const bibType=f=>({pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'})[String(f.name||f.n||'').split('.').pop().toLowerCase()]||f.type;
+function bibRedraw(){if(RM&&RM.prof){if(RM.tab==='docs')drawSide()}else if(D.dtab==='biblio'&&document.body.dataset.view==='dash')drawDash()}
+function bibCharge(){
+  if(BIB.uid!==SES.uid){BIB.l=null;BIB.uid=SES.uid}
+  if(!BIB.charge)BIB.charge=(async()=>{let data,error;try{({data,error}=await sb.from('bibliotheque').select('*').eq('teacher_id',SES.uid).order('created_at',{ascending:false}))}catch(x){error=x}BIB.err=error?"Votre bibliothèque n'a pas pu se charger.":'';if(!error)BIB.l=data||[];else BIB.l=BIB.l||[]})().finally(()=>{BIB.charge=null;bibRedraw()});
+  return BIB.charge}
+async function bibAjoute(f){
+  if(!docOk({type:'',name:f.name}))throw new Error(`« ${f.name} » : seuls les PDF et les images sont acceptés. Un fichier Word ou PowerPoint s'enregistre d'abord en PDF.`);
+  if(!f.size||f.size>MAXF)throw new Error(`« ${f.name} » est trop lourd (25 Mo maximum).`);
+  if(!BIB.l||BIB.uid!==SES.uid)await bibCharge();
+  if(BIB.l.length>=BMAX)throw new Error(`Votre bibliothèque est pleine (${BMAX} documents). Supprimez-en un pour en ajouter.`);
+  const type=bibType(f),path=SES.uid+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'-'+clean(f.name),b=sb.storage.from('bibliotheque');
+  const {error}=await b.upload(path,f,{contentType:type,upsert:false});if(error)throw new Error(`« ${f.name} » n'a pas pu être enregistré. Réessayez.`);
+  const {error:e2}=await sb.from('bibliotheque').insert({teacher_id:SES.uid,nom:f.name.slice(0,160),type,taille:f.size,path});
+  if(e2){await b.remove([path]);throw new Error(`« ${f.name} » n'a pas pu être enregistré. Réessayez.`)}
+}
+async function bibPrend(x){const {data,error}=await sb.storage.from('bibliotheque').download(x.path);if(error||!data)throw new Error("Ce document n'a pas pu s'ouvrir. Réessayez.");return new File([data],x.nom,{type:x.type||data.type})}
+const bibListe=salle=>{
+  if(!BIB.l||BIB.uid!==SES.uid){if(!BIB.charge)setTimeout(bibCharge,0);return'<p class="note">Chargement de votre bibliothèque…</p>'}
+  if(BIB.err)return`<p class="note">${BIB.err} <button type="button" class="btn mini" data-bre="1">Réessayer</button></p>`;
+  const q=(BIB.q||'').toLowerCase();
+  return(BIB.l.length>6?`<label class="note" for="bibQ">Chercher un document</label><input type="search" id="bibQ" value="${esc(BIB.q||'')}" style="width:100%">`:'')+`<div class="rows">${BIB.l.map(x=>`<div class="row" data-bn="${esc(x.nom.toLowerCase())}"${q&&!x.nom.toLowerCase().includes(q)?' hidden':''}><div style="min-width:0;overflow-wrap:anywhere"><b>${esc(x.nom)}</b><br><span class="note">${poids(x.taille)} · ajouté le ${new Date(x.created_at).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${salle?`<button type="button" class="btn mini" data-bouvre="${x.id}">Ouvrir dans le cours</button>`:`<button type="button" class="btn alt" style="color:var(--ink)" data-bvoir="${x.id}">Voir</button><button type="button" class="btn alt" style="color:var(--ink)" data-bsup="${x.id}">Supprimer</button>`}</div></div>`).join('')||'<p>Votre bibliothèque est vide pour le moment.</p>'}</div>`};
+const bibUI=()=>`<p style="margin:0 0 12px">Rangez ici vos PDF et vos images. Pendant un cours, ouvrez-les en un clic à côté de la vidéo. Vous seul voyez cette bibliothèque : l'élève ne voit que le document que vous ouvrez avec lui.</p><p><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;position:relative">Ajouter des documents<input type="file" id="bibF" multiple accept=".pdf,image/png,image/jpeg,image/webp,image/gif" style="position:absolute;opacity:0;width:1px;height:1px"></label></p><p class="note" id="bibEtat" role="status">${BIB.l&&BIB.uid===SES.uid?BIB.l.length+' / '+BMAX+' documents, 25 Mo maximum chacun':''}</p>${bibListe(false)}`;
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='bibF'||!e.target.files.length)return;const fs=[...e.target.files],pb=[];e.target.disabled=true;
+  for(let i=0;i<fs.length;i++){const s=$('bibEtat');if(s)s.textContent=`Enregistrement ${i+1} / ${fs.length} : ${fs[i].name}`;try{await bibAjoute(fs[i])}catch(x){pb.push(x.message)}}
+  await bibCharge();if(pb.length)alertBox(pb.join(' '));
+});
+document.addEventListener('input',e=>{if(e.target.id!=='bibQ')return;BIB.q=e.target.value;const q=BIB.q.toLowerCase();document.querySelectorAll('[data-bn]').forEach(r=>{r.hidden=!r.dataset.bn.includes(q)})});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,x=BIB.l&&BIB.l.find(v=>String(v.id)===(d.bouvre||d.bvoir||d.bsup||d.bsupok)),R=RM;
+  if(d.bre){BIB.l=null;bibCharge()}
+  else if(b.id==='bibSalle'&&R){R.tab='docs';drawSide();$('bibCours').scrollIntoView({block:'nearest'})}
+  else if(d.bouvre&&x&&R){
+    const deja=[...R.docs].find(([,v])=>v.bib===x.id);if(deja){docOuvre(R,deja[0]);rSend(R,docEtat(R.doc));return}
+    b.disabled=true;b.textContent='Ouverture…';try{const f=await bibPrend(x);if(RM===R)await docPartage(R,f,x.id)}catch(err){if(RM===R)rState(err.message)}if(RM===R)drawSide()}
+  else if(d.bgarde&&R){const s=R.docs.get(d.bgarde);if(!s)return;b.disabled=true;b.textContent='Enregistrement…';try{await bibAjoute(new File([s.buf],s.n,{type:s.type}));s.garde=true;await bibCharge()}catch(err){rState(err.message)}if(RM===R)drawSide()}
+  else if(d.bvoir&&x){const w=window.open('','_blank');b.disabled=true;const {data,error}=await sb.storage.from('bibliotheque').createSignedUrl(x.path,600);b.disabled=false;if(error){w&&w.close();alertBox("Ce document n'a pas pu s'ouvrir. Réessayez.")}else if(w){w.opener=null;w.location.href=data.signedUrl}else location.href=data.signedUrl}
+  else if(d.bsup&&x){$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Supprimer ce document ?</h2><p>« ${esc(x.nom)} » sera retiré de votre bibliothèque. Cette action est définitive.</p><button type="button" class="btn" data-bsupok="${x.id}">Supprimer</button>`;$('dlg').showModal()}
+  else if(d.bsupok&&x){b.disabled=true;const {error}=await sb.storage.from('bibliotheque').remove([x.path]);const r=error?{error}:await sb.from('bibliotheque').delete().eq('id',x.id);if(r.error){alertBox("Le document n'a pas pu être supprimé. Réessayez.");return}$('dlg').close();await bibCharge()}
+});
+// ===== Document regardé ensemble : pages, zoom, défilement et annotations partagés =====
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+let pdfLib=null,docT=null,docDist=0,docPan=null,docRend=null;
+const wbW=$('wbW'),docC=$('docC');
+const docOk=f=>/^image\/(png|jpe?g|webp|gif)$/.test(f.type)||/\.(pdf|png|jpe?g|webp|gif)$/i.test(f.name||f.n||'');
+const surf=R=>R.doc&&R.doc.pret?R.doc.id+':'+R.doc.page:'';
+async function pdf(){if(!pdfLib)pdfLib=import(PDFJS+'pdf.min.mjs').then(l=>{l.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';return l}).catch(e=>{pdfLib=null;throw e});return pdfLib}
+const docMsg=t=>{$('docM').hidden=!t;$('docM').textContent=t||''};
+// état partagé : quel document, quelle page, quel zoom, quelle position
+const docEtat=d=>({t:'doc',id:d.id,n:d.n,page:d.page,zoom:d.zoom,x:d.x,y:d.y});
+async function docOuvre(R,id,etat){
+  const src=R.docs.get(id);if(!src)return;
+  const d=R.doc={id,n:src.n,page:1,pages:1,zoom:1,x:0,y:0,...etat};R.attend=null;
+  $('wbW').parentElement.classList.add('avecdoc');$('rGrid').classList.add('doc');R.tool='main';rTools();docMsg('Ouverture du document…');docBarre(R);
+  try{
+    if(!src.vue){
+      if(/\.pdf$/i.test(src.n)||src.type==='application/pdf'){const p=await(await pdf()).getDocument({data:new Uint8Array(src.buf.slice(0)),isEvalSupported:false}).promise;src.vue={pdf:p,pages:p.numPages}}
+      else{const im=new Image(),u=URL.createObjectURL(new Blob([src.buf],{type:/^image\//.test(src.type)?src.type:'image/png'}));await new Promise((ok,non)=>{im.onload=ok;im.onerror=non;im.src=u});src.vue={im,pages:1}}
+    }
+    if(RM!==R||R.doc!==d)return;d.vue=src.vue;d.pages=src.vue.pages;d.page=Math.min(Math.max(1,d.page|0),d.pages);d.pret=true;await docPage(R);docMsg('');
+  }catch(e){console.warn('document',e);if(RM===R&&R.doc===d)docMsg(e&&e.name==='PasswordException'?'Ce PDF est protégé par un mot de passe.':"Ce document n'a pas pu s'ouvrir.")}
+}
+async function docPage(R){
+  const d=R.doc;if(!d||!d.vue)return;docBarre(R);
+  let pg=null,w,h;if(d.vue.pdf){pg=await d.vue.pdf.getPage(d.page);const v=pg.getViewport({scale:1});w=v.width;h=v.height}else{w=d.vue.im.naturalWidth;h=d.vue.im.naturalHeight}
+  if(RM!==R||R.doc!==d||!d.pret)return;
+  const H=Math.round(1600*Math.min(4,h/w));wb.height=H;wb.style.aspectRatio='1600/'+H;$('wbIn').style.width=d.zoom*100+'%';rDraw();docPos(R);
+  const L=Math.min(2400,Math.max(900,Math.round(wbW.clientWidth*d.zoom*(devicePixelRatio||1)))),n=docRend=(docRend||0)+1;
+  // rendu sur une toile à part, pour éviter un écran blanc entre deux pages
+  const c=document.createElement('canvas');c.width=L;c.height=Math.round(L*h/w);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  if(pg)await pg.render({canvasContext:x,viewport:pg.getViewport({scale:L/w})}).promise;else x.drawImage(d.vue.im,0,0,c.width,c.height);
+  if(n!==docRend||RM!==R||R.doc!==d)return;docC.width=c.width;docC.height=c.height;docC.getContext('2d').drawImage(c,0,0);
+}
+function docBarre(R){const d=R.doc;$('dBar').hidden=!d;if(!d)return;$('dNom').textContent=d.n;$('dPage').textContent='Page '+d.page+' / '+d.pages;$('dPrec').disabled=d.page<=1;$('dSuiv').disabled=d.page>=d.pages;$('dPrec').hidden=$('dSuiv').hidden=$('dPage').hidden=d.pages<2;$('dZoom').textContent=Math.round(d.zoom*100)+' %'}
+function docPos(R){const d=R.doc;docDist=Date.now()+250;wbW.scrollLeft=d.x*wbW.scrollWidth;wbW.scrollTop=d.y*wbW.scrollHeight}
+function docFerme(R){R.doc=null;R.attend=null;$('rGrid').classList.remove('doc');wbW.parentElement.classList.remove('avecdoc');$('dBar').hidden=true;docMsg('');$('wbDot').hidden=true;docC.width=docC.height=1;wb.height=900;wb.style.aspectRatio='';$('wbIn').style.width='';if(R.tool==='main'||R.tool==='hl')R.tool='pen';if(RM===R){rTools();rDraw()}}
+function docVers(R,p,z){const d=R.doc;if(!d||!d.pret)return;if(p)Object.assign(d,{page:Math.min(Math.max(1,p),d.pages),x:0,y:0});if(z)d.zoom=Math.min(3,Math.max(1,Math.round(z*4)/4));docPage(R);rSend(R,docEtat(d))}
+// reçu de l'autre personne
+function docRecu(R,m){
+  if(m.t==='docfin'){docFerme(R);return}
+  if(m.t==='docveux'){if(R.docs.has(m.id))docEnvoi(R,m.id);return}
+  const e={page:Math.max(1,m.page|0),zoom:Math.min(3,Math.max(1,+m.zoom||1)),x:+m.x||0,y:+m.y||0},id=String(m.id);
+  if(R.doc&&R.doc.id===id){const d=R.doc,autre=d.page!==e.page||d.zoom!==e.zoom;Object.assign(d,e);if(d.pret)autre?docPage(R):docPos(R);return}
+  if(R.docs.has(id))return docOuvre(R,id,e);
+  R.doc=null;R.attend={id,n:String(m.n||'Document').slice(0,120),e};$('rGrid').classList.add('doc');wbW.parentElement.classList.add('avecdoc');docMsg('Réception du document…');rSend(R,{t:'docveux',id});
+}
+function docEnvoi(R,id){const s=R.docs.get(id);if(!R.dc||R.dc.readyState!=='open'){(R.voulus=R.voulus||new Set()).add(id);return}rEnvoi(R,new File([s.buf],s.n,{type:s.type}),id)}
+async function docPartage(R,f,bib){
+  if(!docOk(f))return rState('Pour regarder un document ensemble, choisissez un PDF ou une image. Un fichier Word s\'enregistre en PDF.');
+  if(!f.size||f.size>MAXF)return rState('Ce document est trop lourd (25 Mo maximum).');
+  const buf=await f.arrayBuffer();if(RM!==R)return;const id=R.sid.slice(0,8)+Date.now();R.docs.set(id,{n:f.name.slice(0,120),type:f.type,buf,bib});
+  R.files.push({n:f.name,id,etat:'Partagé'});drawSide();rState('Connecté');const o=docOuvre(R,id);rSend(R,docEtat(R.doc));await o;
+}
+wbW.addEventListener('scroll',()=>{
+  const R=RM,d=R&&R.doc;if(!d||!d.pret||Date.now()<docDist)return;d.x=wbW.scrollLeft/wbW.scrollWidth;d.y=wbW.scrollTop/wbW.scrollHeight;
+  if(!docT)docT=setTimeout(()=>{docT=null;if(RM===R&&R.doc===d)rSend(R,docEtat(d))},130);
+},{passive:true});
+// main : déplacer le document à la souris (au doigt, le défilement est naturel)
+wb.addEventListener('pointerdown',e=>{if(RM&&RM.doc&&RM.tool==='main'&&e.pointerType==='mouse')docPan=[e.clientX,e.clientY,wbW.scrollLeft,wbW.scrollTop]});
+wb.addEventListener('pointermove',e=>{
+  if(docPan){wbW.scrollLeft=docPan[2]-e.clientX+docPan[0];wbW.scrollTop=docPan[3]-e.clientY+docPan[1]}
+  const R=RM;if(!R||!R.doc||!R.doc.pret||trait||e.pointerType!=='mouse'||!R.vif||R.vif.readyState!=='open'||Date.now()-(R.posT||0)<60)return;R.posT=Date.now();const p=pt(e);try{R.vif.send(JSON.stringify({x:p[0]/1600,y:p[1]/wb.height,s:surf(R)}))}catch(x){}
+});
+['pointerup','pointercancel'].forEach(k=>wb.addEventListener(k,()=>{docPan=null}));
+let dotT=null;
+function docPoint(R,m){const o=$('wbDot');if(!R.doc||m.s!==surf(R))return;o.hidden=false;o.style.left=m.x*100+'%';o.style.top=m.y*100+'%';clearTimeout(dotT);dotT=setTimeout(()=>{o.hidden=true},2500)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'),R=RM;if(!b||!R)return;
+  if(b.dataset.dvoir){const s=R.docs.get(b.dataset.dvoir);if(s){docOuvre(R,b.dataset.dvoir);rSend(R,docEtat(R.doc))}}
+  else if(b.id==='dPrec')docVers(R,R.doc.page-1);else if(b.id==='dSuiv')docVers(R,R.doc.page+1);
+  else if(b.id==='dMoins')docVers(R,0,R.doc.zoom-.25);else if(b.id==='dPlus')docVers(R,0,R.doc.zoom+.25);
+  else if(b.id==='dFin'){docFerme(R);rSend(R,{t:'docfin'})}
+});
+document.addEventListener('change',e=>{if(RM&&e.target.id==='dOpen'&&e.target.files[0]){docPartage(RM,e.target.files[0]);e.target.value=''}});
+let docRT=null;addEventListener('resize',()=>{clearTimeout(docRT);docRT=setTimeout(()=>{if(RM&&RM.doc&&RM.doc.pret)docPage(RM)},250)});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.visio){goRoom(b.dataset.visio);return}
@@ -899,11 +1070,13 @@ document.addEventListener('click',async e=>{
   if(b.dataset.rt){R.tab=b.dataset.rt;if(R.tab==='chat')R.nonlu=0;if(R.tab==='docs')R.nonvu=0;drawSide()}
   else if(b.dataset.tool){R.tool=b.dataset.tool;rTools()}
   else if(b.dataset.col){R.col=b.dataset.col;R.tool='pen';rTools()}
-  else if(b.id==='wbClear'){R.traits=[];rDraw();rSend(R,{t:'clear'})}
+  else if(b.id==='wbClear'){const k=surf(R);R.traits=R.traits.filter(x=>(x.s||'')!==k);rDraw();rSend(R,{t:'clear',s:k})}
   else if(b.id==='wbText'){const d=(R.voc[R.voc.length-1]||{}).a||'';$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Écrire au tableau</h2><form id="wbTextF" class="rf"><label class="note" for="wbT">Votre texte, dans la langue du cours</label><input id="wbT" dir="auto" maxlength="80" autocomplete="off" value="${esc(d)}" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Écrire</button></form>`;$('dlg').showModal();$('wbT').select()}
   else if(b.id==='cMic'||b.id==='cCam'){const k=b.id==='cMic'?'audio':'video',c=k==='audio'?'mic':'cam',t=R.flux&&R.flux.getTracks().find(x=>x.kind===k);
-    if(!t){rState((k==='audio'?'Micro':'Caméra')+' introuvable ou non autorisé. Vérifiez les réglages du navigateur, puis rechargez la page.');return}
+    if(!t){$('cPerm')&&$('cPerm').click();return}
     R[c]=t.enabled=!R[c];rBtn(b.id,R[c]);if(k==='video'&&!R.ecran)$('vSelf').classList.toggle('off',!R.cam);rSend(R,{t:'etat',cam:R.cam||!!R.ecran})}
+  else if(b.id==='cPerm'){b.disabled=true;b.textContent='Choisissez « Autoriser »…';rMedia.err='';const f=await rMedia();if(RM!==R){if(f)f.getTracks().forEach(t=>t.stop());return}
+    if(f){rPose(R,f);if(rMedia.err)rPerm(R,true)}else rPerm(R,true)}
   else if(b.id==='cShare')rShare(R,!R.ecran);
   else if(b.id==='cFull'){const m=$('vMain'),v=$('vRemote');if(document.fullscreenElement)document.exitFullscreen();else if(m.requestFullscreen)m.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
   else if(b.id==='cSon')$('vRemote').play().then(()=>{b.hidden=true},()=>{});
@@ -1526,8 +1699,8 @@ const LEGAL={
 <h3>10. Réclamation</h3><p>Le professeur écrit à Lissane par la page <a href="#contact">Contact</a>. Lissane répond avec ses raisons. Le droit français s'applique.</p>`,
 'confidentialite':()=>`<h2>Confidentialité</h2><p class="note">Version du ${MAJ}.</p>
 <h3>Responsable</h3><p>${inf('nom','prénom et nom')} (EI), ${inf('adresse','adresse')}, ${inf('email','e-mail de contact')}.</p>
-<h3>Données et raisons</h3><ul><li><b>Compte :</b> prénom, nom, e-mail, téléphone et pays selon le compte, pour fournir le service (contrat).</li><li><b>Cours :</b> réservations, objectifs, messages, devoirs, vocabulaire et notes du professeur, pour organiser les cours (contrat).</li><li><b>Professeurs :</b> photo, vidéo, Kbis ou RNE, pièce d'identité, RIB, diplômes, pour vérifier et payer (contrat et obligations légales). Les documents ne sont visibles que par le professeur et l'administrateur.</li><li><b>Paiements :</b> montants et références, pour encaisser, verser et tenir la comptabilité (contrat et obligations légales).</li><li><b>Avis :</b> note et commentaire, pour informer les élèves (intérêt légitime).</li></ul>
-<h3>Visio</h3><p>L'image, le son et les documents partagés passent directement entre l'élève et le professeur, chiffrés. Si le réseau l'impose, ils passent par un relais, toujours chiffrés. Lissane ne les enregistre pas. Pendant l'appel, les deux appareils échangent leurs adresses réseau.</p>
+<h3>Données et raisons</h3><ul><li><b>Compte :</b> prénom, nom, e-mail, téléphone et pays selon le compte, pour fournir le service (contrat).</li><li><b>Cours :</b> réservations, objectifs, messages, devoirs, vocabulaire et notes du professeur, pour organiser les cours (contrat).</li><li><b>Professeurs :</b> photo, vidéo, Kbis ou RNE, pièce d'identité, RIB, diplômes, pour vérifier et payer (contrat et obligations légales). Les documents ne sont visibles que par le professeur et l'administrateur.</li><li><b>Bibliothèque du professeur :</b> les supports de cours qu'il y range, visibles par lui seul dans le site, pour les rouvrir en cours (contrat). Il peut les supprimer à tout moment.</li><li><b>Paiements :</b> montants et références, pour encaisser, verser et tenir la comptabilité (contrat et obligations légales).</li><li><b>Avis :</b> note et commentaire, pour informer les élèves (intérêt légitime).</li></ul>
+<h3>Visio</h3><p>L'image, le son et les documents partagés passent directement entre l'élève et le professeur, chiffrés. Si le réseau l'impose, ils passent par un relais, toujours chiffrés. Lissane n'enregistre pas les appels. Pendant l'appel, les deux appareils échangent leurs adresses réseau.</p>
 <h3>Qui reçoit les données</h3><p>L'élève et le professeur concernés, l'administrateur, et ces prestataires : Supabase (base de données), Stripe (paiements), Brevo (e-mails), GitHub (pages du site), Cloudflare et Google (mise en relation des appels, polices de caractères) et jsDelivr (bibliothèque du site). Certains sont aux États-Unis : les transferts sont encadrés par les clauses types de la Commission européenne ou le cadre de protection des données UE-États-Unis. Les données ne sont pas vendues.</p>
 <h3>Durées</h3><ul><li>Compte et cours : tant que le compte existe, puis 3 ans après la dernière activité.</li><li>Factures et paiements : 10 ans.</li><li>Documents d'un professeur : jusqu'à la fin de son activité sur Lissane, puis le temps des obligations légales. Dossier refusé : 6 mois.</li></ul>
 <h3>Cookies</h3><p>Lissane n'utilise ni publicité ni mesure d'audience. Le navigateur garde seulement la connexion et vos favoris, nécessaires au service.</p>
@@ -1539,6 +1712,12 @@ function drawLegal(h){$('legalWrap').innerHTML=LEGAL[h]()}
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev!=='PASSWORD_RECOVERY')return;$('dlBody').innerHTML='<h2>Nouveau mot de passe</h2><form id="newPassF" class="rf"><label class="note" for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Enregistrer</button></form>';if(!$('dlg').open)$('dlg').showModal()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;e.preventDefault();const {error}=await sb.auth.updateUser({password:$('newPass').value});liveErr(e.target,error?frErr(error.message):'Mot de passe changé. Vous êtes connecté.',!error)});
 
+async function aJour(){
+  if(!ONLINE||/access_token|type=recovery/.test(location.hash)||document.body.dataset.view==='room')return;
+  try{const d=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('last-modified');if(!d||Date.parse(d)-Date.parse(document.lastModified)<5000||sessionStorage.getItem('lissane-maj')===d)return;
+    sessionStorage.setItem('lissane-maj',d);await fetch(location.pathname,{cache:'reload'});location.reload()}catch(e){}
+}
+aJour();
 if(ONLINE){base.length=extra.length=0;ETAT='Chargement des profs…'}
 if(sb)loadTeachers();else panne();
 
