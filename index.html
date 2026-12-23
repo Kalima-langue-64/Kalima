@@ -1503,6 +1503,7 @@ recUI('idle');
 // ===== Connexion à la base Supabase =====
 const SB_URL='https://pvjyaibejzbhrctvpppx.supabase.co',SB_KEY='sb_publishable_b377OIYceXhClRtSRj0Xfg_3p55yk3T';
 const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,experience,specialites,presentation,photo_path,video_path,statut,created_at,stripe_ready,mode_versement,ecole_id';
+const CONFIRME=/type=signup/.test(location.hash);
 var sb=null,LIVE=false;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 // protection contre les robots : un jeton est demandé à chaque connexion, inscription ou mot de passe oublié
 var ROBOT;
@@ -1566,6 +1567,11 @@ document.addEventListener('submit',async e=>{
   btn.disabled=false;
 },true);
 // prof : inscription complète depuis « Devenir prof »
+// l'adresse e-mail se confirme d'abord : le formulaire reste rempli, puis le dossier part avec le même bouton
+let profAttend='';const BTN_PROF='Créer mon compte prof',BTN_CONF="J'ai confirmé mon adresse, envoyer mon dossier";
+const profSans=()=>!!(SES&&SES.role==='prof');
+function profSuite(){const x=profSans();['aMail','aPass'].forEach(i=>{const e=$(i);if(!e)return;e.required=!x;e.closest('label').hidden=x})}
+const profBtn=()=>profSans()?'Envoyer mon dossier':profAttend?BTN_CONF:BTN_PROF;
 document.addEventListener('submit',async e=>{
   if(!LIVE||e.target.id!=='apply')return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -1573,15 +1579,19 @@ document.addEventListener('submit',async e=>{
   try{
     if(!await verifCode())throw new Error("Le code de l'école n'est pas reconnu. Vérifiez-le avec votre école, ou videz la case.");
     const codeE=ECOK;
-    const {data,error}=await sb.auth.signUp({email:$('aMail').value.trim(),password:$('aPass').value,options:{data:{role:'prof',prenom:$('aName').value.trim(),nom:$('aLast').value.trim(),telephone:$('aTel').value.trim(),pays:$('aCountry').value.trim()}}});
+    const mailP=$('aMail').value.trim(),passP=$('aPass').value;let data,error;
+    if(profSans())data={user:{id:SES.uid},session:true};
+    else if(profAttend===mailP)({data,error}=await sb.auth.signInWithPassword({email:mailP,password:passP}));
+    else({data,error}=await sb.auth.signUp({email:mailP,password:passP,options:{data:{role:'prof',prenom:$('aName').value.trim(),nom:$('aLast').value.trim(),telephone:$('aTel').value.trim(),pays:$('aCountry').value.trim()}}}));
     if(error)throw error;
-    if(!data.session)throw new Error("Votre compte est créé, mais l'e-mail doit être confirmé avant d'envoyer le profil. Confirmez-le, puis réessayez.");
+    if(!data.session){profAttend=mailP;liveErr(f,'Une dernière étape : ouvrez l\'e-mail envoyé à '+mailP+' et cliquez sur le lien pour confirmer votre adresse. Gardez cette page ouverte, puis revenez ici et cliquez sur « '+BTN_CONF+' ». Rien n\'est perdu : votre formulaire reste rempli. Pensez à regarder dans les courriers indésirables.',true);f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent=profBtn();return}
     const uid=data.user.id,up=async(bucket,file,kind)=>{const path=uid+'/'+kind+'-'+Date.now()+'-'+clean(file.name);const {error:er}=await sb.storage.from(bucket).upload(path,file,{upsert:false});if(er)throw new Error('Envoi du fichier « '+file.name+' » impossible : '+er.message);return path};
     const ph=$('aPhoto').files[0],vi=getVideo();
     const photo_path=ph?await up('medias',ph,'photo'):null,video_path=vi?await up('medias',vi,'video'):null;
     const tags=$('aTags').value.split(',').map(s=>s.trim()).filter(Boolean);
     const {error:te}=await sb.from('teachers').insert({id:uid,prenom_affiche:$('aName').value.trim(),langue:$('aLang').value,prix_heure:+$('aPrice').value,niveaux:$('aLevel').value,langues_parlees:$('aSpeak').value.trim(),experience:$('aXp').value.trim(),specialites:tags,presentation:$('aBio').value.trim(),photo_path,video_path});
-    if(te)throw te;
+    if(te)throw te.code==='23505'?new Error('Votre dossier est déjà envoyé. Connectez-vous à votre espace prof pour le suivre.'):te;
+    profAttend='';
     let nomE='';if(codeE){const {data:ne,error:ee}=await sb.rpc('rejoindre_ecole',{p_code:codeE});if(ee)throw ee;nomE=ne}
     const docs=[['aKbis','kbis_rne'],['aId','identite'],['aRib','rib'],['aDip','diplome']],rows=[],names=[];
     for(const [id,type] of docs)for(const file of $(id).files){rows.push({teacher_id:uid,type,file_path:await up('documents',file,type)});names.push(file.name)}
@@ -1589,11 +1599,11 @@ document.addEventListener('submit',async e=>{
     f.reset();verifCode();$('aOk').innerHTML='<b>Compte créé et dossier envoyé.</b> '+(nomE?'Vous êtes rattaché à '+esc(nomE)+'. ':'')+'Votre profil est en attente de validation par l\'équipe Talk International. Vous serez prévenu dès qu\'il sera en ligne.<br><br><b>Documents reçus :</b> '+names.map(esc).join(', ');
     $('aOk').hidden=false;$('aOk').scrollIntoView({block:'nearest'});
   }catch(err){liveErr(f,frErr(err.message||String(err)))}
-  btn.disabled=false;btn.textContent='Créer mon compte prof';
+  btn.disabled=false;btn.textContent=profBtn();
 },true);
 // ===== Double authentification : code à six chiffres d'une appli (Google Authenticator…) =====
 // rôles pour lesquels elle est obligatoire ; les autres peuvent l'activer depuis leur espace
-const MFA_OBLIG=['admin','prof','ecole'];
+const MFA_OBLIG=['admin'];
 const MFA_POURQUOI={prof:"Votre compte donne accès à vos élèves et à l'argent de vos cours. Avec ce code, un mot de passe volé ne suffit plus pour y entrer.",ecole:"Le compte de votre école donne accès à vos profs, à leurs cours et à vos versements. Avec ce code, un mot de passe volé ne suffit plus pour y entrer."};
 const mfaNiv=async()=>{const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;return data};
 const mfaManque=async()=>{const n=await mfaNiv();return n.nextLevel==='aal2'&&n.currentLevel!=='aal2'};
@@ -1608,6 +1618,11 @@ function mfaSaisie(titre,html,id){return new Promise((ok,ko)=>{
     catch(x){b.disabled=false;liveErr(f,/invalid|expired/i.test(x.message)?'Ce code ne marche pas. Attendez le code suivant dans votre appli, puis réessayez.':frErr(x.message));$('mfaC').select()}}})}
 const mfaFacteurs=async()=>{const {data,error}=await sb.auth.mfa.listFactors();if(error)throw error;return data.all||[]};
 async function mfaCode(){const f=(await mfaFacteurs()).find(x=>x.status==='verified');if(f)await mfaSaisie('Code de vérification','<p style="margin:0">Ouvrez votre appli d\'authentification et tapez le code de « Talk International ».</p>',f.id)}
+// conseil affiché aux profs et aux écoles tant que le code n'est pas activé
+async function mfaConseil(role){
+  const o=$('mfaInfo');if(o)o.remove();if(!MFA_POURQUOI[role]||(await mfaFacteurs()).some(x=>x.status==='verified')||$('mfaInfo'))return;
+  const ou=role==='ecole'?$('ecoleWrap'):document.querySelector('#dash .dh');if(ou)ou.insertAdjacentHTML(role==='ecole'?'beforebegin':'afterend',`<div class="row" id="mfaInfo" style="background:#fff6dc;color:#10211f;border-color:transparent;margin:0 0 16px"><span style="flex:1 1 300px"><b>Protégez votre compte en 2 minutes.</b> ${MFA_POURQUOI[role]} <a href="#guide-securite" style="color:inherit">Marche à suivre</a></span><button class="btn mini" type="button" data-mfa="1">Activer</button></div>`)}
+addEventListener('hashchange',()=>{const o=$('mfaInfo');if(o)o.remove()});
 async function mfaActiver(role){
   for(const x of(await mfaFacteurs()).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
   const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Appli',issuer:'Talk International'});if(error)throw error;
@@ -1616,8 +1631,8 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!LIVE||(!b.dataset.mfa&&!b.dataset.mfaoff))return;b.disabled=true;
   try{const f=(await mfaFacteurs()).find(x=>x.status==='verified');
     if(b.dataset.mfaoff){await mfaPorte('');const {error}=await sb.auth.mfa.unenroll({factorId:f.id});if(error)throw error;await sb.auth.refreshSession();enDialogue('Double authentification désactivée','<p>Votre compte est de nouveau protégé par votre mot de passe seul.</p>')}
-    else if(f)enDialogue('Double authentification activée','<p>Un code de votre appli est demandé à chaque connexion.</p>'+(document.body.dataset.view!=='student'?'<p class="note">Elle est obligatoire pour votre compte. Vous changez de téléphone ? Écrivez-nous depuis la page Contact.</p>':'<button class="btn alt" type="button" data-mfaoff="1" style="color:var(--ink)">La désactiver</button>'));
-    else{await mfaActiver(SES&&SES.role);enDialogue('C\'est activé','<p>À chaque connexion, un code de votre appli vous sera demandé après votre mot de passe.</p>')}
+    else if(f)enDialogue('Double authentification activée','<p>Un code de votre appli est demandé à chaque connexion.</p>'+(document.body.dataset.view==='admin'?'<p class="note">Elle est obligatoire pour votre compte. Vous changez de téléphone ? Écrivez-nous depuis la page Contact.</p>':'<button class="btn alt" type="button" data-mfaoff="1" style="color:var(--ink)">La désactiver</button>'));
+    else{await mfaActiver(SES&&SES.role);if($('mfaInfo'))$('mfaInfo').remove();enDialogue('C\'est activé','<p>À chaque connexion, un code de votre appli vous sera demandé après votre mot de passe.</p>')}
   }catch(x){if(!/nécessaire/.test(x.message))alertBox(frErr(x.message))}b.disabled=false;
 });
 // administration
@@ -2041,16 +2056,16 @@ async function liveRoute(){
     let tab='valid';try{tab=sessionStorage.getItem('lissane-onglet')||tab}catch(e){}A=Object.assign({},A,{live:true,logged:true,tab,pending:[],refused:[],susp:{}});
     try{await loadPending();await loadAdminData()}catch(e){A.live=A.logged=false}drawAdmin();return}
   if(h==='inscrire-ecole'){drawInscEcole();if(SES&&SES.role==='ecole')location.hash='espace-ecole';return}
-  if(h==='devenir'){codeLien();return}
+  if(h==='devenir'){codeLien();await loadSession();if(profSans()){const {data:ft}=await sb.from('teachers').select('id').eq('id',SES.uid).maybeSingle();if(ft)SES=null}profSuite();const bp=$('apply').querySelector('[type=submit]');if(bp&&!bp.disabled)bp.textContent=profBtn();if(profSans())liveErr($('apply'),'Votre compte est créé et votre adresse confirmée. Remplissez votre profil pour envoyer votre dossier.',true);return}
   if(h==='espace-eleve'||h==='tableau-prof'||h==='salle-de-cours'||h==='espace-ecole'){
     await loadSession();
     if(!SES){location.hash=h==='espace-ecole'?'connexion-ecole':h==='tableau-prof'?'connexion-prof':'connexion-eleve';return}
     try{await mfaPorte(SES.role)}catch(e){await sb.auth.signOut();SES=null;location.hash=h==='espace-ecole'?'connexion-ecole':h==='tableau-prof'?'connexion-prof':'connexion-eleve';return}if(location.hash.slice(1)!==h)return;
     if(h==='salle-de-cours'){let id=0;try{id=+sessionStorage.getItem('lissane-salle')}catch(e){}if(id)await startRoom(id);else location.hash=SES.role==='prof'?'tableau-prof':'espace-eleve';return}
     if(SES.role==='ecole'&&h!=='espace-ecole'){location.hash='espace-ecole';return}
-    if(h==='espace-ecole'){if(SES.role!=='ecole'){location.hash=SES.role==='prof'?'tableau-prof':SES.role==='admin'?'admin':'espace-eleve';return}await loadEcole();if(location.hash==='#espace-ecole')drawEcole();return}
+    if(h==='espace-ecole'){if(SES.role!=='ecole'){location.hash=SES.role==='prof'?'tableau-prof':SES.role==='admin'?'admin':'espace-eleve';return}await loadEcole();if(location.hash==='#espace-ecole'){drawEcole();if(EC.e)mfaConseil('ecole').catch(()=>{})}return}
     if(h==='espace-eleve'){await loadStudent();drawStudent();confirmPayments();confirmForf()}
-    else{if(SES.role!=='prof'&&SES.role!=='admin'){location.hash='connexion-prof';return}await loadDash();drawDash()}
+    else{if(SES.role!=='prof'&&SES.role!=='admin'){location.hash='connexion-prof';return}await loadDash();if(SES.role==='prof'&&!D.statut){location.hash='devenir';return}drawDash();if(SES.role==='prof')mfaConseil('prof').catch(()=>{})}
   }
 }
 addEventListener('hashchange',liveRoute);
@@ -2180,8 +2195,8 @@ const LEGAL={
 <h3>7. Fin</h3><p>L'école peut quitter Talk International à tout moment, une fois les cours réservés donnés ou annulés. Talk International peut mettre fin au compte avec un préavis de 30 jours par e-mail, en donnant ses raisons, ou sans préavis en cas de faute grave, de faux document ou de danger pour un élève. Les cours donnés sont payés.</p>
 <h3>8. Changements, impôts et réclamation</h3><p>Une modification de ces conditions est annoncée par e-mail au moins 15 jours avant, et l'école peut partir avant qu'elle s'applique. L'école fournit les informations demandées pour la déclaration annuelle des plateformes à l'administration fiscale. Pour une réclamation, l'école écrit à Talk International par la page <a href="#contact">Contact</a>. Le droit français s'applique.</p>`,
 'guide-securite':()=>`<h2>Protéger mon compte</h2><p>La double authentification ajoute un code à six chiffres après votre mot de passe. Ce code s'affiche sur votre téléphone et change toutes les 30 secondes. Une personne qui devine ou vole votre mot de passe ne peut donc pas entrer.</p>
-<p>Elle est <b>obligatoire pour les profs et les écoles</b>, qui ont accès aux élèves et aux versements. Elle est conseillée aux élèves.</p>
-<h3>L'activer, une seule fois</h3><ol><li>Sur votre téléphone, installez une appli d'authentification gratuite, par exemple Google Authenticator, depuis l'App Store ou le Play Store.</li><li>Connectez-vous à votre espace sur Talk International, de préférence sur un ordinateur. Un code QR s'affiche.</li><li>Dans l'appli, touchez « + » ou « Ajouter un code », puis « Scanner un code QR », et visez l'écran.</li><li>Tapez sur le site les six chiffres affichés par l'appli, puis « Valider ».</li></ol>
+<p>Elle est facultative, mais <b>nous la recommandons fortement aux profs et aux écoles</b>, qui ont accès aux élèves et aux versements.</p>
+<h3>L'activer, une seule fois</h3><ol><li>Sur votre téléphone, installez une appli d'authentification gratuite, par exemple Google Authenticator, depuis l'App Store ou le Play Store.</li><li>Connectez-vous à votre espace sur Talk International, de préférence sur un ordinateur, puis cliquez sur « Double authentification ». Un code QR s'affiche.</li><li>Dans l'appli, touchez « + » ou « Ajouter un code », puis « Scanner un code QR », et visez l'écran.</li><li>Tapez sur le site les six chiffres affichés par l'appli, puis « Valider ».</li></ol>
 <p>Vous n'avez que votre téléphone ? Sous le code QR, touchez « Je ne peux pas scanner » et copiez la clé dans l'appli.</p>
 <h3>Ensuite, à chaque connexion</h3><p>Entrez votre e-mail et votre mot de passe, ouvrez l'appli, puis tapez le code de « Talk International ».</p>
 <h3>Le code ne marche pas</h3><p>Attendez le code suivant et réessayez. Si cela continue, vérifiez que votre téléphone règle l'heure automatiquement.</p>
@@ -2212,6 +2227,8 @@ function drawLegal(h){$('legalWrap').innerHTML=LEGAL[h]()}
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev!=='PASSWORD_RECOVERY')return;$('dlBody').innerHTML='<h2>Nouveau mot de passe</h2><form id="newPassF" class="rf"><label class="note" for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Enregistrer</button></form>';if(!$('dlg').open)$('dlg').showModal()});
 document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;e.preventDefault();const mdp=$('newPass').value;if(await mfaManque()){try{await mfaPorte('')}catch(x){return}const {error}=await sb.auth.updateUser({password:mdp});enDialogue(error?'Mot de passe non changé':'Mot de passe changé','<p>'+esc(error?frErr(error.message):'Vous êtes connecté.')+'</p>');return}const {error}=await sb.auth.updateUser({password:mdp});liveErr(e.target,error?frErr(error.message):'Mot de passe changé. Vous êtes connecté.',!error)});
 
+// retour depuis le lien de confirmation reçu par e-mail
+if(CONFIRME&&sb)(async()=>{const s=await loadSession().catch(()=>null),ro=s&&s.role;enDialogue('Adresse confirmée','<p>'+(ro==='prof'?'Si la page d\'inscription est encore ouverte, revenez-y pour envoyer votre dossier déjà rempli. Sinon, remplissez-le ici.':'Votre compte est prêt.')+'</p>'+(ro?`<a class="btn" href="#${ro==='prof'?'devenir':ro==='ecole'?'espace-ecole':'espace-eleve'}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Continuer</a>`:''))})();
 // ===== Maintenance : seul un compte administrateur peut entrer =====
 {
   const ferme=()=>document.documentElement.classList.contains('maint');
