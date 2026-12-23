@@ -329,7 +329,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
 </style>
 <section class="band" id="dash" data-v="dash"><div class="wrap">
-  <div class="dh"><div><h2>Mon tableau de bord</h2><p class="note" id="dashNote" style="margin:6px 0 0"></p></div><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
+  <div class="dh"><div><h2>Mon tableau de bord</h2><p class="note" id="dashNote" style="margin:6px 0 0"></p></div><button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
   <div class="kpis" id="kpis"></div>
   <div id="payBanner"></div>
   <div class="dtabs" id="dtabs"></div>
@@ -366,7 +366,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 @media(max-width:700px){.chat{grid-template-columns:1fr}}
 </style>
 <section class="band" id="student" data-v="student"><div class="wrap">
-  <div class="dh"><div><h2>Mon espace élève</h2><p class="note" id="stuNote" style="margin:6px 0 0"></p></div><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
+  <div class="dh"><div><h2>Mon espace élève</h2><p class="note" id="stuNote" style="margin:6px 0 0"></p></div><button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button><a class="btn alt logout" href="#top" style="display:inline-flex;align-items:center;text-decoration:none">Se déconnecter</a></div>
   <div class="kpis" id="sKpis"></div>
   <div class="dtabs" id="sTabs"></div>
   <div class="panel" id="sPanel"></div>
@@ -520,21 +520,14 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 <section class="band" id="legal" data-v="legal"><div class="wrap"><div id="legalWrap"></div></div></section>
 
 <style>
-.appel{display:none;background:var(--card);padding:44px 0}
-body[data-view=home] .appel,body[data-view=comment] .appel,body[data-view=legal] .appel{display:block}
-.appel .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.appel article{border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.appel article.p{background:var(--sun);color:#10211f}.appel article.e{background:var(--deep);color:#fff}
-.appel h2{font-size:clamp(26px,3.4vw,34px);margin:0;color:inherit}.appel p,.appel ul{margin:0}.appel ul{padding-left:20px;display:grid;gap:4px}
-.appel .btn{display:inline-flex;align-items:center;text-decoration:none;margin-top:auto}
-.appel .p .btn{background:var(--deep);color:#fff}.appel .e .btn{background:var(--sun);color:#0f3d3e}
-.appel .deja{color:inherit;font-size:14px}
+.invite{flex:1 1 100%;display:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;padding-bottom:18px;margin-bottom:4px;border-bottom:1px solid #1d4546}
+body[data-view=home] .invite,body[data-view=comment] .invite,body[data-view=legal] .invite{display:grid}
+.invite a{display:block;padding:12px 16px;border:1px solid #1d4546;border-radius:14px;color:#a9c7c2;text-decoration:none;line-height:1.45}
+.invite a:hover,.invite a:focus-visible{border-color:#7fb3ab;color:#fff}
+.invite span{display:block;color:#e6f1ef;font-weight:600}
 </style>
-<section class="appel" aria-label="Enseigner sur Talk International"><div class="wrap deux">
-<article class="p"><h2>Devenez prof</h2><p>Donnez vos cours en visio, au prix et aux horaires que vous choisissez.</p><ul><li>Votre bibliothèque de supports, prête à utiliser en classe</li><li>Votre part versée 7 jours après chaque cours</li></ul><a class="btn" href="#devenir">Devenir prof</a><a class="deja" href="#connexion-prof">Déjà prof ? Me connecter</a></article>
-<article class="e"><h2>Inscrivez votre école</h2><p>Mettez vos profs à disposition de nouveaux élèves, avec une commission réduite.</p><ul><li>Le badge « École vérifiée » sur la fiche de vos profs</li><li>Un espace pour ajouter et gérer vos profs</li></ul><a class="btn" href="#inscrire-ecole">Inscrire mon école</a><a class="deja" href="#connexion-ecole">Déjà inscrite ? Espace école</a></article>
-</div></section>
 <footer class="site band"><div class="wrap">
+  <div class="invite"><a href="#devenir"><span>Vous enseignez une langue ? →</span>Donnez vos cours en visio, au prix et aux horaires que vous choisissez.</a><a href="#inscrire-ecole"><span>Vous dirigez une école ? →</span>Faites connaître vos profs, avec une commission réduite.</a></div>
   <div><b style="display:inline-flex;align-items:center;gap:8px"><svg width="34" height="32" viewBox="0 0 112 104" aria-hidden="true"><path d="M78 34a30 30 0 0 1 24.500 47.300c.4 6 2.500 11 6.500 15.200-7 .4-13.500-1.400-18.500-5A30 30 0 1 1 78 34z" fill="#f4512c"/><path d="M48 4a42 42 0 1 1-17.500 80.200C24 88.500 15 91 6 90c5-5.300 7.800-11 8.300-17.500A42 42 0 0 1 48 4z" fill="#ffd23f"/><path d="M31 31h34M48 31v34" stroke="#0f3d3e" stroke-width="11" stroke-linecap="round" fill="none"/></svg><span style="color:#f4512c">Talk International</span></b><br>Cours de langues en ligne</div>
   <div><a href="#admin" style="color:#a9c7c2">Administration</a> · <a href="#devenir" style="color:#a9c7c2">Devenir prof</a> · <a href="#inscrire-ecole" style="color:#a9c7c2">Inscrire mon école</a> · <a href="#connexion-eleve" style="color:#a9c7c2">Espace élève</a> · <a href="#connexion-prof" style="color:#a9c7c2">Espace prof</a> · <a href="#connexion-ecole" style="color:#a9c7c2">Espace école</a> · <a href="#cgv" style="color:#a9c7c2">Conditions de vente</a> · <a href="#remboursements" style="color:#a9c7c2">Annulation et remboursement</a> · <a href="#conditions-profs" style="color:#a9c7c2">Conditions des profs</a> · <a href="#conditions-ecoles" style="color:#a9c7c2">Conditions des écoles</a> · <a href="#mentions-legales" style="color:#a9c7c2">Mentions légales</a> · <a href="#confidentialite" style="color:#a9c7c2">Confidentialité</a> · <a href="#contact" style="color:#a9c7c2">Contact</a></div>
 </div></footer>
@@ -1410,7 +1403,7 @@ function drawAdmin(){
     const rv=[];profs.forEach(t=>st(t).reviews.forEach((r,j)=>rv.push({t,r,j})));
     h=rv.length?`<div class="rows">${rv.map(({t,r,j})=>{const id=t.n+'|'+j,hid=A.hiddenRev[id];return`<div class="row"><span><b>${esc(t.n)}</b> · ${stars(r.s)} · <span class="note">${esc(r.d)}</span><br>${esc(r.x)}</span><button class="btn alt mini" type="button" data-hrev="${esc(id)}" style="color:var(--ink)">${hid?'Republier':'Masquer'}</button></div>`}).join('')}</div>`:'<p>Aucun avis pour le moment. Les avis laissés par les élèves après un cours apparaîtront ici pour modération.</p>';
   }
-  W.innerHTML=`<div class="dh"><div><h2>Administration Talk International</h2><p style="margin:6px 0 0"><span class="badge ${A.live?'ok2':'wait'}">${A.live?'Connecté à votre base Supabase':'Mode démonstration, pas connecté à la base'}</span></p></div><button class="btn alt" type="button" id="admOut" style="color:var(--ink)">Se déconnecter</button></div><div class="kpis kpis6">${k.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div><div class="dtabs">${T.map(([x,l])=>`<button type="button" data-at="${x}" aria-pressed="${A.tab===x}">${l}</button>`).join('')}</div><div class="panel">${h}</div>`;
+  W.innerHTML=`<div class="dh"><div><h2>Administration Talk International</h2><p style="margin:6px 0 0"><span class="badge ${A.live?'ok2':'wait'}">${A.live?'Connecté à votre base Supabase':'Mode démonstration, pas connecté à la base'}</span></p></div>${A.live?'<button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button>':''}<button class="btn alt" type="button" id="admOut" style="color:var(--ink)">Se déconnecter</button></div><div class="kpis kpis6">${k.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div><div class="dtabs">${T.map(([x,l])=>`<button type="button" data-at="${x}" aria-pressed="${A.tab===x}">${l}</button>`).join('')}</div><div class="panel">${h}</div>`;
 }
 document.addEventListener('submit',e=>{if(e.target.id==='admLogin'){e.preventDefault();A.logged=true;saveA();drawAdmin()}});
 document.addEventListener('change',e=>{if(e.target.id==='admRate'){A.rate=Math.max(0,Math.min(50,+e.target.value||0));saveA();drawAdmin()}});
@@ -1559,6 +1552,7 @@ document.addEventListener('submit',async e=>{
       const {data,error}=await sb.auth.signInWithPassword({email:$('liMail').value.trim(),password:$('liPass').value});
       if(error)throw error;
       const r=await roleOf(data.user.id);
+      try{await mfaPorte(r)}catch(x){await sb.auth.signOut();throw x}
       if(r==='ecole'){location.hash='espace-ecole';btn.disabled=false;return}
       if(role==='prof'&&r!=='prof'&&r!=='admin'){await sb.auth.signOut();throw new Error("Ce compte n'est pas un compte prof. Les profs s'inscrivent sur la page Devenir prof.")}
       location.hash=role==='prof'?'tableau-prof':'espace-eleve';
@@ -1597,6 +1591,34 @@ document.addEventListener('submit',async e=>{
   }catch(err){liveErr(f,frErr(err.message||String(err)))}
   btn.disabled=false;btn.textContent='Créer mon compte prof';
 },true);
+// ===== Double authentification : code à six chiffres d'une appli (Google Authenticator…) =====
+// rôles pour lesquels elle est obligatoire ; les autres peuvent l'activer depuis leur espace
+const MFA_OBLIG=['admin'];
+const mfaNiv=async()=>{const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(error)throw error;return data};
+const mfaManque=async()=>{const n=await mfaNiv();return n.nextLevel==='aal2'&&n.currentLevel!=='aal2'};
+let mfaCours=null;
+function mfaPorte(role){return mfaCours=mfaCours||(async()=>{const n=await mfaNiv();if(n.currentLevel==='aal2')return;if(n.nextLevel==='aal2')return mfaCode();if(MFA_OBLIG.includes(role))return mfaActiver()})().finally(()=>{mfaCours=null})}
+const mfaChamp='<label class="note" for="mfaC">Code à 6 chiffres affiché par votre appli</label><input id="mfaC" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required style="min-height:48px;font-size:22px;letter-spacing:.2em;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)">';
+function mfaSaisie(titre,html,id){return new Promise((ok,ko)=>{
+  enDialogue(titre,`<form id="mfaF" class="rf">${html}${mfaChamp}<button class="btn" type="submit">Valider</button></form>`);$('mfaC').focus();let fini=false;
+  $('dlg').addEventListener('close',()=>{if(!fini)ko(new Error('Le code à 6 chiffres est nécessaire pour entrer.'))},{once:true});
+  $('mfaF').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;
+    try{const {error}=await sb.auth.mfa.challengeAndVerify({factorId:id,code:$('mfaC').value.replace(/\s/g,'')});if(error)throw error;fini=true;$('dlg').close();ok()}
+    catch(x){b.disabled=false;liveErr(f,/invalid|expired/i.test(x.message)?'Ce code ne marche pas. Attendez le code suivant dans votre appli, puis réessayez.':frErr(x.message));$('mfaC').select()}}})}
+const mfaFacteurs=async()=>{const {data,error}=await sb.auth.mfa.listFactors();if(error)throw error;return data.all||[]};
+async function mfaCode(){const f=(await mfaFacteurs()).find(x=>x.status==='verified');if(f)await mfaSaisie('Code de vérification','<p style="margin:0">Ouvrez votre appli d\'authentification et tapez le code de « Talk International ».</p>',f.id)}
+async function mfaActiver(){
+  for(const x of(await mfaFacteurs()).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
+  const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Appli',issuer:'Talk International'});if(error)throw error;
+  await mfaSaisie('Protégez votre compte',`<ol style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Installez une appli gratuite, par exemple Google Authenticator.</li><li>Dans l'appli, touchez « + », puis « Scanner un code QR ».</li><li>Scannez ce code, puis tapez les 6 chiffres affichés.</li></ol><img src="${esc(data.totp.qr_code)}" alt="Code QR à scanner" width="200" height="200" style="background:#fff;padding:10px;border-radius:12px;justify-self:center"><details><summary class="note" style="cursor:pointer">Je ne peux pas scanner</summary><p class="note" style="margin:6px 0 0;overflow-wrap:anywhere">Tapez cette clé dans l'appli : <b>${esc(data.totp.secret)}</b></p></details><p class="note" style="margin:0">Ne montrez ce code QR à personne.</p>`,data.id)}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!LIVE||(!b.dataset.mfa&&!b.dataset.mfaoff))return;b.disabled=true;
+  try{const f=(await mfaFacteurs()).find(x=>x.status==='verified');
+    if(b.dataset.mfaoff){await mfaPorte('');const {error}=await sb.auth.mfa.unenroll({factorId:f.id});if(error)throw error;await sb.auth.refreshSession();enDialogue('Double authentification désactivée','<p>Votre compte est de nouveau protégé par votre mot de passe seul.</p>')}
+    else if(f)enDialogue('Double authentification activée','<p>Un code de votre appli est demandé à chaque connexion.</p>'+(document.body.dataset.view==='admin'?'':'<button class="btn alt" type="button" data-mfaoff="1" style="color:var(--ink)">La désactiver</button>'));
+    else{await mfaActiver();enDialogue('C\'est activé','<p>À chaque connexion, un code de votre appli vous sera demandé après votre mot de passe.</p>')}
+  }catch(x){if(!/nécessaire/.test(x.message))alertBox(frErr(x.message))}b.disabled=false;
+});
 // administration
 const KIND={kbis_rne:'kbis',identite:'id',rib:'rib',diplome:'dip'},STAT={conforme:'ok',non_conforme:'ko'};
 async function loadPending(){
@@ -1613,6 +1635,7 @@ document.addEventListener('submit',async e=>{
     const {data,error}=await sb.auth.signInWithPassword({email:$('admMail').value.trim(),password:$('admPass').value});
     if(error)throw error;
     if(await roleOf(data.user.id)!=='admin'){await sb.auth.signOut();throw new Error("Ce compte n'est pas administrateur. Il faut d'abord le nommer administrateur dans Supabase (étape 9 du script).")}
+    try{await mfaPorte('admin')}catch(x){await sb.auth.signOut();throw x}
     A=Object.assign({},A,{live:true,logged:true,tab:'valid',pending:[],refused:[],susp:{}});
     await loadPending();await loadAdminData();drawAdmin();
   }catch(err){liveErr(f,frErr(err.message||String(err)))}
@@ -1754,7 +1777,7 @@ function drawEcole(){
   const now=Date.now(),part=c=>c.verse_le?+c.verse_montant:+c.prix*(100-c.commission_pct)/100,mois=EC.cours.filter(c=>Date.parse(c.starts_at)<=now&&monthKey(c.starts_at)===monthKey(now)).reduce((a,c)=>a+part(c),0),venir=EC.cours.filter(c=>Date.parse(c.starts_at)>now).length;
   const j=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),st=EST[e.statut],ok=e.statut==='valide';
   const L={valide:['ok2','En ligne'],en_attente:['wait','En cours de validation'],refuse:['wait','Refusé'],suspendu:['wait','Suspendu']};
-  let h=`<div class="ecot"><div><h2>${esc(e.nom)}</h2><span class="badge ${st[0]}">${st[1]}</span></div><a href="#top" class="logout note">Se déconnecter</a></div>`;
+  let h=`<div class="ecot"><div><h2>${esc(e.nom)}</h2><span class="badge ${st[0]}">${st[1]}</span></div><span><button class="link" type="button" data-mfa="1">Double authentification</button> · <a href="#top" class="logout note">Se déconnecter</a></span></div>`;
   if(e.statut==='en_attente')h+=`<div class="row" style="background:#fff6dc;color:#10211f;display:block"><b>Votre dossier est en cours de vérification.</b> Vous recevrez un e-mail avec le code de votre école dès qu'il sera validé.</div>`;
   if(e.statut==='refuse')h+=`<div class="row" style="background:#ffe1da;color:#7a1b0c;display:block"><b>Votre dossier n'a pas été accepté.</b> ${esc(e.motif_refus||'')} Écrivez-nous depuis la page Contact.</div>`;
   if(e.statut==='suspendu')h+=`<div class="row" style="background:#ffe1da;color:#7a1b0c;display:block"><b>Votre école est suspendue.</b> ${esc(e.motif_refus||'')} Les cours déjà payés restent dus. Écrivez-nous depuis la page Contact.</div>`;
@@ -2013,6 +2036,7 @@ async function liveRoute(){
   if(!LIVE)return;const h=location.hash.slice(1);
   if(h==='admin'&&!A.live){
     drawAdmin();const s=await loadSession();if(!s||s.role!=='admin'||location.hash!=='#admin'||A.live)return;
+    try{await mfaPorte('admin')}catch(e){await sb.auth.signOut();SES=null;drawAdmin();return}if(location.hash!=='#admin'||A.live)return;
     let tab='valid';try{tab=sessionStorage.getItem('lissane-onglet')||tab}catch(e){}A=Object.assign({},A,{live:true,logged:true,tab,pending:[],refused:[],susp:{}});
     try{await loadPending();await loadAdminData()}catch(e){A.live=A.logged=false}drawAdmin();return}
   if(h==='inscrire-ecole'){drawInscEcole();if(SES&&SES.role==='ecole')location.hash='espace-ecole';return}
@@ -2020,6 +2044,7 @@ async function liveRoute(){
   if(h==='espace-eleve'||h==='tableau-prof'||h==='salle-de-cours'||h==='espace-ecole'){
     await loadSession();
     if(!SES){location.hash=h==='espace-ecole'?'connexion-ecole':h==='tableau-prof'?'connexion-prof':'connexion-eleve';return}
+    try{await mfaPorte(SES.role)}catch(e){await sb.auth.signOut();SES=null;location.hash=h==='espace-ecole'?'connexion-ecole':h==='tableau-prof'?'connexion-prof':'connexion-eleve';return}if(location.hash.slice(1)!==h)return;
     if(h==='salle-de-cours'){let id=0;try{id=+sessionStorage.getItem('lissane-salle')}catch(e){}if(id)await startRoom(id);else location.hash=SES.role==='prof'?'tableau-prof':'espace-eleve';return}
     if(SES.role==='ecole'&&h!=='espace-ecole'){location.hash='espace-ecole';return}
     if(h==='espace-ecole'){if(SES.role!=='ecole'){location.hash=SES.role==='prof'?'tableau-prof':SES.role==='admin'?'admin':'espace-eleve';return}await loadEcole();if(location.hash==='#espace-ecole')drawEcole();return}
@@ -2176,7 +2201,7 @@ function drawLegal(h){$('legalWrap').innerHTML=LEGAL[h]()}
 
 // retour depuis le lien reçu par e-mail : choisir le nouveau mot de passe
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev!=='PASSWORD_RECOVERY')return;$('dlBody').innerHTML='<h2>Nouveau mot de passe</h2><form id="newPassF" class="rf"><label class="note" for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Enregistrer</button></form>';if(!$('dlg').open)$('dlg').showModal()});
-document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;e.preventDefault();const {error}=await sb.auth.updateUser({password:$('newPass').value});liveErr(e.target,error?frErr(error.message):'Mot de passe changé. Vous êtes connecté.',!error)});
+document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;e.preventDefault();const mdp=$('newPass').value;if(await mfaManque()){try{await mfaPorte('')}catch(x){return}const {error}=await sb.auth.updateUser({password:mdp});enDialogue(error?'Mot de passe non changé':'Mot de passe changé','<p>'+esc(error?frErr(error.message):'Vous êtes connecté.')+'</p>');return}const {error}=await sb.auth.updateUser({password:mdp});liveErr(e.target,error?frErr(error.message):'Mot de passe changé. Vous êtes connecté.',!error)});
 
 // ===== Maintenance : seul un compte administrateur peut entrer =====
 {
@@ -2190,6 +2215,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;
       const {data,error}=await sb.auth.signInWithPassword({email:$('maintMail').value.trim(),password:$('maintPass').value});
       if(error)throw error;
       if(await roleOf(data.user.id)!=='admin'){await sb.auth.signOut();throw new Error("Ce compte n'est pas administrateur.")}
+      try{await mfaPorte('admin')}catch(x){await sb.auth.signOut();throw x}
       $('maintPass').value='';ouvrir();await loadTeachers();
     }catch(err){liveErr(f,frErr(err.message||String(err)))}
     b.disabled=false;
@@ -2200,7 +2226,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;
   };
   $('maintOut').onclick=async()=>{try{localStorage.removeItem('ti-acces')}catch(e){}try{if(sb)await sb.auth.signOut()}catch(e){}location.hash='';location.reload()};
   // déjà connecté comme administrateur sur cet appareil : entrée directe
-  if(sb&&ferme())(async()=>{try{const {data}=await sb.auth.getSession(),u=data&&data.session&&data.session.user;if(u&&await roleOf(u.id)==='admin')ouvrir()}catch(e){}})();
+  if(sb&&ferme())(async()=>{try{const {data}=await sb.auth.getSession(),u=data&&data.session&&data.session.user;if(u&&await roleOf(u.id)==='admin'&&!await mfaManque())ouvrir()}catch(e){}})();
 }
 
 async function aJour(){
