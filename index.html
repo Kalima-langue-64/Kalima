@@ -1488,6 +1488,7 @@ document.addEventListener('submit',e=>{
 recUI('idle');
 // ===== Connexion à la base Supabase =====
 const SB_URL='https://pvjyaibejzbhrctvpppx.supabase.co',SB_KEY='sb_publishable_b377OIYceXhClRtSRj0Xfg_3p55yk3T';
+const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,experience,specialites,presentation,photo_path,video_path,statut,created_at,stripe_ready,mode_versement,ecole_id';
 var sb=null,LIVE=false;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 // protection contre les robots : un jeton est demandé à chaque connexion, inscription ou mot de passe oublié
 var ROBOT;
@@ -1509,7 +1510,7 @@ const SAMPLE=base.slice();
 async function loadTeachers(){
   if(!sb)return;
   try{
-    const [{data,error}]=await Promise.all([sb.from('teachers').select('*').eq('statut','valide'),loadEco()]);
+    const [{data,error}]=await Promise.all([sb.from('teachers').select(COLS_PROF).eq('statut','valide'),loadEco()]);
     if(error)throw error;
     LIVE=true;ETAT='';
     if(data.length){
@@ -1578,7 +1579,7 @@ document.addEventListener('submit',async e=>{
 // administration
 const KIND={kbis_rne:'kbis',identite:'id',rib:'rib',diplome:'dip'},STAT={conforme:'ok',non_conforme:'ko'};
 async function loadPending(){
-  const {data,error}=await sb.from('teachers').select('*, teacher_documents(*), profiles!teachers_id_fkey(nom)').eq('statut','en_attente').order('created_at');
+  const {data,error}=await sb.from('teachers').select(COLS_PROF+', teacher_documents(*), profiles!teachers_id_fkey(nom)').eq('statut','en_attente').order('created_at');
   if(error)throw error;
   A.pending=data.map(r=>{const c={live:true,id:r.id,eid:r.ecole_id||null,n:r.prenom_affiche,last:(r.profiles&&r.profiles.nom)||'',mail:'',l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees,xp:r.experience,tags:r.specialites||[],bio:r.presentation,img:pubUrl(r.photo_path),h:[10,14,18],ts:Date.parse(r.created_at),video:!!r.video_path,vurl:pubUrl(r.video_path),docs:{},chk:{},ids:{},paths:{}};
     (r.teacher_documents||[]).forEach(d=>{const k=KIND[d.type];const nm=d.file_path.split('/').pop().replace(/^[a-z_]+-\d+-/,'');c.docs[k]=c.docs[k]?c.docs[k]+', '+nm:nm;(c.ids[k]=c.ids[k]||[]).push(d.id);(c.paths[k]=c.paths[k]||[]).push(d.file_path);if(STAT[d.statut]&&c.chk[k]!=='ko')c.chk[k]=STAT[d.statut]});return c});
@@ -1869,7 +1870,7 @@ const DOCT=[['kbis_rne',"Preuve d'activité (Kbis, RNE ou équivalent)"],['ident
 async function loadDash(){
   const uid=SES.uid;
   const [{data:t},{data:av},{data:ls},{data:nt},{data:dc}]=await Promise.all([
-    sb.from('teachers').select('*').eq('id',uid).single(),
+    sb.from('teachers').select(COLS_PROF).eq('id',uid).single(),
     sb.from('availability').select('starts_at').eq('teacher_id',uid),
     sb.from('lessons').select('*, profiles!lessons_student_id_fkey(prenom)').eq('teacher_id',uid).neq('statut','annule').order('starts_at'),
     sb.from('student_notes').select('*').eq('teacher_id',uid),
