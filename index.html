@@ -723,15 +723,17 @@ function drawDash(){
   setTimeout(paintPayBanner,0);
   const books=Object.entries(D.books),earn=D.live?D.gains.filter(g=>!g.ec&&g.d<=Date.now()&&monthKey(g.d)===monthKey(Date.now())).reduce((a,g)=>a+g.net,0):D.paid.reduce((a,[,m])=>a+D.price*m/60,0);
   $('kpis').innerHTML=[[D.live?D.next.length:books.length,D.live?'cours à venir':'cours cette semaine'],[D.students.length,'élèves suivis'],[eur(earn),'gagnés ce mois-ci'],[D.docs.some(d=>d.s!=='ok2'&&!/Diplômes|RIB/.test(d.n))?'À compléter':'Validés','documents']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  const T=[['agenda','Agenda et disponibilités'],['resa','Réservations'],['eleves','Mes élèves'],...(D.live?[['biblio','Ma bibliothèque']]:[]),['docs','Mes documents'],['revenus','Revenus'],['msg','Messages'+(D.live&&D.dtab!=='msg'?(n=>n?' ('+n+')':'')(Object.values(D.msgs||{}).flat().filter(m=>m.from!=='prof'&&!m.read).length):'')]];
+  const T=[['agenda','Agenda et disponibilités'],['resa','Réservations'],['eleves','Mes élèves'],...(D.live?[['biblio','Ma bibliothèque']]:[]),['docs','Mes documents'],...(D.live&&D.fiche?[['profil','Mon profil']]:[]),['revenus','Revenus'],['msg','Messages'+(D.live&&D.dtab!=='msg'?(n=>n?' ('+n+')':'')(Object.values(D.msgs||{}).flat().filter(m=>m.from!=='prof'&&!m.read).length):'')]];
   $('dtabs').innerHTML=T.map(([k,l])=>`<button type="button" data-dt="${k}" aria-pressed="${D.dtab===k}">${l}</button>`).join('');
+  if(D.dtab==='profil'&&D.live&&$('profF')&&$('profF').dataset.sale)return; // garde les changements pas encore enregistrés
   let h='';
-  if(D.dtab==='agenda'){
+  if(D.dtab==='profil'&&D.live&&D.fiche){h=profUI();
+  } else if(D.dtab==='agenda'){
     h=`<p style="margin:0 0 12px">Cliquez sur une case pour ouvrir ou fermer un créneau. Les élèves ne peuvent réserver que vos créneaux libres. Un cours dure 50 minutes : il vous reste 10 minutes pour préparer le suivant.</p><div class="scroll"><div class="cal"><div></div>${days.map((_,k)=>`<div class="hd">${dayLab(k)}</div>`).join('')}${HOURS.map(hr=>`<div class="hr">${hr}:00</div>`+days.map((_,k)=>{const id=k+'-'+hr,b=D.books[id];return b?`<button type="button" class="cell booked" aria-label="${esc(b)}, ${dayLab(k)} ${hr}:00">${esc(b)}</button>`:`<button type="button" class="cell${D.avail[id]?' free':''}" data-slot="${id}" aria-label="${dayLab(k)} ${hr}:00, ${D.avail[id]?'libre':'fermé'}">${D.avail[id]?'Libre':''}</button>`}).join('')).join('')}</div></div><div class="legend"><span><i style="background:#dff5ec;border:1px solid #7fd6c4"></i>Créneau libre</span><span><i style="background:var(--deep)"></i>Cours réservé</span><span><i style="border:1px dashed var(--line)"></i>Fermé</span></div>`;
   } else if(D.dtab==='msg'){
     const names=D.live?Object.keys(D.msgs):D.students.map(x=>x.n);if(D.live)msgLu('prof');h=names.length?chatUI(D.msgs,names,D.cur,'prof','Joindre des exercices','prof'):'<p>Pas encore de conversation. Vos élèves apparaissent ici dès leur première réservation, et l\'équipe Talk International si elle vous écrit.</p>';saveD();
   } else if(D.dtab==='resa'&&D.live){
-    h=remindUI(D.rem,'prof','')+(D.next.length?`<div class="rows">${D.next.map(l=>`<div class="row"><div><b>${esc(l.n)}</b>${l.d<=Date.now()?' <span class="badge ok2">En cours</span>':''}<br><span class="note">${new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00 · ${l.gratuit?'échange découverte, ':''}${l.m} min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${l.ok?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:'<span class="badge wait">En attente du paiement</span>'}${l.d<=Date.now()?'':l.ok&&!l.gratuit?`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`:`<button class="btn alt" type="button" data-lcancel="${l.id}" style="color:var(--ink)">Annuler</button>`}</div>${l.att?`<p class="note" style="margin:0;flex-basis:100%"><b>Ses attentes :</b> ${esc(l.att)}</p>`:''}</div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
+    h=remindUI(D.rem,'prof','')+(D.next.length?`<div class="rows">${D.next.map(l=>`<div class="row"><div><b>${esc(l.n)}</b>${l.d<=Date.now()?' <span class="badge ok2">En cours</span>':''}<br><span class="note">${new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00 · ${l.gratuit?'échange découverte, ':''}${l.m} min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${l.ok?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:'<span class="badge wait">En attente du paiement</span>'}${l.d<=Date.now()?'':l.ok&&!l.gratuit?`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`:`<button class="btn alt" type="button" data-lcancel="${l.id}" style="color:var(--ink)">Annuler</button>`}${l.ok?depBtn(l):''}</div>${depInfo(l,'prof')}${l.att?`<p class="note" style="margin:0;flex-basis:100%"><b>Ses attentes :</b> ${esc(l.att)}</p>`:''}</div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
   } else if(D.dtab==='resa'){
     const list=books.map(([id,n])=>{const [k,hr]=id.split('-').map(Number);return{id,n,k,hr}}).sort((a,b)=>a.k-b.k||a.hr-b.hr);
     const nx=list[0]?days[list[0].k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})+' pour le cours de '+list[0].hr+':00 avec '+list[0].n:'';
@@ -786,7 +788,13 @@ function matches(){
 }
 const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
 // lien vers Google Agenda, et ce que le prof a laissé après le cours
-const agenda=l=>{const f=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');return`<a class="btn alt" target="_blank" rel="noopener" style="color:var(--ink);display:inline-flex;align-items:center;text-decoration:none" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent('Cours Talk International avec '+l.n)}&amp;dates=${f(l.d)}/${f(l.d+l.m*6e4)}&amp;details=${encodeURIComponent('Rejoindre la visio : '+ORIGIN)}">Ajouter à Google Agenda</a>`};
+const agenda=l=>{const f=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');return`<a class="btn alt" target="_blank" rel="noopener" style="color:var(--ink);display:inline-flex;align-items:center;text-decoration:none" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent('Cours Talk International avec '+l.n)}&amp;dates=${f(l.d)}/${f(l.d+l.m*6e4)}&amp;details=${encodeURIComponent('Rejoindre la visio : '+ORIGIN)}">Ajouter à Google Agenda</a><button class="btn alt" type="button" data-ical="${l.id}" data-d="${l.d}" data-m="${l.m}" data-n="${esc(l.n)}" style="color:var(--ink)">Ajouter à iCal</button>`};
+// fichier calendrier : iPhone, Mac, Outlook. Même identifiant pour un même cours : après un déplacement, le nouvel ajout remplace l'ancien
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-ical]");if(!b)return;const d=+b.dataset.d,f=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,""),x=s=>String(s).replace(/[\\;,]/g,"\\$&").replace(/\s+/g," ");
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Talk International//Cours//FR","METHOD:PUBLISH","BEGIN:VEVENT","UID:cours-"+b.dataset.ical+"@talk-international.com","SEQUENCE:"+Math.floor(Date.now()/1000),"DTSTAMP:"+f(Date.now()),"DTSTART:"+f(d),"DTEND:"+f(d+b.dataset.m*6e4),"SUMMARY:"+x("Cours Talk International avec "+b.dataset.n),"DESCRIPTION:"+x("Rejoindre la visio : "+ORIGIN),"URL:"+ORIGIN,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Votre cours commence bientôt","TRIGGER:-PT15M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n";
+  const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="cours-talk-international.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+});
 const suite=l=>l.devoirs||(l.voc&&l.voc.length)?`<details style="flex-basis:100%"><summary style="cursor:pointer;font-weight:600;min-height:32px">Devoirs et vocabulaire</summary>${l.devoirs?`<p style="white-space:pre-wrap;margin:8px 0" dir="auto">${esc(l.devoirs)}</p>`:''}${(l.voc||[]).map(v=>`<div class="vrow" style="border-color:var(--line)"><span class="ar" dir="auto">${esc(v.a)}</span><span dir="auto">${esc(v.b)}</span></div>`).join('')}</details>`:'';
 function drawStudent(){
   if(!E.live&&location.protocol==='https:'){$('sKpis').innerHTML=$('sTabs').innerHTML='';$('sPanel').innerHTML='<p>Chargement…</p>';return}
@@ -805,7 +813,7 @@ function drawStudent(){
     const names=E.live?Object.keys(E.msgs):[...new Set(Object.keys(E.msgs).concat(E.lessons.map(l=>l.n),E.fav))];if(!E.cur)E.cur=names[0];if(E.live)msgLu('eleve');
     h=names.length?chatUI(E.msgs,names,E.cur,'eleve','Joindre un fichier','eleve'):'<p>Pas encore de conversation. Contactez un prof depuis son profil.</p>';saveE();
   } else if(E.tab==='cours'){
-    const row=(l,isUp)=>`<div class="row"><div><b>${esc(l.n)}</b> · ${esc(l.l)}<br><span class="note">${fmt(l)} · ${esc(l.lab)}</span></div>${isUp?`<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${E.live&&(!l.price||l.paye)?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:''}${E.live&&l.price>0&&!l.paye?`<span class="badge wait">À payer</span><button class="btn mini" type="button" data-pay="${l.id}">Payer</button>`:''}${l.d<=now?'':E.live&&l.price>0&&l.paye?((E.disputes||[]).some(x=>x.key===l.id&&x.statut==='ouvert')?'<span class="badge wait">Rétractation demandée</span>':`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`):`<button class="btn alt" type="button" data-scancel="${l.d}" style="color:var(--ink)">Annuler</button>`}</div>`:`<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${E.live&&l.price>0&&!l.paye?'<span class="badge none">Non payé</span>':`<span class="badge ok2">Terminé</span>${E.live&&l.price>0&&l.paye&&!E.avis.includes(l.id)?`<button class="btn mini" type="button" data-avis="${l.id}">Donner mon avis</button>`:''}${disputeBadge(l)}`}</span>`}${suite(l)}</div>`;
+    const row=(l,isUp)=>`<div class="row"><div><b>${esc(l.n)}</b> · ${esc(l.l)}<br><span class="note">${fmt(l)} · ${esc(l.lab)}</span></div>${isUp?`<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${E.live&&(!l.price||l.paye)?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:''}${E.live&&l.price>0&&!l.paye?`<span class="badge wait">À payer</span><button class="btn mini" type="button" data-pay="${l.id}">Payer</button>`:''}${l.d<=now?'':E.live&&l.price>0&&l.paye?((E.disputes||[]).some(x=>x.key===l.id&&x.statut==='ouvert')?'<span class="badge wait">Rétractation demandée</span>':`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`):`<button class="btn alt" type="button" data-scancel="${l.d}" style="color:var(--ink)">Annuler</button>`}${E.live&&(!l.price||l.paye)?depBtn(l):''}</div>${E.live?depInfo(l,'eleve'):''}`:`<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${E.live&&l.price>0&&!l.paye?'<span class="badge none">Non payé</span>':`<span class="badge ok2">Terminé</span>${E.live&&l.price>0&&l.paye&&!E.avis.includes(l.id)?`<button class="btn mini" type="button" data-avis="${l.id}">Donner mon avis</button>`:''}${disputeBadge(l)}`}</span>`}${suite(l)}</div>`;
     const nu=up.slice().sort((a,b)=>a.d-b.d)[0];
     h=remindUI(E.rem,'eleve',nu?fmt(nu)+' avec '+nu.n:'')+(E.live?forfHTML():'')+`<h3 style="margin:0 0 10px">À venir</h3><div class="rows">${up.length?up.sort((a,b)=>a.d-b.d).map(l=>row(l,1)).join(''):'<p class="note">Aucun cours prévu. Réservez depuis « Trouver mon prof ».</p>'}</div><h3 style="margin:20px 0 10px">Passés</h3><div class="rows">${pastL.sort((a,b)=>b.d-a.d).map(l=>row(l,0)).join('')||'<p class="note">Pas encore de cours.</p>'}</div>`;
   } else if(E.tab==='profs'){
@@ -1369,7 +1377,7 @@ function drawAdmin(){
   const L=adminLessons(),now=Date.now(),pct=l=>l.com??A.rate,done=L.filter(l=>!l.trial&&(A.live?l.paye:l.d<=now)),ca=done.reduce((a,l)=>a+l.price,0)-refunds().reduce((a,x)=>a+x.refund,0),com=done.reduce((a,l)=>a+l.price*pct(l)/100,0)-refunds().reduce((a,x)=>a+x.refund*pct(x)/100,0);
   const profs=all();
   const k=[[eur(ca),A.live?'encaissés, remboursements déduits':'chiffre d\'affaires des cours'],[eur(com),'votre commission'+(A.live?'':' ('+A.rate+' %)')],[eur(ca-com),A.live?'part des profs et des écoles':'à reverser aux profs'],[profs.filter(visible).length,'profs en ligne'],[A.pending.length,'profs à valider'],[new Set(L.map(l=>l.el)).size,'élèves actifs']];
-  const T=[['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')],['avis','Avis'],...(A.live?[['bib','Bibliothèque des cours']]:[])];
+  const T=[['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')],['avis','Avis'],...(A.live?[['bib','Bibliothèque des cours'],['essai','Tester le site']]:[])];
   let h='';
   if(A.tab==='bib'&&A.live)h=abUI();
   else if(A.tab==='ecoles'&&A.live)h=ecoAdmin();
@@ -1384,6 +1392,7 @@ function drawAdmin(){
     h=`<div class="scroll"><table class="ttab stack"><thead><tr><th>Prof</th><th>Langue</th><th class="num">Prix / cours</th><th class="num">Cours</th><th>Note</th><th>Statut</th><th></th></tr></thead><tbody>${profs.map(t=>{const a=avg(t),c=L.filter(l=>l.prof===t.n&&l.d<=now&&!l.trial).length,s=A.susp[t.n];return`<tr><td><b>${esc(t.n)}</b>${A.live?`<br><span class="ecob">${t.eid?'École : '+esc(ecoNom(t.eid)):'Indépendant'}</span>`:''}</td><td>${esc(t.l)}</td><td class="num">${esc(t.p)} €</td><td class="num">${c}</td><td>${a?'★ '+a:'—'}</td><td><span class="badge ${s?'wait':'ok2'}">${s?'Suspendu':'En ligne'}</span></td><td><button class="btn alt mini" type="button" data-susp="${esc(t.n)}" style="color:var(--ink)">${s?'Réactiver':'Suspendre'}</button></td></tr>`}).join('')}</tbody></table></div><p class="note">Un prof suspendu n'apparaît plus dans la recherche des élèves.</p>`;
   } else if(A.tab==='cours'){
     h=`<div class="scroll"><table class="ttab stack"><thead><tr><th>Date</th><th>Élève</th><th>Prof</th><th>Durée</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>${L.map(l=>`<tr><td>${new Date(l.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</td><td>${esc(l.el)}</td><td>${esc(l.prof)}</td><td>${l.m} min</td><td class="num">${l.price?eur(l.price):'Gratuit'}</td><td><span class="badge ${l.trial?'none':l.d>now||(A.live&&!l.paye)?'wait':'ok2'}">${l.trial?'Échange découverte':A.live&&!l.paye?'Non payé':l.d>now?'Payé, à venir':'Terminé'}</span></td></tr>`).join('')}</tbody></table></div>`;
+  } else if(A.tab==='essai'&&A.live){h=essaiUI();
   } else if(A.tab==='lit'){
     h=disputesHTML();
   } else if(A.tab==='pay'&&A.live){
@@ -1502,9 +1511,112 @@ document.addEventListener('submit',e=>{
 recUI('idle');
 // ===== Connexion à la base Supabase =====
 const SB_URL='https://pvjyaibejzbhrctvpppx.supabase.co',SB_KEY='sb_publishable_b377OIYceXhClRtSRj0Xfg_3p55yk3T';
-const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,experience,specialites,presentation,photo_path,video_path,statut,created_at,stripe_ready,mode_versement,ecole_id';
+const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,experience,specialites,presentation,photo_path,video_path,statut,created_at,stripe_ready,mode_versement,ecole_id,masque';
 const CONFIRME=/type=signup/.test(location.hash);
-var sb=null,LIVE=false;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+// ===== Mode test, ouvert depuis l'administration =====
+// mêmes écrans que le vrai site, mais avec une base fictive gardée dans ce navigateur : rien n'est envoyé à Supabase ni à Stripe
+const ESSAI=(()=>{try{const r=new URLSearchParams(location.search).get('essai');return['eleve','prof','ecole'].includes(r)&&localStorage.getItem('ti-essai')?r:''}catch(e){return''}})();
+var BRUT=[];
+function essaiBase(){
+  const h=36e5,j=24*h,now=Date.now(),iso=t=>new Date(t).toISOString(),heure=(k,x)=>{const d=new Date();d.setDate(d.getDate()+k);d.setHours(x,0,0,0);return d.toISOString()};
+  const vrais=BRUT.filter(r=>!r.masque).map(r=>({...r})),P=(id,n,l,p,x)=>({id,prenom_affiche:n,langue:l,prix_heure:p,niveaux:'Tous niveaux',langues_parlees:'Français',experience:'5 ans',specialites:['Conversation'],presentation:'Profil fictif, pour les tests.',photo_path:null,video_path:null,statut:'valide',created_at:iso(now-60*j),stripe_ready:true,mode_versement:'stripe',ecole_id:null,masque:false,suspendu_ecole:false,...x});
+  const teachers=[P('essai-prof','Prof Test','Anglais',24),P('essai-prof2','Prof École Test','Espagnol',22,{ecole_id:'essai-ecole'}),...vrais],av=[];
+  teachers.forEach((t,n)=>{for(let k=0;k<9;k++)[10,14,18].forEach(x=>{if((k+x+n)%4)av.push({teacher_id:t.id,starts_at:heure(k,x)})})});
+  const L=(id,t,s,d,x)=>({id,teacher_id:t,student_id:'essai-eleve',starts_at:d,duree_min:50,type:'cours',prix:24,paye:true,statut:'reserve',attentes:null,forfait_id:null,commission_pct:15,created_at:iso(now-12*j),verse_le:null,verse_montant:null,stripe_session_id:null,ecole_id:null,devoirs:null,vocabulaire:[],...x});
+  return{seq:100,profiles:[{id:'essai-eleve',role:'eleve',prenom:'Élève Test',nom:''},{id:'essai-prof',role:'prof',prenom:'Prof Test',nom:''},{id:'essai-prof2',role:'prof',prenom:'Prof École Test',nom:''},{id:'essai-ecole',role:'ecole',prenom:'Responsable Test',nom:''}],
+    settings:[{id:1,commission_pct:A.rate??15,commission_ecole_pct:A.rateE??10,...REG}],teachers,availability:av,
+    ecoles:[{id:'essai-ecole',nom:'École Test',numero:'000 000 000',pays:'France',ville:'Bayonne',site:null,contact:'Responsable Test',telephone:'0500000000',presentation:'École fictive, pour les tests.',logo_path:null,statut:'valide',motif_refus:null,code:'ECOLTEST',stripe_ready:true,mode_versement:'stripe',certification:null,certif_ok:false,masque:false,created_at:iso(now-60*j)}],
+    lessons:[L(1,'essai-prof',0,iso(now-5*6e4),{attentes:{objectif:'Conversation',niveau:'Débutant',message:'Cours de test'}}),L(2,'essai-prof',0,heure(2,11)),L(3,'essai-prof',0,iso(now-9*j),{devoirs:'Relire la leçon 1.',vocabulaire:[]}),L(4,'essai-prof2',0,iso(now-8*j),{prix:22,commission_pct:10,ecole_id:'essai-ecole'}),L(5,'essai-prof2',0,heure(3,15),{prix:22,commission_pct:10,ecole_id:'essai-ecole'})],
+    messages:[{id:1,sender_id:'essai-eleve',recipient_id:'essai-prof',body:'Bonjour, ceci est un message de test.',read_at:null,created_at:iso(now-h)}],
+    teacher_documents:['kbis_rne','identite','rib'].map(type=>({teacher_id:'essai-prof',type,statut:'conforme'})),ecole_documents:['registre','identite'].map(type=>({ecole_id:'essai-ecole',type})),
+    bibliotheque:[1,2].map(n=>({id:n,teacher_id:'essai-prof',nom:'Fiche de test '+n+'.png',type:'image/png',taille:20000,path:'essai-prof/fiche-'+n+'.png',langue:'Anglais',niveau:'Débutant',ordre:n,created_at:iso(now-j)})),
+    student_notes:[],disputes:[],reviews:[],forfaits:[],versement_infos:[],retraits:[],deplacements:[]};
+}
+function essaiClient(role){
+  const uid='essai-'+role,CLE='ti-essai',lire=()=>JSON.parse(localStorage.getItem(CLE)),ecrire=b=>localStorage.setItem(CLE,JSON.stringify(b)),F=new Map(),moi={id:uid,email:role+'@test.invalid',factors:[]},session={user:moi,access_token:'essai'};
+  {const b=lire(),c=b.lessons.find(l=>l.id===1);if(c&&Date.now()>Date.parse(c.starts_at)+45*6e4){c.starts_at=new Date(Date.now()-5*6e4).toISOString();ecrire(b)}}
+  const non={data:null,error:{message:'Indisponible en mode test.'}},ok=d=>({data:d??null,error:null}),err=m=>({data:null,error:{message:m}});
+  const joint=(b,t,r)=>{const o={...r};if(t!=='teachers'&&r.teacher_id)o.teachers=b.teachers.find(x=>x.id===r.teacher_id)||null;if(r.student_id)o.profiles=b.profiles.find(x=>x.id===r.student_id)||null;return o};
+  const from=t=>{
+    let op='select',v,un=0,max=0;const f=[],tri=[];
+    const agir=()=>{
+      const b=lire(),T=b[t]=b[t]||[],voir=r=>t!=='messages'||r.sender_id===uid||r.recipient_id===uid;let R=T.filter(r=>voir(r)&&f.every(g=>g(r)));
+      if(op==='insert'||op==='upsert'){R=(Array.isArray(v)?v:[v]).map(x=>{
+        const cle=t==='student_notes'?['teacher_id','student_id']:['id'],a=op==='upsert'&&T.find(r=>cle.every(k=>r[k]===x[k]));if(a)return Object.assign(a,x);
+        const n={id:++b.seq,created_at:new Date().toISOString(),...(t==='reviews'?{masque:false}:t==='messages'?{read_at:null}:t==='disputes'?{statut:'ouvert'}:t==='teacher_documents'?{statut:'a_verifier'}:{}),...x};T.push(n);return n})}
+      else if(op==='update')R.forEach(r=>Object.assign(r,v));
+      else if(op==='delete')b[t]=T.filter(r=>!R.includes(r));
+      if(op!=='select')ecrire(b);
+      tri.slice().reverse().forEach(([k,o])=>R.sort((x,y)=>(x[k]>y[k]?1:x[k]<y[k]?-1:0)*(o&&o.ascending===false?-1:1)));
+      if(max)R=R.slice(0,max);R=R.map(r=>joint(b,t,r));
+      return un?(R[0]||un===2?ok(R[0]):err('Introuvable.')):ok(R)};
+    const q={select:()=>q,insert:x=>(op='insert',v=x,q),upsert:x=>(op='upsert',v=x,q),update:x=>(op='update',v=x,q),delete:()=>(op='delete',q),
+      eq:(k,x)=>(f.push(r=>String(r[k])===String(x)),q),neq:(k,x)=>(f.push(r=>r[k]!==x),q),in:(k,l)=>(f.push(r=>l.includes(r[k])),q),is:(k,x)=>(f.push(r=>(r[k]??null)===x),q),gte:(k,x)=>(f.push(r=>r[k]>=x),q),lte:(k,x)=>(f.push(r=>r[k]<=x),q),
+      order:(k,o)=>(tri.push([k,o]),q),limit:n=>(max=n,q),single:()=>(un=1,q),maybeSingle:()=>(un=2,q),then:(a,c)=>Promise.resolve().then(agir).then(a,c)};
+    return q};
+  const visible=(b,t)=>{const e=b.ecoles.find(x=>x.id===t.ecole_id);return t.statut==='valide'&&!t.masque&&!(e&&e.masque)};
+  const cours=(b,p,s,x)=>{const i=b.availability.findIndex(a=>a.teacher_id===p&&Date.parse(a.starts_at)===Date.parse(s));if(i<0)throw Error("Ce créneau n'est plus disponible. Choisissez-en un autre.");b.availability.splice(i,1);
+    const t=b.teachers.find(z=>z.id===p),l={id:++b.seq,teacher_id:p,student_id:uid,starts_at:s,duree_min:50,type:'cours',statut:'reserve',commission_pct:t.ecole_id?10:15,ecole_id:t.ecole_id,created_at:new Date().toISOString(),vocabulaire:[],...x};b.lessons.push(l);return l.id};
+  const annule=(b,id)=>{const l=b.lessons.find(x=>x.id===+id);if(!l)throw Error('Cours introuvable.');l.statut='annule';b.availability.push({teacher_id:l.teacher_id,starts_at:l.starts_at});const f=b.forfaits.find(x=>x.id===l.forfait_id);if(f)f.restants++;return{forfait:!!f}};
+  const prof=(b,id)=>{const t=b.teachers.find(x=>x.id===id);if(!t)throw Error('Prof introuvable.');return t};
+  const RPC={
+    ecoles_publiques:b=>b.ecoles.filter(e=>e.statut==='valide').map(e=>({...e,payable:true,certification:e.certif_ok?e.certification:null})),
+    profs_visibles:b=>b.teachers.filter(t=>visible(b,t)||b.forfaits.some(f=>f.teacher_id===t.id&&f.student_id===uid&&f.restants>0)).map(t=>t.id),
+    stats_profs:()=>[],equipe_contacts:()=>[],biblio_recevoir:()=>0,
+    ecole_par_code:(b,a)=>(b.ecoles.find(e=>e.code===String(a.p_code).trim().toUpperCase())||{}).nom||null,
+    ecole_tableau:b=>({profs:b.teachers.filter(t=>t.ecole_id===uid).map(t=>({id:t.id,prenom:t.prenom_affiche,nom:'',langue:t.langue,prix:t.prix_heure,statut:t.statut,pause:t.suspendu_ecole})),cours:b.lessons.filter(l=>l.ecole_id===uid&&l.paye&&l.statut!=='annule').map(l=>({...l,prof:prof(b,l.teacher_id).prenom_affiche}))}),
+    ecole_pause:(b,a)=>{Object.assign(prof(b,a.p_prof),{statut:a.p_pause?'suspendu':'valide',suspendu_ecole:!!a.p_pause})},
+    nouveau_code_ecole:b=>{b.ecoles[0].code='TEST'+(1000+b.seq++%9000)},
+    rejoindre_ecole:(b,a)=>{const e=b.ecoles.find(x=>x.code===String(a.p_code).trim().toUpperCase());if(!e)throw Error("Ce code d'école est inconnu. Demandez-le à votre école.");prof(b,uid).ecole_id=e.id;return e.nom},
+    retirer_ecole:(b,a)=>{prof(b,a.p_prof).ecole_id=null},
+    choisir_versement:(b,a)=>{const x=b.teachers.concat(b.ecoles).find(z=>z.id===uid);x.mode_versement=a.p_mode;if(a.p_mode==='payoneer'){b.versement_infos=b.versement_infos.filter(z=>z.teacher_id!==uid);b.versement_infos.push({teacher_id:uid,email:a.p_email,pays:a.p_pays,verifie_le:new Date().toISOString()})}return a.p_mode},
+    demander_retrait:b=>{b.retraits.push({compte_id:uid,demande_le:new Date().toISOString()})},
+    proposer_deplacement:(b,a)=>{const l=b.lessons.find(x=>x.id===a.p_lesson),c=role==='eleve'?'eleve':'prof',s=Date.parse(a.p_start),P=b.deplacements=b.deplacements||[],d=P.find(x=>x.lesson_id===l.id&&x.statut==='propose');
+      if(b.lessons.some(x=>x.id!==l.id&&x.statut==='reserve'&&(x.teacher_id===l.teacher_id||x.student_id===l.student_id)&&Date.parse(x.starts_at)<s+l.duree_min*6e4&&Date.parse(x.starts_at)+x.duree_min*6e4>s))throw Error('Un autre cours est déjà prévu à cette heure.');
+      if(d&&d.cote!==c)throw Error("Répondez d'abord à la proposition déjà reçue.");if(d)d.statut='retire';P.push({id:++b.seq,lesson_id:l.id,demande_par:uid,cote:c,ancien:l.starts_at,nouveau:a.p_start,statut:'propose'})},
+    repondre_deplacement:(b,a)=>{const d=b.deplacements.find(x=>x.id===a.p_id&&x.statut==='propose'),c=role==='eleve'?'eleve':'prof';if(!d)throw Error("Cette proposition n'est plus valable.");if(d.cote===c){d.statut='retire';return}
+      if(a.p_ok){const l=b.lessons.find(x=>x.id===d.lesson_id);b.availability=b.availability.filter(x=>!(x.teacher_id===l.teacher_id&&Date.parse(x.starts_at)===Date.parse(d.nouveau)));if(d.cote==='eleve')b.availability.push({teacher_id:l.teacher_id,starts_at:l.starts_at});l.starts_at=d.nouveau}d.statut=a.p_ok?'accepte':'refuse'},
+    cancel_lesson:(b,a)=>{annule(b,a.p_id)},
+    book_lesson:(b,a)=>{const t=prof(b,a.p_teacher),e=a.p_type==='decouverte';if(!visible(b,t))throw Error("Ce prof n'est pas disponible.");
+      if(e&&b.lessons.some(l=>l.teacher_id===t.id&&l.student_id===uid&&l.type==='decouverte'&&l.statut!=='annule'))throw Error('Vous avez déjà eu un échange découverte avec ce prof.');
+      return cours(b,t.id,a.p_start,{duree_min:e?30:a.p_duree,type:a.p_type,prix:e?0:a.p_duree===30?t.prix_heure/2:+t.prix_heure,paye:e,attentes:a.p_attentes})},
+    book_forfait:(b,a)=>{const f=b.forfaits.find(x=>x.teacher_id===a.p_teacher&&x.student_id===uid&&x.restants>0);if(!f)throw Error("Vous n'avez pas de forfait disponible avec ce prof.");const id=cours(b,a.p_teacher,a.p_start,{prix:f.prix_unitaire,paye:true,forfait_id:f.id});f.restants--;return id}};
+  const PAIE={connect_status:()=>({ready:true,started:true}),ice:()=>({iceServers:[]}),
+    checkout:(b,a)=>{const l=b.lessons.find(x=>x.id===+a.lesson_id);if(l)l.paye=true;return{paid:true}},
+    forfait_checkout:(b,a)=>{const t=prof(b,a.teacher_id),n=+a.nb,r=REG['remise_'+n]||0,u=Math.round(t.prix_heure*(100-r))/100;b.forfaits.push({id:++b.seq,student_id:uid,teacher_id:t.id,nb:n,nb_cours:n,total:n,restants:n,prix_unitaire:u,prix_total:u*n,montant:u*n,paye:true,statut:'actif',commission_pct:15,created_at:new Date().toISOString(),expire_le:new Date(Date.now()+180*864e5).toISOString()});return{url:location.pathname+'?essai=eleve#espace-eleve'}},
+    forfait_rembourser:(b,a)=>{const f=b.forfaits.find(x=>x.id===+a.forfait_id);f.rembourse=f.restants*f.prix_unitaire;f.restants=0;f.statut='rembourse';return{}},
+    annuler:(b,a)=>annule(b,a.lesson_id),renoncer:(b,a)=>annule(b,a.lesson_id)};
+  const lance=(T,n,a)=>{if(!Object.hasOwn(T,n))return non;const b=lire();try{const d=T[n](b,a||{});ecrire(b);return ok(d)}catch(e){return err(e.message)}};
+  const fiche=p=>new Promise(r=>{const c=document.createElement('canvas');c.width=1000;c.height=700;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,700);x.fillStyle='#0f3d3e';x.font='700 56px sans-serif';x.fillText('Fiche de test',70,130);x.font='32px sans-serif';x.fillText(p.split('/').pop(),70,200);c.toBlob(r)});
+  const fichier=async p=>F.get(p)||fiche(p);
+  return{auth:{getSession:async()=>ok({session}),getUser:async()=>ok({user:moi}),refreshSession:async()=>ok({session}),onAuthStateChange:()=>ok({subscription:{unsubscribe(){}}}),
+      signOut:async()=>ok(),signUp:async()=>non,signInWithPassword:async()=>non,updateUser:async()=>non,resetPasswordForEmail:async()=>non,
+      mfa:{getAuthenticatorAssuranceLevel:async()=>ok({currentLevel:'aal2',nextLevel:'aal2'}),listFactors:async()=>ok({totp:[],all:[]}),enroll:async()=>non,unenroll:async()=>non,challengeAndVerify:async()=>non}},
+    from,rpc:async(n,a)=>lance(RPC,n,a),functions:{invoke:async(n,{body}={})=>lance(PAIE,body.action,body)},
+    storage:{from:b=>({upload:async(p,x)=>(F.set(p,x),ok({path:p})),remove:async()=>ok([]),download:async p=>ok(await fichier(p)),createSignedUrl:async p=>ok({signedUrl:URL.createObjectURL(await fichier(p))}),
+      getPublicUrl:p=>({data:{publicUrl:F.has(p)?URL.createObjectURL(F.get(p)):p.startsWith('essai-')?'':SB_URL+'/storage/v1/object/public/'+b+'/'+p.split('/').map(encodeURIComponent).join('/')}})})},
+    realtime:{setAuth:async()=>{}},removeChannel:c=>c.fin(),
+    channel:n=>{const bc=new BroadcastChannel('ti-essai-'+n),L=[];bc.onmessage=e=>L.forEach(([ev,cb])=>{if(ev===e.data.event)cb({payload:e.data.payload})});
+      const c={on:(t,o,cb)=>(L.push([o.event,cb]),c),subscribe:cb=>(setTimeout(()=>cb&&cb('SUBSCRIBED'),0),c),send:async m=>{try{bc.postMessage(JSON.parse(JSON.stringify({event:m.event,payload:m.payload})))}catch(e){}return'ok'},unsubscribe:()=>c.fin(),fin:()=>setTimeout(()=>bc.close(),50)};return c}};
+}
+const ESSAIS=[['eleve','espace-eleve','Espace élève','Recherche de profs, réservation, paiement fictif, messages, devoirs.'],['prof','tableau-prof','Espace prof','Agenda, élèves, bibliothèque, profil, revenus.'],['ecole','espace-ecole','Espace école','Profil, profs, codes et versements.']];
+function essaiUI(){
+  const b=(r,h,s)=>`<button class="btn mini" type="button" data-essai="${r}" data-h="${h}"${s?' data-salle="1"':''}>`;
+  return`<p style="margin:0 0 12px">Essayez le site comme vos clients. Tout est fictif : aucun vrai cours, aucun vrai paiement, aucun e-mail envoyé. Vos vrais profs en ligne apparaissent dans la recherche, mais ils ne reçoivent rien.</p><div class="rows">${ESSAIS.map(([r,h,n,t])=>`<div class="row"><div><b>${n}</b><br><span class="note">${t}</span></div>${b(r,h)}Ouvrir</button></div>`).join('')}<div class="row"><div style="flex:1 1 280px"><b>Salle de classe</b><br><span class="note">Ouvrez les deux côtés : la vidéo, le tableau, la discussion et les documents passent de l'un à l'autre. Coupez le son d'un côté pour éviter l'écho.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${b('prof','salle-de-cours',1)}Côté prof</button>${b('eleve','salle-de-cours',1)}Côté élève</button></div></div></div><p class="note">Vos essais restent dans ce navigateur. <button class="link" type="button" data-essaineuf="1">Tout remettre à zéro</button></p>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-essai],[data-essaineuf]');if(!b||!A.live)return;
+  try{if(b.dataset.essaineuf||!localStorage.getItem('ti-essai'))localStorage.setItem('ti-essai',JSON.stringify(essaiBase()))}catch(x){return alertBox("Votre navigateur bloque l'enregistrement nécessaire au mode test.")}
+  if(b.dataset.essaineuf){b.textContent='Remis à zéro';return}
+  window.open(location.pathname+'?essai='+b.dataset.essai+(b.dataset.salle?'&salle=1':'')+'#'+b.dataset.h,'_blank');
+});
+if(ESSAI){
+  try{if(new URLSearchParams(location.search).get('salle'))sessionStorage.setItem('lissane-salle','1')}catch(e){}
+  const d=document.createElement('div');d.id='essaiBar';d.style.cssText='background:#ffd23f;color:#10211f;padding:10px 16px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-size:15px';
+  d.innerHTML=`<b>Mode test : tout est fictif</b>${ESSAIS.map(([r,h,n])=>`<a href="${location.pathname}?essai=${r}#${h}" style="color:inherit${r===ESSAI?';font-weight:700':''}">${n}</a>`).join('')}<a href="${location.pathname}#admin" style="color:inherit;margin-left:auto">Quitter le test</a>`;
+  document.body.prepend(d);
+}
+var sb=null,LIVE=false;try{if(ESSAI)sb=essaiClient(ESSAI);else if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 // protection contre les robots : un jeton est demandé à chaque connexion, inscription ou mot de passe oublié
 var ROBOT;
 async function jetonRobot(){
@@ -1525,9 +1637,10 @@ const SAMPLE=base.slice();
 async function loadTeachers(){
   if(!sb)return;
   try{
-    const [{data,error}]=await Promise.all([sb.from('teachers').select(COLS_PROF).eq('statut','valide'),loadEco()]);
+    const [{data:tous,error},{data:vis,error:ev}]=await Promise.all([sb.from('teachers').select(COLS_PROF).eq('statut','valide'),sb.rpc('profs_visibles'),loadEco()]);
     if(error)throw error;
-    LIVE=true;ETAT='';
+    VIS=ev||!Array.isArray(vis)?null:new Set(vis);const data=VIS?tous.filter(r=>VIS.has(r.id)):tous.filter(r=>!r.masque);
+    LIVE=true;ETAT='';BRUT=data;
     if(data.length){
       base.splice(0,base.length,...data.map(r=>({id:r.id,n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees||'',xp:r.experience||'',tags:(r.specialites&&r.specialites.length)?r.specialites:['Nouveau'],bio:r.presentation,img:pubUrl(r.photo_path),eid:r.ecole_id||null,pay:ecoDe(r.ecole_id)?!!ecoDe(r.ecole_id).payable:!!r.stripe_ready||r.mode_versement==='payoneer',h:[10,14,18]})));
       extra.length=0;Object.keys(videos).forEach(k=>delete videos[k]);
@@ -1701,9 +1814,9 @@ document.addEventListener('click',async e=>{
   else if(b.id==='admOut'){e.stopImmediatePropagation();await sb.auth.signOut();location.hash='top';location.reload()}
 },true);
 function alertBox(m){$('dlBody').innerHTML='<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>Une erreur est survenue</h2><p>'+esc(m)+'</p>';if(!$('dlg').open)$('dlg').showModal()}
-document.addEventListener('click',async e=>{const a=e.target.closest('a.logout');if(a&&LIVE){e.preventDefault();await sb.auth.signOut();location.hash='top';location.reload()}});
+document.addEventListener('click',async e=>{const a=e.target.closest('a.logout');if(a&&LIVE){e.preventDefault();if(ESSAI){location.href=location.pathname+'#admin';return}await sb.auth.signOut();location.hash='top';location.reload()}});
 // ===== Étape 3 : paiements Stripe =====
-const ORIGIN=location.origin+location.pathname,ONLINE=location.protocol==='https:';
+const ORIGIN=location.origin+location.pathname,ONLINE=location.protocol==='https:'||!!ESSAI;
 async function fn(body){const {data,error}=await sb.functions.invoke('stripe',{body:Object.assign({origin:ORIGIN},body)});if(error)throw new Error('Le service de paiement ne répond pas. Vérifiez que la fonction « stripe » est bien installée dans Supabase.');if(data&&data.error)throw new Error(data.error);return data}
 async function payLesson(id){
   if(!ONLINE){alertBox("Votre cours est réservé. Le paiement par carte fonctionnera dès que le site sera en ligne, avec son adresse en https. Vous le retrouvez dans « Mes cours », avec un bouton Payer.");return}
@@ -1827,6 +1940,7 @@ document.addEventListener('submit',async e=>{
   }catch(err){liveErr(f,frErr(err.message||String(err)));f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent='Inscrire mon école'}
 });
 async function loadEcole(){
+  await loadDep();
   const uid=SES.uid,[{data:e},{data:t},{data:d},{data:v}]=await Promise.all([sb.from('ecoles').select('*').eq('id',uid).maybeSingle(),sb.rpc('ecole_tableau'),sb.from('ecole_documents').select('*').eq('ecole_id',uid),sb.from('versement_infos').select('email,pays,verifie_le').eq('teacher_id',uid).maybeSingle()]);
   let pay={};if(e&&(e.statut==='valide'||e.statut==='en_attente')&&ONLINE&&e.mode_versement!=='payoneer'){try{pay=await fn({action:'connect_status'})}catch(x){pay={err:x.message}}}
   const rt=e&&e.mode_versement==='payoneer'?(await sb.from('retraits').select('demande_le').eq('compte_id',uid).maybeSingle()).data:null;
@@ -1848,7 +1962,10 @@ function drawEcole(){
     <section class="cand"><h3>Faire venir vos profs</h3><p style="margin:0">Envoyez ce lien à vos profs. Leur compte sera rattaché à votre école. Prix conseillé : <b>${PRIXE} € le cours de 50 min</b>. Chaque prof indique le prix convenu avec vous.</p><div class="ecoc"><span class="note">Code de l'école</span><b>${esc(e.code)}</b></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mini" type="button" data-ec="lien">Copier le lien d'invitation</button><button class="btn alt mini" type="button" data-ec="code" style="color:var(--ink)">Copier le code</button><button class="btn alt mini" type="button" data-ec="neuf" style="color:var(--ink)">Changer de code</button></div><p class="note" style="margin:0">Un prof qui a déjà un compte entre ce code dans son tableau de bord.</p></section>
     <section class="cand"><h3>Ajouter un prof par e-mail</h3><form id="ecoInv" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="note" style="flex:1 1 220px">E-mail du prof<input id="ecoIM" type="email" required style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)"></label><button class="btn mini" type="submit">Préparer l'invitation</button></form><p class="note" style="margin:0">Votre messagerie s'ouvre avec l'invitation déjà écrite. Il ne reste qu'à l'envoyer.</p></section>`;
   }
+  h+=`<h3>Profil de l'école</h3>${visUI('ecoles')}<div class="row"><div style="flex:1 1 280px;min-width:0"><b>${esc(e.ville)}, ${esc(e.pays)}</b>${e.site?` · <span class="note" style="overflow-wrap:anywhere">${esc(e.site)}</span>`:''}<p style="margin:6px 0;white-space:pre-line;overflow-wrap:anywhere">${esc(e.presentation||'Aucune présentation.')}</p><span class="note">Responsable : ${esc(e.contact)}${e.telephone?' · '+esc(e.telephone):''}</span></div><button class="btn mini" type="button" data-ecprof="1">Modifier le profil</button></div>`;
   h+=`<h3>Mes profs (${EC.profs.length})</h3><div class="rows">${EC.profs.map(p=>`<div class="row"><div><b>${esc(p.prenom)} ${esc(p.nom||'')}</b> <span class="badge ${(L[p.statut]||L.en_attente)[0]}">${p.pause&&p.statut==='suspendu'?'En pause':(L[p.statut]||L.en_attente)[1]}</span><br><span class="note">${esc(p.langue)} · ${eur(+p.prix)} / cours</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${p.statut==='valide'?`<button class="btn alt mini" type="button" data-ecpau="${esc(p.id)}" style="color:var(--ink)">Mettre en pause</button>`:p.pause&&p.statut==='suspendu'?`<button class="btn mini" type="button" data-ecrep="${esc(p.id)}">Remettre en ligne</button>`:''}<button class="btn alt mini" type="button" data-ecret="${esc(p.id)}" style="color:var(--ink)">Retirer de l'école</button></div></div>`).join('')||`<p class="note" style="margin:0">${ok?'Aucun prof pour le moment. Envoyez-leur votre lien d\'invitation.':'Vos profs apparaîtront ici après la validation de votre école.'}</p>`}</div>`;
+  const av=EC.exemple?[]:EC.cours.filter(c=>Date.parse(c.starts_at)>now).map(c=>({id:c.id,d:Date.parse(c.starts_at),n:c.prof,m:+c.duree_min})).sort((a,b)=>a.d-b.d);
+  if(av.length)h+=`<h3>Cours à venir</h3><div class="rows">${av.map(l=>`<div class="row"><div><b>${esc(l.n)}</b><br><span class="note">${depDate(l.d)} · ${l.m} min</span></div>${depBtn(l)}${depInfo(l,'prof')}</div>`).join('')}</div>`;
   if(ok||EC.cours.length)h+=`<h3>Cours payés</h3><p class="note" style="margin:0">La part de l'école est ${EC.mv==='payoneer'?'envoyée par Payoneer à partir du 7e jour après':'versée 7 jours après'} chaque cours, commission Talk International déduite.</p>${soldeUI(EC.cours.map(c=>({net:part(c),d:Date.parse(c.starts_at),m:+c.duree_min,verse:!!c.verse_le})),EC.mv,EC.rt)}${EC.cours.length?`<div class="scroll"><table class="ttab stack"><thead><tr><th>Cours du</th><th>Prof</th><th>Durée</th><th class="num">Payé par l'élève</th><th class="num">Part de l'école</th><th>Versement</th></tr></thead><tbody>${EC.cours.map(c=>`<tr><td>${j(c.starts_at)}</td><td>${esc(c.prof)}</td><td>${+c.duree_min} min</td><td class="num">${eur(+c.prix)}</td><td class="num"><b>${eur(part(c))}</b></td><td><span class="badge ${c.verse_le?'ok2':'wait'}">${c.verse_le?(+c.verse_montant>0?'Versé le '+j(c.verse_le):"Remboursé à l'élève"):(EC.mv==='payoneer'?'Envoi à partir du ':'Prévu le ')+j(Date.parse(c.starts_at)+c.duree_min*6e4+7*864e5)}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">Aucun cours payé pour le moment.</p>'}`;
   h+=`<h3>Certification</h3><form id="ecoCert" class="row"><label for="ecC" style="flex:1 1 240px"><b>${e.certification?esc(e.certification):'Aucune certification indiquée'}</b> ${e.certification?`<span class="badge ${e.certif_ok?'ok2':'wait'}">${e.certif_ok?'Vérifiée, visible par les élèves':'En attente de vérification'}</span>`:''}<br><span class="note">Joignez aussi le certificat dans les documents, ci-dessous.</span></label><input id="ecC" maxlength="120" value="${esc(e.certification||'')}" placeholder="Agrément du ministère…" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);flex:1 1 200px"><button class="btn alt mini" style="color:var(--ink)">Enregistrer</button></form><h3>Documents de l'école</h3><div class="rows">${Object.entries(EDOC).map(([k,n])=>{const a=EC.docs.some(d=>d.type===k);return`<div class="row"><div><b>${n}</b> <span class="badge ${a?'ok2':k==='autorisation'?'none':'wait'}">${a?'Reçu':k==='autorisation'?'Facultatif':'Manquant'}</span></div><label class="btn alt mini" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">${a?'Ajouter une version':'Ajouter'}<input type="file" data-ecdoc="${k}" accept=".pdf,image/*" aria-label="Ajouter : ${n}" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`}).join('')}</div>`;
   $('ecoleWrap').innerHTML=`<div class="ecod">${h}</div>`;
@@ -1969,7 +2086,7 @@ async function loadStudent(){
   E=Object.assign({},E,{live:true,lessons:(data||[]).map(l=>({id:l.id,tid:l.teacher_id,n:l.teachers?l.teachers.prenom_affiche:'Prof',l:l.teachers?l.teachers.langue:'',d:Date.parse(l.starts_at),h:new Date(l.starts_at).getHours(),lab:l.type==='decouverte'?'Échange découverte gratuit, 30 min':l.duree_min+' min',m:l.duree_min,price:+l.prix,paye:l.paye,sid:l.stripe_session_id,devoirs:l.devoirs,voc:Array.isArray(l.vocabulaire)?l.vocabulaire:[],f:l.forfait_id,cree:Date.parse(l.created_at)})),avis:(rv||[]).map(x=>x.lesson_id),
     disputes:(ds||[]).map(x=>({key:x.lesson_id,statut:x.statut,refund:+x.montant_rembourse||0})),notes:{},fav:favs()});
   $('stuNote').textContent=SES.prenom?'Bonjour '+SES.prenom:'';
-  await loadForf();await loadMsgs('eleve');
+  await loadForf();await Promise.all([loadMsgs('eleve'),loadDep()]);
   if(MSG.vers){const v=MSG.vers;MSG.vers=null;let n=Object.keys(MSG.eleve).find(k=>MSG.eleve[k]===v.id);if(!n){n=v.n;while(MSG.eleve[n])n+=' (2)';MSG.eleve[n]=v.id;E.msgs[n]=[]}E.cur=n;E.tab='msg'}
 }
 document.addEventListener('click',async e=>{
@@ -2007,11 +2124,127 @@ async function loadDash(){
   const S={conforme:'ok2',non_conforme:'wait',a_verifier:'wait'};
   const mv=t&&t.mode_versement;let vi=null;if(mv==='payoneer')vi=(await sb.from('versement_infos').select('email,pays,verifie_le').eq('teacher_id',uid).maybeSingle()).data;const rt=mv==='payoneer'?(await sb.from('retraits').select('demande_le').eq('compte_id',uid).maybeSingle()).data:null;
   let pay={};if(ONLINE&&mv!=='payoneer'){try{pay=await fn({action:'connect_status'})}catch(e){pay={err:e.message}}}
-  D=Object.assign({},D,{live:true,next,gains,pay,mv,vi,rt,eid:t&&t.ecole_id,price:t?+t.prix_heure:D.price,avail,books,bookIds,students:Object.values(stu),paid,
+  D=Object.assign({},D,{live:true,fiche:t,next,gains,pay,mv,vi,rt,eid:t&&t.ecole_id,price:t?+t.prix_heure:D.price,avail,books,bookIds,students:Object.values(stu),paid,
     docs:DOCT.filter(([k])=>!ecoDe(t&&t.ecole_id)||k!=='kbis_rne'&&k!=='rib').map(([k,n])=>{const r=(dc||[]).filter(x=>x.type===k);return{n,type:k,s:r.length?(r.some(x=>x.statut==='conforme')?'ok2':'wait'):'none'}}),statut:t&&t.statut});
   $('dashNote').textContent=SES.prenom?'Bonjour '+SES.prenom:'';
-  await loadMsgs('prof');
+  await Promise.all([loadMsgs('prof'),loadDep()]);
 }
+// ===== Déplacer un cours : l'un propose un créneau, l'autre accepte ou refuse =====
+var DEP=[];
+async function loadDep(){try{const {data,error}=await sb.from('deplacements').select('*').eq('statut','propose');DEP=error||!Array.isArray(data)?[]:data}catch(e){DEP=[]}}
+const depDate=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+new Date(t).getHours()+':'+String(new Date(t).getMinutes()).padStart(2,'0');
+const depVue=()=>({student:'eleve',dash:'prof',ecole:'ecole'})[document.body.dataset.view];
+const depCours=id=>{const v=depVue();if(v==='ecole'){const c=(EC.cours||[]).find(x=>x.id===+id);return c&&{id:c.id,d:Date.parse(c.starts_at),n:c.prof}}return(v==='eleve'?E.lessons:D.next||[]).find(x=>x.id===+id)};
+const depEn=l=>DEP.find(d=>d.lesson_id===l.id);
+const depBtn=l=>l.d>Date.now()&&!depEn(l)?`<button class="btn alt" type="button" data-dep="${l.id}" style="color:var(--ink)">Déplacer</button>`:'';
+function depInfo(l,cote){
+  const d=depEn(l);if(!d||l.d<=Date.now())return'';const recu=d.cote!==cote;
+  return`<div style="flex-basis:100%;background:#fff6dc;color:#10211f;border-radius:12px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><span style="flex:1 1 240px"><b>${recu?(cote==='eleve'?'Votre prof propose':"L'élève propose"):'Vous avez proposé'} : ${depDate(d.nouveau)}</b><br><span style="font-size:14px">${recu?'Sans réponse, le cours garde son heure.':"En attente de réponse. D'ici là, le cours garde son heure."}</span></span><span style="display:flex;gap:8px;flex-wrap:wrap">${recu?`<button class="btn mini" type="button" data-depok="${d.id}">Accepter</button><button class="btn alt mini" type="button" data-depnon="${d.id}" style="color:#10211f">Refuser</button>`:`<button class="btn alt mini" type="button" data-depnon="${d.id}" style="color:#10211f">Retirer</button>`}</span></div>`;
+}
+async function depRecharge(){const v=depVue();if(v==='ecole'){await loadEcole();drawEcole()}else if(v==='dash'||v==='prof'){await loadDash();drawDash()}else{await loadStudent();drawStudent()}loadAvail()}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-dep],[data-depok],[data-depnon]');if(!b||!LIVE||!SES)return;
+  if(b.dataset.dep){
+    const l=depCours(b.dataset.dep),v=depVue();if(!l)return;b.disabled=true;let L=[];
+    if(v==='eleve'){const {data}=await sb.from('availability').select('starts_at').eq('teacher_id',l.tid).gte('starts_at',new Date().toISOString()).order('starts_at').limit(200);L=(data||[]).map(x=>Date.parse(x.starts_at))}
+    else{const pris=new Set((v==='prof'?D.next:[]).map(x=>x.d));for(let k=0;k<21;k++)HOURS.forEach(h=>{const d=new Date();d.setDate(d.getDate()+k);d.setHours(h,0,0,0);if(+d>Date.now()&&+d!==l.d&&!pris.has(+d))L.push(+d)})}
+    b.disabled=false;
+    const J={};L.forEach(t=>{const j=new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});(J[j]=J[j]||[]).push(t)});
+    return enDialogue('Déplacer ce cours',`<p>Cours avec ${esc(l.n)}, ${depDate(l.d)}.</p>${L.length?`<form id="depF" data-id="${l.id}"><label for="depS"><b>Nouveau créneau</b></label><select id="depS" required style="width:100%;min-height:44px;margin:6px 0 14px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)">${Object.entries(J).map(([j,T])=>`<optgroup label="${esc(j)}">${T.map(t=>`<option value="${t}">${esc(j)} à ${new Date(t).getHours()}:00</option>`).join('')}</optgroup>`).join('')}</select><p class="note">${v==='eleve'?'Votre prof':"L'élève"} reçoit votre proposition par e-mail. Le cours change d'heure seulement si ${v==='eleve'?'votre prof':"l'élève"} accepte.</p><button class="btn" type="submit">Proposer ce créneau</button></form>`:"<p>Votre prof n'a pas d'autre créneau libre pour le moment. Écrivez-lui depuis « Messages ».</p>"}`);
+  }
+  const ok=!!b.dataset.depok;b.disabled=true;
+  const {error}=await sb.rpc('repondre_deplacement',{p_id:+(b.dataset.depok||b.dataset.depnon),p_ok:ok});
+  await depRecharge();if(error)alertBox(error.message);
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(f.id!=='depF')return;e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;
+  const {error}=await sb.rpc('proposer_deplacement',{p_lesson:+f.dataset.id,p_start:new Date(+$('depS').value).toISOString()});
+  if(error){b.disabled=false;return liveErr(f,error.message)}
+  await depRecharge();enDialogue('Proposition envoyée',`<p>Le cours garde son heure tant que ${depVue()==='eleve'?"votre prof n'a":"l'élève n'a"} pas accepté.</p>`);
+});
+// ===== Visible ou invisible pour les élèves =====
+var VIS=null;
+function visUI(table){
+  const x=table==='teachers'?D.fiche:EC.e,prof=table==='teachers';if(!x||x.statut!=='valide')return'';
+  const parEcole=prof&&!x.masque&&VIS&&!VIS.has(x.id);
+  return`<div class="row" data-visbox="${table}" style="margin-bottom:16px"><div style="flex:1 1 280px;min-width:0"><b>${prof?'Mon profil':'Mon école'}</b> <span class="badge ${x.masque||parEcole?'wait':'ok2'}">${x.masque||parEcole?'Invisible':'Visible par les élèves'}</span><br><span class="note">${parEcole?'Votre école est invisible en ce moment, donc votre profil aussi.':x.masque?(prof?'Les élèves ne vous trouvent plus sur le site.':'Votre école et ses profs ne sont plus affichés aux élèves.')+' Les cours déjà réservés sont maintenus.':prof?'Les élèves peuvent vous trouver et réserver un cours.':'Les élèves peuvent trouver vos profs et réserver un cours.'}</span></div><button class="btn mini${x.masque?'':' alt'}" type="button" data-vis="${table}"${x.masque?'':' style="color:var(--ink)"'}>${x.masque?'Redevenir visible':'Me rendre invisible'}</button></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-vis],[data-visok]');if(!b||!LIVE)return;
+  const table=b.dataset.vis||b.dataset.visok,x=table==='teachers'?D.fiche:EC.e;if(!x)return;
+  if(b.dataset.vis&&!x.masque)return enDialogue('Vous rendre invisible ?',`<p>${table==='teachers'?'Les élèves ne vous trouveront plus sur le site.':'Votre école et tous ses profs ne seront plus affichés aux élèves.'} Personne ne pourra faire de nouvelle réservation, sauf un élève qui a déjà payé un forfait. Les cours déjà réservés sont maintenus.</p><p>Vous pourrez redevenir visible quand vous voulez.</p><button class="btn" type="button" data-visok="${table}">Me rendre invisible</button>`);
+  b.disabled=true;const m=!x.masque;
+  try{await majFiche(table,{masque:m});x.masque=m;if($('dlg').open)$('dlg').close();await loadTeachers();
+    const z=document.querySelector(`[data-visbox="${table}"]`);if(z)z.outerHTML=visUI(table)}
+  catch(err){b.disabled=false;alertBox(frErr(err.message||String(err)))}
+});
+// ===== Modifier son profil : prof (onglet « Mon profil ») et école (fenêtre) =====
+// la base n'accepte que la modification de sa propre fiche ; statut, paiements et rattachement y sont verrouillés
+const optsProf=(l,v)=>(v&&!l.includes(v)?[v,...l]:l).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+function profUI(){
+  const f=D.fiche,ph=pubUrl(f.photo_path),vi=pubUrl(f.video_path);
+  return visUI('teachers')+`<form class="apply" id="profF" style="padding:0;background:none;color:inherit"><p class="full" style="margin:0">${f.statut==='valide'?'Vos changements sont visibles par les élèves dès que vous enregistrez.':'Vos changements sont enregistrés dans votre dossier. Votre profil sera visible une fois en ligne.'}</p>
+  <label>Prénom affiché<input id="pName" maxlength="60" required value="${esc(f.prenom_affiche)}"></label>
+  <label>Langue enseignée<select id="pLang">${optsProf(LANGS,f.langue)}</select></label>
+  <label>Prix d'un cours de 50 min (€)<input id="pPrice" type="number" min="5" max="200" step="any" required value="${+f.prix_heure}"><span class="note" style="font-weight:400">${ecoDe(f.ecole_id)?'Indiquez le prix convenu avec votre école. ':''}Les cours déjà réservés gardent leur prix.</span></label>
+  <label style="align-content:start">Niveaux<select id="pLevel">${optsProf(['Tous niveaux','Débutants','Intermédiaire et avancé'],f.niveaux)}</select></label>
+  <label>Langues parlées<input id="pSpeak" maxlength="200" value="${esc(f.langues_parlees||'')}" placeholder="Français, arabe…"></label>
+  <label>Expérience<input id="pXp" maxlength="200" value="${esc(f.experience||'')}" placeholder="5 ans d'enseignement…"></label>
+  <label class="full">Spécialités (séparées par des virgules)<input id="pTags" maxlength="300" value="${esc((f.specialites||[]).join(', '))}" placeholder="Conversation, examen, enfants…"></label>
+  <label class="full">Texte de présentation<textarea id="pBio" rows="6" maxlength="3000" required>${esc(f.presentation||'')}</textarea></label>
+  <fieldset class="full docs"><legend>Photo de profil</legend><img id="pPhV" alt="Votre photo de profil" ${ph?`src="${esc(ph)}"`:'hidden'} style="width:120px;height:120px;object-fit:cover;border-radius:16px"><label>${ph?'Changer la photo':'Ajouter une photo'} (moins de 10 Mo)<input id="pPhoto" type="file" accept="image/*"></label>${ph?'<label class="chk"><input type="checkbox" id="pPhX"><span>Retirer ma photo</span></label>':''}</fieldset>
+  <fieldset class="full docs"><legend>Vidéo de présentation</legend>${vi?`<video src="${esc(vi)}" controls playsinline preload="metadata" style="width:100%;max-width:360px;border-radius:16px"></video>`:''}<label>${vi?'Changer la vidéo':'Ajouter une vidéo'} (moins de 50 Mo)<input id="pVideo" type="file" accept="video/*"></label>${vi?'<label class="chk"><input type="checkbox" id="pViX"><span>Retirer ma vidéo</span></label>':''}</fieldset>
+  <button class="btn full" type="submit">Enregistrer mon profil</button></form>`;
+}
+function ecoProfUI(){
+  const e=EC.e,fixe=e.statut!=='en_attente',v=fixe?'disabled':'required';
+  enDialogue("Profil de l'école",`<form class="apply" id="ecoProf" style="padding:0">
+  <label class="full">Nom de l'école<input id="epNom" minlength="2" maxlength="120" ${v} value="${esc(e.nom)}"></label>
+  <label>Numéro officiel<input id="epNum" minlength="3" maxlength="40" ${v} value="${esc(e.numero)}"></label>
+  <label>Pays<input id="epPays" minlength="2" maxlength="60" ${v} value="${esc(e.pays)}"></label>
+  ${fixe?'<p class="note full" style="margin:0">Le nom, le numéro et le pays ont été vérifiés. Pour les changer, écrivez-nous depuis la page Contact.</p>':''}
+  <label>Ville<input id="epVille" maxlength="80" required value="${esc(e.ville)}"></label>
+  <label>Site internet (facultatif)<input id="epSite" maxlength="190" inputmode="url" value="${esc(e.site||'')}" placeholder="www.monecole.com"></label>
+  <label class="full">Présentation de l'école, visible par les élèves<textarea id="epPres" rows="6" maxlength="1500" required>${esc(e.presentation||'')}</textarea></label>
+  <label>Responsable (prénom et nom)<input id="epCont" minlength="2" maxlength="120" required value="${esc(e.contact)}"></label>
+  <label>Téléphone<input id="epTel" type="tel" maxlength="40" required value="${esc(e.telephone||'')}"></label>
+  <button class="btn full" type="submit">Enregistrer le profil</button></form>`);
+}
+const majFiche=async(table,v)=>{const {data,error}=await sb.from(table).update(v).eq('id',SES.uid).select('id');if(error)throw error;if(!data||!data.length)throw new Error("Rien n'a été enregistré. Reconnectez-vous, puis réessayez.")};
+document.addEventListener('click',e=>{if(LIVE&&e.target.closest('[data-ecprof]')&&EC.e)ecoProfUI()});
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('#profF');if(f)f.dataset.sale='1'});
+document.addEventListener('change',e=>{if(e.target.id!=='pPhoto')return;const f=e.target.files[0],i=$('pPhV');if(f){i.src=URL.createObjectURL(f);i.hidden=false;if($('pPhX'))$('pPhX').checked=false}});
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(f.id!=='profF'&&f.id!=='ecoProf')return;e.preventDefault();
+  const b=f.querySelector('[type=submit]'),lab=b.textContent,val=i=>$(i).value.trim();b.disabled=true;b.textContent='Enregistrement…';
+  const fini=()=>{b.disabled=false;b.textContent=lab};
+  try{
+    if(!LIVE||!SES)throw new Error('Reconnectez-vous, puis réessayez.');
+    if(f.id==='profF'){
+      const ph=$('pPhoto').files[0],vi=$('pVideo').files[0];
+      if(!val('pName')||!val('pBio'))throw new Error('Le prénom et le texte de présentation sont obligatoires.');
+      if(ph&&ph.size>10*1048576)throw new Error('Cette photo est trop lourde : 10 Mo maximum.');
+      if(vi&&vi.size>50*1048576)throw new Error('Cette vidéo est trop lourde : 50 Mo maximum.');
+      const up=async(x,k)=>{const p=SES.uid+'/'+k+'-'+Date.now()+'-'+clean(x.name),{error}=await sb.storage.from('medias').upload(p,x,{upsert:false});if(error)throw new Error('Envoi du fichier « '+x.name+' » impossible : '+error.message);return p};
+      const v={prenom_affiche:val('pName'),langue:$('pLang').value,prix_heure:+$('pPrice').value,niveaux:$('pLevel').value,langues_parlees:val('pSpeak'),experience:val('pXp'),specialites:val('pTags').split(',').map(s=>s.trim()).filter(Boolean),presentation:val('pBio')};
+      if(ph)v.photo_path=await up(ph,'photo');else if($('pPhX')&&$('pPhX').checked)v.photo_path=null;
+      if(vi)v.video_path=await up(vi,'video');else if($('pViX')&&$('pViX').checked)v.video_path=null;
+      await majFiche('teachers',v);
+      delete f.dataset.sale;Object.assign(D.fiche,v);D.price=v.prix_heure;
+      const i=base.findIndex(t=>t.id===SES.uid);
+      if(i>=0){const r=D.fiche;Object.assign(base[i],{n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees,xp:r.experience,tags:r.specialites.length?r.specialites:['Nouveau'],bio:r.presentation,img:pubUrl(r.photo_path)});if(r.video_path)videos[i]=pubUrl(r.video_path);else delete videos[i];render()}
+      if(D.dtab==='profil'){drawDash();const n=$('profF');if(n){liveErr(n,'Votre profil est enregistré.',true);n.scrollIntoView({block:'start'})}}
+    }else{
+      let site=val('epSite');if(site&&!/^https?:\/\//i.test(site))site='https://'+site;site=site.replace(/^https?:/i,m=>m.toLowerCase());
+      const v={ville:val('epVille'),site:site||null,presentation:val('epPres'),contact:val('epCont'),telephone:val('epTel')||null};
+      if(EC.e.statut==='en_attente')Object.assign(v,{nom:val('epNom'),numero:val('epNum'),pays:val('epPays')});
+      if(!v.ville||!v.presentation||v.contact.length<2)throw new Error('La ville, la présentation et le responsable sont obligatoires.');
+      await majFiche('ecoles',v);
+      await Promise.all([loadEcole(),loadEco()]);drawEcole();
+      enDialogue('Profil enregistré',"<p>Le profil de votre école est à jour.</p>");
+    }
+  }catch(x){fini();liveErr(f,frErr(x.message||String(x)));f.scrollIntoView({block:'start'})}
+});
 let noteT=null;
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!LIVE||!D.live||!b.closest('#dash'))return;
