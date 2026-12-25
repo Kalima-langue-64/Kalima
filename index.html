@@ -1511,7 +1511,7 @@ function route(){
   if(v==='dash')drawDash();if(v==='student')drawStudent();if(v==='admin')drawAdmin();if(h==='inscrire-ecole')drawInscEcole();if(h==='espace-ecole')$('ecoleWrap').innerHTML='<p>Chargement…</p>';if(h==='exemple-ecole')exempleEcole();if(v==='devenir')codeLien();
   document.body.dataset.view=v;
   document.querySelectorAll('nav .links a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h));
-  if(on){accesEcole=h==='connexion-ecole';role=h==='connexion-eleve'?'eleve':'prof';authDone=false;drawAuth()}
+  if(on){if(ESSAI==='neleve'&&!(parcLire().comptes||{})['essai-neleve'])tab='up';accesEcole=h==='connexion-ecole';role=h==='connexion-eleve'?'eleve':'prof';authDone=false;drawAuth()}
   if(h==='profs')$('profs').scrollIntoView();else scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -1569,7 +1569,7 @@ const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,exp
 const CONFIRME=/type=signup/.test(location.hash);
 // ===== Mode test, ouvert depuis l'administration =====
 // mêmes écrans que le vrai site, mais avec une base fictive gardée dans ce navigateur : rien n'est envoyé à Supabase ni à Stripe
-const ESSAI=(()=>{try{const r=new URLSearchParams(location.search).get('essai');return['eleve','prof','ecole'].includes(r)&&localStorage.getItem('ti-essai')?r:''}catch(e){return''}})();
+const ESSAI=(()=>{try{const r=new URLSearchParams(location.search).get('essai');return['eleve','prof','ecole','neleve','nprof','necole'].includes(r)&&localStorage.getItem('ti-essai')?r:''}catch(e){return''}})();
 var BRUT=[];
 function essaiBase(){
   const h=36e5,j=24*h,now=Date.now(),iso=t=>new Date(t).toISOString(),heure=(k,x)=>{const d=new Date();d.setDate(d.getDate()+k);d.setHours(x,0,0,0);return d.toISOString()};
@@ -1587,7 +1587,7 @@ function essaiBase(){
     student_notes:[],disputes:[],reviews:[],forfaits:[],versement_infos:[],retraits:[],deplacements:[]};
 }
 function essaiClient(role){
-  const uid='essai-'+role,CLE='ti-essai',lire=()=>JSON.parse(localStorage.getItem(CLE)),ecrire=b=>localStorage.setItem(CLE,JSON.stringify(b)),F=new Map(),moi={id:uid,email:role+'@test.invalid',factors:[]},session={user:moi,access_token:'essai'};
+  const uid='essai-'+role,neuf=/^n/.test(role),CLE='ti-essai',lire=()=>JSON.parse(localStorage.getItem(CLE)),ecrire=b=>localStorage.setItem(CLE,JSON.stringify(b)),F=new Map(),moi={id:uid,email:role+'@test.invalid',factors:[]},session={user:moi,access_token:'essai'},compte=()=>(lire().comptes||{})[uid],ouvert=()=>!neuf||!!(compte()&&compte().ok);
   {const b=lire(),c=b.lessons.find(l=>l.id===1);if(c&&Date.now()>Date.parse(c.starts_at)+45*6e4){c.starts_at=new Date(Date.now()-5*6e4).toISOString();ecrire(b)}}
   const non={data:null,error:{message:'Indisponible en mode test.'}},ok=d=>({data:d??null,error:null}),err=m=>({data:null,error:{message:m}});
   const joint=(b,t,r)=>{const o={...r};if(t!=='teachers'&&r.teacher_id)o.teachers=b.teachers.find(x=>x.id===r.teacher_id)||null;if(r.student_id)o.profiles=b.profiles.find(x=>x.id===r.student_id)||null;return o};
@@ -1597,7 +1597,7 @@ function essaiClient(role){
       const b=lire(),T=b[t]=b[t]||[],voir=r=>t!=='messages'||r.sender_id===uid||r.recipient_id===uid;let R=T.filter(r=>voir(r)&&f.every(g=>g(r)));
       if(op==='insert'||op==='upsert'){R=(Array.isArray(v)?v:[v]).map(x=>{
         const cle=t==='student_notes'?['teacher_id','student_id']:['id'],a=op==='upsert'&&T.find(r=>cle.every(k=>r[k]===x[k]));if(a)return Object.assign(a,x);
-        const n={id:++b.seq,created_at:new Date().toISOString(),...(t==='reviews'?{masque:false}:t==='messages'?{read_at:null}:t==='disputes'?{statut:'ouvert'}:t==='teacher_documents'?{statut:'a_verifier'}:{}),...x};T.push(n);return n})}
+        const n={id:++b.seq,created_at:new Date().toISOString(),...(t==='reviews'?{masque:false}:t==='messages'?{read_at:null}:t==='disputes'?{statut:'ouvert'}:t==='teacher_documents'?{statut:'a_verifier'}:t==='teachers'?{statut:'en_attente',stripe_ready:false,mode_versement:'stripe',ecole_id:null,masque:false,suspendu_ecole:false}:t==='ecoles'?{statut:'en_attente',stripe_ready:false,mode_versement:'stripe',code:'TEST'+(1000+b.seq%9000),motif_refus:null,certif_ok:false,masque:false,logo_path:null}:{}),...x};T.push(n);return n})}
       else if(op==='update')R.forEach(r=>Object.assign(r,v));
       else if(op==='delete')b[t]=T.filter(r=>!R.includes(r));
       if(op!=='select')ecrire(b);
@@ -1614,22 +1614,22 @@ function essaiClient(role){
   const annule=(b,id)=>{const l=b.lessons.find(x=>x.id===+id);if(!l)throw Error('Cours introuvable.');l.statut='annule';b.availability.push({teacher_id:l.teacher_id,starts_at:l.starts_at});const f=b.forfaits.find(x=>x.id===l.forfait_id);if(f)f.restants++;return{forfait:!!f}};
   const prof=(b,id)=>{const t=b.teachers.find(x=>x.id===id);if(!t)throw Error('Prof introuvable.');return t};
   const RPC={
-    ecoles_publiques:b=>b.ecoles.filter(e=>e.statut==='valide').map(e=>({...e,payable:true,certification:e.certif_ok?e.certification:null})),
+    ecoles_publiques:b=>b.ecoles.filter(e=>e.statut==='valide').map(e=>({...e,payable:!!e.stripe_ready,certification:e.certif_ok?e.certification:null})),
     profs_visibles:b=>b.teachers.filter(t=>visible(b,t)||b.forfaits.some(f=>f.teacher_id===t.id&&f.student_id===uid&&f.restants>0)).map(t=>t.id),
     stats_profs:()=>[],equipe_contacts:()=>[],biblio_recevoir:()=>0,
     ecole_par_code:(b,a)=>(b.ecoles.find(e=>e.code===String(a.p_code).trim().toUpperCase())||{}).nom||null,
     ecole_tableau:b=>({profs:b.teachers.filter(t=>t.ecole_id===uid).map(t=>({id:t.id,prenom:t.prenom_affiche,nom:'',langue:t.langue,prix:t.prix_heure,statut:t.statut,pause:t.suspendu_ecole})),cours:b.lessons.filter(l=>l.ecole_id===uid&&l.paye&&l.statut!=='annule').map(l=>({...l,prof:prof(b,l.teacher_id).prenom_affiche}))}),
     ecole_prix:(b,a)=>{prof(b,a.p_prof).prix_heure=a.p_prix},
     ecole_pause:(b,a)=>{Object.assign(prof(b,a.p_prof),{statut:a.p_pause?'suspendu':'valide',suspendu_ecole:!!a.p_pause})},
-    nouveau_code_ecole:b=>{b.ecoles[0].code='TEST'+(1000+b.seq++%9000)},
+    nouveau_code_ecole:b=>{b.ecoles.find(e=>e.id===uid).code='TEST'+(1000+b.seq++%9000)},
     rejoindre_ecole:(b,a)=>{const e=b.ecoles.find(x=>x.code===String(a.p_code).trim().toUpperCase());if(!e)throw Error("Ce code d'école est inconnu. Demandez-le à votre école.");prof(b,uid).ecole_id=e.id;return e.nom},
     retirer_ecole:(b,a)=>{prof(b,a.p_prof).ecole_id=null},
     choisir_versement:(b,a)=>{const x=b.teachers.concat(b.ecoles).find(z=>z.id===uid);x.mode_versement=a.p_mode;if(a.p_mode==='payoneer'){b.versement_infos=b.versement_infos.filter(z=>z.teacher_id!==uid);b.versement_infos.push({teacher_id:uid,email:a.p_email,pays:a.p_pays,verifie_le:new Date().toISOString()})}return a.p_mode},
     demander_retrait:b=>{b.retraits.push({compte_id:uid,demande_le:new Date().toISOString()})},
-    proposer_deplacement:(b,a)=>{const l=b.lessons.find(x=>x.id===a.p_lesson),c=role==='eleve'?'eleve':'prof',s=Date.parse(a.p_start),P=b.deplacements=b.deplacements||[],d=P.find(x=>x.lesson_id===l.id&&x.statut==='propose');
+    proposer_deplacement:(b,a)=>{const l=b.lessons.find(x=>x.id===a.p_lesson),c=/eleve$/.test(role)?'eleve':'prof',s=Date.parse(a.p_start),P=b.deplacements=b.deplacements||[],d=P.find(x=>x.lesson_id===l.id&&x.statut==='propose');
       if(b.lessons.some(x=>x.id!==l.id&&x.statut==='reserve'&&(x.teacher_id===l.teacher_id||x.student_id===l.student_id)&&Date.parse(x.starts_at)<s+l.duree_min*6e4&&Date.parse(x.starts_at)+x.duree_min*6e4>s))throw Error('Un autre cours est déjà prévu à cette heure.');
       if(d&&d.cote!==c)throw Error("Répondez d'abord à la proposition déjà reçue.");if(d)d.statut='retire';P.push({id:++b.seq,lesson_id:l.id,demande_par:uid,cote:c,ancien:l.starts_at,nouveau:a.p_start,statut:'propose'})},
-    repondre_deplacement:(b,a)=>{const d=b.deplacements.find(x=>x.id===a.p_id&&x.statut==='propose'),c=role==='eleve'?'eleve':'prof';if(!d)throw Error("Cette proposition n'est plus valable.");if(d.cote===c){d.statut='retire';return}
+    repondre_deplacement:(b,a)=>{const d=b.deplacements.find(x=>x.id===a.p_id&&x.statut==='propose'),c=/eleve$/.test(role)?'eleve':'prof';if(!d)throw Error("Cette proposition n'est plus valable.");if(d.cote===c){d.statut='retire';return}
       if(a.p_ok){const l=b.lessons.find(x=>x.id===d.lesson_id);b.availability=b.availability.filter(x=>!(x.teacher_id===l.teacher_id&&Date.parse(x.starts_at)===Date.parse(d.nouveau)));if(d.cote==='eleve')b.availability.push({teacher_id:l.teacher_id,starts_at:l.starts_at});l.starts_at=d.nouveau}d.statut=a.p_ok?'accepte':'refuse'},
     cancel_lesson:(b,a)=>{annule(b,a.p_id)},
     signaler:(b,a)=>{(b.signalements=b.signalements||[]).push({auteur_id:uid,...a})},
@@ -1638,7 +1638,8 @@ function essaiClient(role){
       if(e&&b.lessons.some(l=>l.teacher_id===t.id&&l.student_id===uid&&l.type==='decouverte'&&l.statut!=='annule'))throw Error('Vous avez déjà eu un échange découverte avec ce prof.');
       return cours(b,t.id,a.p_start,{duree_min:e?30:a.p_duree,type:a.p_type,prix:e?0:a.p_duree===30?t.prix_heure/2:+t.prix_heure,paye:e,attentes:a.p_attentes})},
     book_forfait:(b,a)=>{const f=b.forfaits.find(x=>x.teacher_id===a.p_teacher&&x.student_id===uid&&x.restants>0);if(!f)throw Error("Vous n'avez pas de forfait disponible avec ce prof.");const id=cours(b,a.p_teacher,a.p_start,{prix:f.prix_unitaire,paye:true,forfait_id:f.id});f.restants--;return id}};
-  const PAIE={connect_status:()=>({ready:true,started:true}),ice:()=>({iceServers:[]}),
+  const PAIE={connect_status:b=>{const x=b.teachers.concat(b.ecoles).find(z=>z.id===uid),ok=!!(x&&x.stripe_ready);return{ready:ok,started:ok}},
+    connect_onboard:b=>{const x=b.teachers.concat(b.ecoles).find(z=>z.id===uid);x.stripe_ready=true;return{url:location.pathname+'?essai='+role+'&stripe='+Date.now()+location.hash}},ice:()=>({iceServers:[]}),
     checkout:(b,a)=>{const l=b.lessons.find(x=>x.id===+a.lesson_id);if(l)l.paye=true;return{paid:true}},
     forfait_checkout:(b,a)=>{const t=prof(b,a.teacher_id),n=+a.nb,r=REG['remise_'+n]||0,u=Math.round(t.prix_heure*(100-r))/100;b.forfaits.push({id:++b.seq,student_id:uid,teacher_id:t.id,nb:n,nb_cours:n,total:n,restants:n,prix_unitaire:u,prix_total:u*n,montant:u*n,paye:true,statut:'actif',commission_pct:15,created_at:new Date().toISOString(),expire_le:new Date(Date.now()+180*864e5).toISOString()});return{url:location.pathname+'?essai=eleve#espace-eleve'}},
     forfait_rembourser:(b,a)=>{const f=b.forfaits.find(x=>x.id===+a.forfait_id);f.rembourse=f.restants*f.prix_unitaire;f.restants=0;f.statut='rembourse';return{}},
@@ -1646,8 +1647,9 @@ function essaiClient(role){
   const lance=(T,n,a)=>{if(!Object.hasOwn(T,n))return non;const b=lire();try{const d=T[n](b,a||{});ecrire(b);return ok(d)}catch(e){return err(e.message)}};
   const fiche=p=>new Promise(r=>{const c=document.createElement('canvas');c.width=1000;c.height=700;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,700);x.fillStyle='#0f3d3e';x.font='700 56px sans-serif';x.fillText('Fiche de test',70,130);x.font='32px sans-serif';x.fillText(p.split('/').pop(),70,200);c.toBlob(r)});
   const fichier=async p=>F.get(p)||fiche(p);
-  return{auth:{getSession:async()=>ok({session}),getUser:async()=>ok({user:moi}),refreshSession:async()=>ok({session}),onAuthStateChange:()=>ok({subscription:{unsubscribe(){}}}),
-      signOut:async()=>ok(),signUp:async()=>non,signInWithPassword:async()=>non,updateUser:async()=>non,resetPasswordForEmail:async()=>non,
+  return{auth:{getSession:async()=>ok({session:ouvert()?session:null}),getUser:async()=>ok({user:ouvert()?moi:null}),refreshSession:async()=>ok({session}),onAuthStateChange:()=>ok({subscription:{unsubscribe(){}}}),
+      signOut:async()=>ok(),signUp:async a=>{if(!neuf)return non;const b=lire(),d=a.options.data;if((b.comptes||{})[uid])return err('Un compte existe déjà avec cet e-mail. Connectez-vous.');(b.comptes=b.comptes||{})[uid]={ok:false,email:a.email};b.profiles.push({id:uid,role:d.role,prenom:d.prenom,nom:d.nom||'',telephone:d.telephone||'',pays:d.pays||''});ecrire(b);return ok({user:moi,session:null})},
+      signInWithPassword:async()=>!neuf?non:!compte()?err('E-mail ou mot de passe incorrect.'):!compte().ok?err('Confirmez d\'abord votre adresse, avec le bouton jaune en bas de la page.'):ok({user:moi,session}),updateUser:async()=>non,resetPasswordForEmail:async()=>non,
       mfa:{getAuthenticatorAssuranceLevel:async()=>ok({currentLevel:'aal2',nextLevel:'aal2'}),listFactors:async()=>ok({totp:[],all:[]}),enroll:async()=>non,unenroll:async()=>non,challengeAndVerify:async()=>non}},
     from,rpc:async(n,a)=>lance(RPC,n,a),functions:{invoke:async(n,{body}={})=>lance(PAIE,body.action,body)},
     storage:{from:b=>({upload:async(p,x)=>{F.set(p,x);if(x.size<4e5&&/^image\//.test(x.type)){const u=await new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.readAsDataURL(x)}),z=lire();(z.images=z.images||{})[p]=u;try{ecrire(z)}catch(e){}}return ok({path:p})},remove:async()=>ok([]),download:async p=>ok(await fichier(p)),createSignedUrl:async p=>ok({signedUrl:URL.createObjectURL(await fichier(p))}),
@@ -1656,16 +1658,63 @@ function essaiClient(role){
     channel:n=>{const bc=new BroadcastChannel('ti-essai-'+n),L=[];bc.onmessage=e=>L.forEach(([ev,cb])=>{if(ev===e.data.event)cb({payload:e.data.payload})});
       const c={on:(t,o,cb)=>(L.push([o.event,cb]),c),subscribe:cb=>(setTimeout(()=>cb&&cb('SUBSCRIBED'),0),c),send:async m=>{try{bc.postMessage(JSON.parse(JSON.stringify({event:m.event,payload:m.payload})))}catch(e){}return'ok'},unsubscribe:()=>c.fin(),fin:()=>setTimeout(()=>bc.close(),50)};return c}};
 }
+// ===== Parcours d'inscription à tester : du formulaire vide jusqu'à la mise en ligne, avec la même base fictive =====
+const PARC={nprof:{n:'prof',h:'devenir',t:'Parcours d\'un prof',d:"Formulaire, documents, vidéo, paiements, validation, premier créneau, profil en ligne."},neleve:{n:'élève',h:'connexion-eleve',t:'Parcours d\'un élève',d:"Création du compte, e-mail à confirmer, choix du prof, réservation, paiement fictif."},necole:{n:'école',h:'inscrire-ecole',t:'Parcours d\'une école',d:"Formulaire, documents, paiements, validation, code à donner aux profs."}};
+const parcLire=()=>{try{return JSON.parse(localStorage.getItem('ti-essai'))||{}}catch(e){return{}}},parcEcrire=b=>localStorage.setItem('ti-essai',JSON.stringify(b));
+function parcNeuf(r){ // efface seulement ce nouveau compte fictif, puis on recommence
+  const b=parcLire(),u='essai-'+r;Object.keys(b).forEach(k=>{if(Array.isArray(b[k]))b[k]=b[k].filter(x=>![x.id,x.teacher_id,x.student_id,x.sender_id,x.recipient_id].includes(u)&&(k==='teachers'||x.ecole_id!==u))});
+  (b.teachers||[]).forEach(t=>{if(t.ecole_id===u)t.ecole_id=null});if(b.comptes)delete b.comptes[u];parcEcrire(b)}
+// étapes : [nom, terminée ?, consigne, bouton (libellé, action)]
+function parcEtapes(){
+  const b=parcLire(),u='essai-'+ESSAI,c=(b.comptes||{})[u],L=(k,f)=>(b[k]||[]).filter(f),v=location.hash.slice(1),lien=(l,h)=>[l,'go:'+h],plein=['Remplir pour moi','remplir'];
+  const conf=['Confirmer l\'e-mail',!!(c&&c.ok),'Sur le vrai site, un lien arrive par e-mail. Ici, un bouton le remplace.',['Simuler le clic dans l\'e-mail','mail']];
+  if(ESSAI==='neleve'){const ls=L('lessons',x=>x.student_id===u&&x.statut!=='annule'),p=ls.some(x=>x.paye);
+    return[['Créer le compte',!!c,'Remplissez le formulaire, puis cliquez sur « Créer mon compte élève ».',v==='connexion-eleve'?plein:lien('Ouvrir le formulaire','connexion-eleve')],conf,['Réserver et payer un cours',p,'Choisissez un prof et un horaire, cochez les deux cases, puis payez. Le paiement est fictif.',v==='profs'?null:lien('Choisir un prof','profs')],['L\'élève est inscrit et son cours est confirmé',p&&v==='espace-eleve','Son cours est dans « Mes cours ».',lien('Voir « Mes cours »','espace-eleve')]]}
+  if(ESSAI==='nprof'){const t=L('teachers',x=>x.id===u)[0],d=L('teacher_documents',x=>x.teacher_id===u);
+    return[['Créer le compte',!!c,'Remplissez le formulaire avec vos propres fichiers, ou laissez-nous le remplir. Puis cliquez sur « Créer mon compte prof ».',v==='devenir'?plein:lien('Ouvrir le formulaire','devenir')],conf,['Envoyer le dossier',!!(t&&d.length),'Cliquez encore sur le bouton du formulaire : le dossier part avec les documents et la vidéo.',v==='devenir'?null:lien('Revenir au formulaire','devenir')],
+      ['Activer les paiements',!!(t&&(t.stripe_ready||t.ecole_id)),'En haut du tableau de bord, cliquez sur « Activer avec Stripe ». Stripe est simulé.',v==='tableau-prof'?null:lien('Ouvrir le tableau de bord','tableau-prof')],['Validation par l\'équipe',!!(t&&t.statut==='valide'),'Sur le vrai site, vous le faites dans « Validation des profs ».',['Valider comme l\'administrateur','valider']],
+      ['Ouvrir des créneaux',!!(t&&t.statut==='valide'&&L('availability',x=>x.teacher_id===u).length),'Dans l\'agenda, cliquez sur une case pour ouvrir un horaire.',v==='tableau-prof'?null:lien('Ouvrir l\'agenda','tableau-prof')],['Le prof est en ligne',false,'Les élèves le trouvent dans la recherche et peuvent réserver.',['Voir comme un élève','eleve']]]}
+  const e=L('ecoles',x=>x.id===u)[0],d=L('ecole_documents',x=>x.ecole_id===u);
+  return[['Créer le compte',!!c,'Remplissez le formulaire, puis cliquez sur « Inscrire mon école ».',v==='inscrire-ecole'?plein:lien('Ouvrir le formulaire','inscrire-ecole')],conf,['Envoyer le dossier',!!(e&&d.length),'Remplissez encore le formulaire de l\'école, puis envoyez-le : le compte est maintenant confirmé.',v==='espace-ecole'?plein:lien('Ouvrir l\'espace école','espace-ecole')],['Activer les paiements',!!(e&&e.stripe_ready),'Dans l\'espace école, cliquez sur « Activer avec Stripe ». Stripe est simulé.',v==='espace-ecole'?null:lien('Ouvrir l\'espace école','espace-ecole')],['Validation par l\'équipe',!!(e&&e.statut==='valide'),'Sur le vrai site, vous le faites dans « Écoles ».',['Valider comme l\'administrateur','valider']],['L\'école est en ligne',false,`Son code est ${e?e.code:''}. Les élèves voient l'école sur la fiche de ses profs : inscrivez un prof avec ce code pour le vérifier.`,['Inscrire un prof avec ce code','profecole']]]}
+let parcVu='';
+function parcBarre(){
+  if(!PARC[ESSAI])return;const E=parcEtapes(),i=Math.max(0,E.findIndex(x=>!x[1])),fini=E.every(x=>x[1]),k=fini?E.length-1:i,x=E[k],cle=JSON.stringify([E,location.hash]);if(cle===parcVu)return;parcVu=cle;
+  let p=$('parcB');if(!p){p=document.createElement('section');p.id='parcB';p.setAttribute('aria-label','Parcours de test');p.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff6dc;color:#10211f;border-top:3px solid #ffd23f;padding:12px 16px;box-shadow:0 -4px 18px #0002;font-size:15px;max-height:55vh;overflow:auto';document.body.append(p);document.body.style.paddingBottom='190px';$('maintOut').style.display='none'}
+  const ouvert=p.querySelector('details')&&p.querySelector('details').open,dern=k===E.length-1;
+  p.innerHTML=`<div style="max-width:980px;margin:auto;display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center"><div style="flex:1 1 300px" role="status"><b>${PARC[ESSAI].t} · étape ${k+1} sur ${E.length} : ${esc(x[0])}${dern?' ✓':''}</b><br>${esc(x[2])}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${x[3]?`<button class="btn mini" type="button" data-parc="${esc(x[3][1])}">${esc(x[3][0])}</button>`:''}</div><details style="flex-basis:100%"${ouvert?' open':''}><summary style="cursor:pointer">Toutes les étapes</summary><ol style="margin:8px 0 0;padding-left:22px">${E.map((y,n)=>`<li style="${n===k?'font-weight:700':''}">${esc(y[0])}${y[1]?' ✓':''}</li>`).join('')}</ol><button class="link" type="button" data-parc="neuf">Recommencer ce parcours</button></details></div>`}
+if(PARC[ESSAI]){setInterval(parcBarre,700);addEventListener('hashchange',()=>setTimeout(parcBarre,50))}
+const parcImage=(nom,txt)=>new Promise(ok=>{const c=document.createElement('canvas');c.width=600;c.height=400;const x=c.getContext('2d');x.fillStyle='#e3f3ec';x.fillRect(0,0,600,400);x.fillStyle='#0f3d3e';x.font='700 40px sans-serif';x.fillText('DOCUMENT DE TEST',60,170);x.font='28px sans-serif';x.fillText(txt,60,230);c.toBlob(b=>ok(new File([b],nom,{type:'image/png'})),'image/png')});
+async function parcRemplir(){
+  const met=(i,v)=>{const e=$(i);if(!e||e.disabled)return;if(e.type==='checkbox')e.checked=true;else e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
+  const fich=async(i,nom,txt,video)=>{const e=$(i);if(!e)return;const f=video?new File([new Uint8Array(2000)],nom,{type:'video/mp4'}):await parcImage(nom,txt),d=new DataTransfer();d.items.add(f);e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}))};
+  let f=null;
+  if(ESSAI==='nprof'){f=$('apply');Object.entries({aName:'Nadia',aLast:'Testeur',aMail:'nadia@test.invalid',aTel:'0600000000',aPass:'motdepasse-test',aPrice:'22',aSpeak:'Français, arabe',aXp:"3 ans d'enseignement",aTags:'Conversation, Débutants',aBio:'Profil fictif créé pour tester le parcours. Cours vivants, à votre rythme.',aCgu:1,aStat:1}).forEach(([k,v])=>met(k,v));
+    await fich('aPhoto','photo-test.png','Photo');await fich('aKbis','kbis-test.png','Preuve d\'activité');await fich('aId','identite-test.png','Pièce d\'identité');await fich('aRib','rib-test.png','RIB');await fich('aVideo','video-test.mp4','',true)}
+  else if(ESSAI==='necole'){f=$('ecoleF');Object.entries({eNom:'École Parcours Test',eNum:'123 456 789 00012',eVille:'Bayonne',ePres:'École fictive créée pour tester le parcours.',eCont:'Karim Testeur',eTel:'0500000000',eMail:'ecole@test.invalid',ePass:'motdepasse-test',eCgu:1}).forEach(([k,v])=>met(k,v));await fich('eD_registre','registre-test.png','Preuve d\'existence');await fich('eD_identite','identite-test.png','Pièce d\'identité')}
+  else{f=$('aForm');if(!$('suFirst')){const t=$('tUp');if(t)t.click();f=$('aForm')}Object.entries({suFirst:'Hugo',suMail:'hugo@test.invalid',suPass:'motdepasse-test',suCgu:1}).forEach(([k,v])=>met(k,v))}
+  const b=f&&f.querySelector('[type=submit]');if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-parc]');if(!b)return;const a=b.dataset.parc,u='essai-'+ESSAI;e.stopPropagation();
+  if(a.startsWith('go:'))location.hash=a.slice(3);
+  else if(a==='remplir'){b.disabled=true;await parcRemplir();b.disabled=false}
+  else if(a==='mail'){const s=parcLire();if(s.comptes&&s.comptes[u])s.comptes[u].ok=true;parcEcrire(s);
+    if(ESSAI==='nprof'&&location.hash==='#devenir'&&$('aName').value){liveErr($('apply'),'Adresse confirmée. Cliquez maintenant sur le bouton en bas du formulaire pour envoyer votre dossier.',true);$('apply').querySelector('[type=submit]').scrollIntoView({block:'center'});parcBarre()}
+    else{location.hash=ESSAI==='neleve'?'espace-eleve':ESSAI==='necole'?'espace-ecole':'devenir';location.reload()}}
+  else if(a==='valider'){const s=parcLire(),ec=ESSAI==='necole',x=(ec?s.ecoles:s.teachers).find(z=>z.id===u);x.statut='valide';(ec?s.ecole_documents:s.teacher_documents).forEach(z=>{if((ec?z.ecole_id:z.teacher_id)===u)z.statut='conforme'});parcEcrire(s);location.hash=ec?'espace-ecole':'tableau-prof';location.reload()}
+  else if(a==='eleve')window.open(location.pathname+'?essai=eleve#profs','_blank');
+  else if(a==='profecole'){const x=parcLire().ecoles.find(z=>z.id===u);parcNeuf('nprof');window.open(location.pathname+'?essai=nprof&ecole='+encodeURIComponent(x.code)+'#devenir','_blank')}
+  else if(a==='neuf'){parcNeuf(ESSAI);location.href=location.pathname+'?essai='+ESSAI+'&n='+Date.now()+'#'+PARC[ESSAI].h}},true);
 const ESSAIS=[['eleve','espace-eleve','Espace élève','Recherche de profs, réservation, paiement fictif, messages, devoirs.'],['prof','tableau-prof','Espace prof','Agenda, élèves, bibliothèque, profil, revenus.'],['ecole','espace-ecole','Espace école','Profil, profs, codes et versements.']];
 function essaiUI(){
-  const b=(r,h,s)=>`<button class="btn mini" type="button" data-essai="${r}" data-h="${h}"${s?' data-salle="1"':''}>`;
-  return`<p style="margin:0 0 12px">Essayez le site comme vos clients. Tout est fictif : aucun vrai cours, aucun vrai paiement, aucun e-mail envoyé. Vos vrais profs en ligne apparaissent dans la recherche, mais ils ne reçoivent rien.</p><div class="rows">${ESSAIS.map(([r,h,n,t])=>`<div class="row"><div><b>${n}</b><br><span class="note">${t}</span></div>${b(r,h)}Ouvrir</button></div>`).join('')}<div class="row"><div style="flex:1 1 280px"><b>Salle de classe</b><br><span class="note">Ouvrez les deux côtés : la vidéo, le tableau, la discussion et les documents passent de l'un à l'autre. Coupez le son d'un côté pour éviter l'écho.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${b('prof','salle-de-cours',1)}Côté prof</button>${b('eleve','salle-de-cours',1)}Côté élève</button></div></div></div><p class="note">Vos essais restent dans ce navigateur. <button class="link" type="button" data-essaineuf="1">Tout remettre à zéro</button></p>`;
+  const b=(r,h,s)=>`<button class="btn mini" type="button" data-essai="${r}" data-page="${h}"${s?' data-salle="1"':''}>`;
+  return`<p style="margin:0 0 12px">Essayez le site comme vos clients. Tout est fictif : aucun vrai cours, aucun vrai paiement, aucun e-mail envoyé. Vos vrais profs en ligne apparaissent dans la recherche, mais ils ne reçoivent rien.</p><h3 style="margin:0 0 6px">Parcours d'inscription, jusqu'à la mise en ligne</h3><p class="note" style="margin:0 0 10px">Une barre en bas de la page vous guide à chaque étape. Elle peut remplir les formulaires pour vous.</p><div class="rows" style="margin:0 0 20px">${Object.entries(PARC).map(([r,x])=>`<div class="row"><div style="flex:1 1 280px"><b>${x.t}</b><br><span class="note">${x.d}</span></div><button class="btn mini" type="button" data-essai="${r}" data-page="${x.h}" data-neuf="1">Commencer</button></div>`).join('')}</div><h3 style="margin:0 0 10px">Comptes déjà en place</h3><div class="rows">${ESSAIS.map(([r,h,n,t])=>`<div class="row"><div><b>${n}</b><br><span class="note">${t}</span></div>${b(r,h)}Ouvrir</button></div>`).join('')}<div class="row"><div style="flex:1 1 280px"><b>Salle de classe</b><br><span class="note">Ouvrez les deux côtés : la vidéo, le tableau, la discussion et les documents passent de l'un à l'autre. Coupez le son d'un côté pour éviter l'écho.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${b('prof','salle-de-cours',1)}Côté prof</button>${b('eleve','salle-de-cours',1)}Côté élève</button></div></div></div><p class="note">Vos essais restent dans ce navigateur. <button class="link" type="button" data-essaineuf="1">Tout remettre à zéro</button></p>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-essai],[data-essaineuf]');if(!b||!A.live)return;
   try{if(b.dataset.essaineuf||!localStorage.getItem('ti-essai'))localStorage.setItem('ti-essai',JSON.stringify(essaiBase()))}catch(x){return alertBox("Votre navigateur bloque l'enregistrement nécessaire au mode test.")}
   if(b.dataset.essaineuf){b.textContent='Remis à zéro';return}
-  window.open(location.pathname+'?essai='+b.dataset.essai+(b.dataset.salle?'&salle=1':'')+'#'+b.dataset.h,'_blank');
+  if(b.dataset.neuf)parcNeuf(b.dataset.essai);
+  window.open(location.pathname+'?essai='+b.dataset.essai+(b.dataset.salle?'&salle=1':'')+'#'+b.dataset.page,'_blank');
 });
 if(ESSAI){
   try{if(new URLSearchParams(location.search).get('salle'))sessionStorage.setItem('lissane-salle','1')}catch(e){}
@@ -2335,7 +2384,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!LIVE||!D.live|
 const PST={valide:['ok2','En ligne'],en_attente:['wait','À valider'],suspendu:['wait','Suspendu'],refuse:['none','Refusé'],exclu:['none','Supprimé, historique gardé']};
 async function loadProfsAdmin(){
   const {data:{session}}=await sb.auth.getSession();A.uid=session&&session.user.id;
-  const [{data:p},{data:m}]=await Promise.all([sb.from('teachers').select(COLS_PROF+', profiles!teachers_id_fkey(nom)').order('prenom_affiche'),sb.from('messages').select('id,sender_id,recipient_id,body,read_at,created_at').order('created_at',{ascending:true}).limit(1000)]);
+  const [{data:p},{data:m}]=await Promise.all([sb.from('teachers').select(COLS_PROF+', profiles!teachers_id_fkey(nom,telephone,pays)').order('prenom_affiche'),sb.from('messages').select('id,sender_id,recipient_id,body,read_at,created_at').order('created_at',{ascending:true}).limit(1000)]);
   A.profs=p||[];A.msgs=(m||[]).filter(x=>x.sender_id===A.uid||x.recipient_id===A.uid);
 }
 const admProf=id=>(A.profs||[]).find(x=>x.id===id),admNom=id=>{const p=admProf(id);return p?p.prenom_affiche+(p.profiles&&p.profiles.nom?' '+p.profiles.nom:''):'Compte supprimé'};
@@ -2415,17 +2464,29 @@ document.addEventListener('submit',async e=>{
 // administration
 const SGT={f:'ouvert'},sigOuv=()=>(A.signs||[]).filter(s=>s.statut==='ouvert').length,elBloq=id=>(A.bloques||[]).find(x=>x.student_id===id);
 async function loadSignalements(){const [{data:s},{data:b}]=await Promise.all([sb.from('signalements').select('*').order('id',{ascending:false}).limit(1000),sb.from('eleves_bloques').select('*')]);A.signs=s||[];A.bloques=b||[]}
+// fiche complète d'une personne concernée : photo, coordonnées, statut, historique et actions
+function sigFiche(s,cible){
+  const id=cible?s.cible_id:s.auteur_id,prof=(s.sens==='eleve_prof')===cible,nom=cible?s.cible:s.auteur,mail=cible?s.cible_email:s.auteur_email,p=prof?admProf(id):null,e=prof?null:(A.eleves||[]).find(x=>x.id===id),pf=p?p.profiles||{}:e||{},st=p?PST[p.statut]||PST.en_attente:null,bl=!prof&&elBloq(id);
+  const recus=(A.signs||[]).filter(x=>x.cible_id===id).length,faits=(A.signs||[]).filter(x=>x.auteur_id===id).length,nc=(A.liveLessons||[]).filter(l=>(prof?l.tid:l.sid)===id&&l.d<=Date.now()).length,img=p&&p.photo_path?pubUrl(p.photo_path):'';
+  return`<section aria-label="${cible?'Personne signalée':'Auteur du signalement'}" style="border:2px solid ${cible?'#ff6b4a':'var(--line)'};border-radius:16px;padding:14px;min-width:0"><div class="note" style="font-weight:700;margin:0 0 8px">${cible?'Personne signalée':'A fait le signalement'}</div>
+  <div style="display:flex;gap:12px;align-items:center"><div class="av" style="flex:none;background:${prof?'#7fd6c4':'#ffd23f'}">${safeImg(img)?`<img src="${esc(img)}" alt="Photo de ${esc(nom)}">`:esc(nom[0]||'?')}</div><div style="min-width:0"><b style="font-size:18px;overflow-wrap:anywhere">${esc(nom)}</b><br><span class="badge none">${prof?'Prof':'Élève'}</span> ${st?`<span class="badge ${st[0]}">${st[1]}</span>`:bl?'<span class="badge wait">Bloqué</span>':''}</div></div>
+  <p style="margin:10px 0 0;overflow-wrap:anywhere">${[mailR(mail),pf.telephone?`<a href="tel:${esc(String(pf.telephone).replace(/[^+\d]/g,''))}" style="color:inherit">${esc(pf.telephone)}</a>`:'',esc(pf.pays||'')].filter(Boolean).join('<br>')}</p>
+  <p class="note" style="margin:8px 0 0">${infosR([p?esc(p.langue):'',p&&p.ecole_id?'École : '+esc(ecoNom(p.ecole_id)):'',nc+' cours '+(prof?'donné':'suivi')+(nc>1?'s':''),recus?'signalé '+recus+' fois':'jamais signalé',faits?nbR(faits,'signalement envoyé').replace('signalement envoyés','signalements envoyés'):''])}</p>
+  ${p||e?'':'<p class="note" style="margin:8px 0 0">Ce compte n\'existe plus, ou c\'est un test.</p>'}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0">${p||e?`<button class="btn alt mini" type="button" data-sgfiche="${esc(mail||nom)}" data-sgq="${prof?'profs':'eleves'}" style="color:var(--ink)">Ouvrir sa fiche</button>`:''}${p?`<button class="btn alt mini" type="button" data-amsg="${esc(id)}" style="color:var(--ink)">Écrire</button>${p.statut==='valide'?`<button class="btn alt mini" type="button" data-psus="${esc(id)}" style="color:#b3261e">Suspendre</button>`:p.statut==='suspendu'?`<button class="btn mini" type="button" data-prea="${esc(id)}">Réactiver</button>`:''}`:e?`${mail?`<a class="btn alt mini" href="mailto:${esc(mail)}" style="color:var(--ink);text-decoration:none;display:inline-flex;align-items:center">Écrire</a>`:''}${btnBloq(id,nom)}`:''}</div></section>`}
+function sigCours(s){
+  const el=s.sens==='eleve_prof'?s.auteur_id:s.cible_id,pr=s.sens==='eleve_prof'?s.cible_id:s.auteur_id,L=(A.liveLessons||[]).filter(l=>l.sid===el&&l.tid===pr).sort((a,b)=>b.d-a.d);
+  return`<p class="note" style="margin:0"><b>Cours ensemble :</b> ${L.length?L.slice(0,5).map(l=>new Date(l.d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(l.trial?' (découverte)':'')).join(', ')+(L.length>5?' et '+(L.length-5)+' autres':''):'aucun'}</p>`}
 const btnBloq=(id,n)=>elBloq(id)?`<button class="btn mini" type="button" data-debloq="${esc(id)}">Débloquer</button>`:`<button class="btn alt mini" type="button" data-bloq="${esc(id)}" data-n="${esc(n)}" style="color:#b3261e">Bloquer</button>`;
 function sigAdmin(){
   const T=A.signs||[],L=T.filter(s=>SGT.f==='tous'||(SGT.f==='ouvert'?s.statut==='ouvert':s.statut!=='ouvert')),j=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'});
   return`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px">${[['ouvert','À traiter ('+sigOuv()+')'],['fini','Traités'],['tous','Tous']].map(([k,l])=>`<button class="chip" type="button" data-sgf="${k}" aria-pressed="${SGT.f===k}">${l}</button>`).join('')}</div>${L.length?L.map(s=>{
-    const prof=s.sens==='eleve_prof',n=T.filter(x=>x.cible_id===s.cible_id).length,p=prof&&admProf(s.cible_id),bl=!prof&&elBloq(s.cible_id),st=p?(PST[p.statut]||PST.en_attente):null,b=s.statut==='ouvert'?['wait','À traiter']:s.statut==='traite'?['ok2','Traité']:['none','Sans suite'];
+    const b=s.statut==='ouvert'?['wait','À traiter']:s.statut==='traite'?['ok2','Traité']:['none','Sans suite'];
     return`<article class="cand"><header><div style="flex:1;min-width:0"><h3 style="font-size:20px;margin:0">${esc(s.motif)}</h3><div class="note">Signalement n°${s.id} · ${j(s.created_at)}</div></div><span class="badge ${b[0]}">${b[1]}</span></header>
-    <p style="margin:0"><b>${prof?'Prof':'Élève'} signalé : ${esc(s.cible)}</b> ${st?`<span class="badge ${st[0]}">${st[1]}</span>`:bl?'<span class="badge wait">Bloqué</span>':''}${n>1?` <span class="badge wait">${n} signalements en tout</span>`:''}<br>${mailR(s.cible_email)}</p>
-    <p style="margin:0">Par ${prof?"l'élève":'le prof'} <b>${esc(s.auteur)}</b><br>${mailR(s.auteur_email)}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px">${sigFiche(s,true)}${sigFiche(s,false)}</div>
+    ${sigCours(s)}
     <p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border-radius:12px;padding:12px" dir="auto">${esc(s.texte)}</p>
-    ${s.statut==='ouvert'?`<div style="display:flex;gap:8px;flex-wrap:wrap">${p?`<button class="btn alt mini" type="button" data-amsg="${esc(s.cible_id)}" style="color:var(--ink)">Écrire au prof</button>${p.statut==='valide'?`<button class="btn alt mini" type="button" data-psus="${esc(s.cible_id)}" style="color:#b3261e">Suspendre le prof</button>`:p.statut==='suspendu'?`<button class="btn mini" type="button" data-prea="${esc(s.cible_id)}">Réactiver</button>`:''}`:prof?'':btnBloq(s.cible_id,s.cible).replace('Bloquer<',"Bloquer l'élève<")}</div>
-    <form class="rf" data-sgt="${s.id}"><label class="note" for="sgn${s.id}">Votre décision (visible par vous seul)</label><textarea id="sgn${s.id}" rows="2" maxlength="2000" placeholder="Ce que vous avez vérifié et décidé"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mini" type="submit" value="traite">Marquer comme traité</button><button class="btn alt mini" type="submit" value="sans_suite" style="color:var(--ink)">Classer sans suite</button></div></form>`
+    ${s.statut==='ouvert'?`<form class="rf" data-sgt="${s.id}"><label class="note" for="sgn${s.id}">Votre décision (visible par vous seul)</label><textarea id="sgn${s.id}" rows="2" maxlength="2000" placeholder="Ce que vous avez vérifié et décidé"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mini" type="submit" value="traite">Marquer comme traité</button><button class="btn alt mini" type="submit" value="sans_suite" style="color:var(--ink)">Classer sans suite</button></div></form>`
     :`<div class="note">${s.traite_le?'Clos le '+j(s.traite_le)+'. ':''}${s.note?'Décision : '+esc(s.note):''}</div><div><button class="btn alt mini" type="button" data-sgr="${s.id}" style="color:var(--ink)">Rouvrir</button></div>`}</article>`}).join(''):`<p>${SGT.f==='ouvert'?'Aucun signalement à traiter.':'Aucun signalement ici.'}</p>`}<p class="note">Écoutez les deux personnes avant de décider, sauf danger. Suspendre un prof ou bloquer un élève n'annule pas ses cours déjà réservés.</p>`}
 document.addEventListener('submit',async e=>{
   const f=e.target;
@@ -2434,6 +2495,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!LIVE||!A.live||!b.closest('#admin'))return;const d=b.dataset;
   if(d.sgf){SGT.f=d.sgf;drawAdmin()}
+  else if(d.sgfiche){RQ.t=d.sgq;RQ.q=d.sgfiche;A.tab='rech';drawAdmin()}
   else if(d.sgr){b.disabled=true;const {error}=await sb.from('signalements').update({statut:'ouvert',traite_le:null}).eq('id',+d.sgr);if(error){b.disabled=false;return alertBox(error.message)}await loadSignalements();SGT.f='ouvert';drawAdmin()}
   else if(d.bloq)enDialogue('Bloquer '+esc(d.n)+' ?',`<form id="bloqF" class="rf" data-id="${esc(d.bloq)}"><p style="margin:0">Cet élève ne pourra plus réserver, acheter de forfait ni écrire aux profs. Ses cours déjà réservés ne changent pas. Il n'est pas prévenu automatiquement : écrivez-lui par e-mail pour lui donner la raison.</p><label class="note" for="bloqM">Motif (gardé dans votre espace)</label><input id="bloqM" minlength="3" maxlength="300" required style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit" style="background:#b3261e;color:#fff">Bloquer cet élève</button></form>`);
   else if(d.debloq){b.disabled=true;const {error}=await sb.from('eleves_bloques').delete().eq('student_id',d.debloq);if(error){b.disabled=false;return alertBox(error.message)}await loadSignalements();drawAdmin()}});
