@@ -636,7 +636,7 @@ DEV.veut=/^[A-Z]{3}$/.test(v)?v:DEV.auto}
 const DEVS=[...new Set(['EUR',...ZONES.split(';').map(g=>g.slice(0,3))])];
 const devFmt=(n,c)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:c,minimumFractionDigits:n<100?2:0,maximumFractionDigits:n<100?2:0}).format(n);
 const enDev=n=>DEV.c==='EUR'||!(DEV.t[DEV.c]>0)?'':'≈ '+devFmt(n*DEV.t[DEV.c]*DEV.marge,DEV.c); // vide si le visiteur est en euros
-const prixE=n=>prixFr(n)+' €';
+const prixE=n=>prixFr(n)+'\u00a0€';
 const prixV=n=>enDev(n)?`${enDev(n)} <small>(${prixE(n)})</small>`:prixE(n);
 const prixT=n=>enDev(n)?`${enDev(n)} (${prixE(n)})`:prixE(n);
 const devNote=()=>enDev(1)?`<p class="note" style="margin:0">Prix fixé en euros. Le montant en ${esc(devNom(DEV.c))} est une estimation, frais de change compris. Le montant exact s'affiche sur la page de paiement, avant de payer.</p>`:'';
