@@ -53,4 +53,58 @@ r(`        if (!x) throw new Error("Ce compte n'est pas en ligne.");`,`        i
 r(`: "Votre profil n'est plus visible par les élèves pour le moment.", "Motif : " + motif,`,`: "Votre profil n'est plus visible par les élèves pour le moment.", (ecole ? "" : duree) + "Motif : " + motif,`);
 r(`      return json(await exclure(p.type === "ecole", String(p.id), motif));`,`      if (p.type === "eleve") return json(await bannirEleve(String(p.id), motif));
       return json(await exclure(p.type === "ecole", String(p.id), motif));`);
+r(`  for (const f of forfaits) {
+    try {
+      const m = await rembourserForfait(f); rembourse += m;`,`  for (const f of forfaits) {
+    try {
+      if (!ecole) {
+        // le prof part : l'élève choisit entre un autre prof et un remboursement. Sans réponse après 30 jours, il est remboursé
+        if (f.prof_parti_le) continue;
+        ok(await db.from("forfaits").update({ prof_parti_le: new Date().toISOString() }).eq("id", f.id));
+        try { if (BREVO && MAIL_FROM) await envoyer(f.student_id, gabarit("Votre forfait : choisissez la suite", f.profiles?.prenom || "", nom + " ne donne plus de cours sur Talk International.", "Il vous reste " + f.restants + " cours, d'une valeur de " + euros(f.restants * Number(f.prix_unitaire)), "Vous pouvez les garder avec un autre prof, ou vous faire rembourser. Choisissez dans « Mes cours ». Sans réponse de votre part dans les 30 jours, nous vous remboursons.", false, "Choisir")); } catch (e) { console.error("E-mail forfait", f.id, (e as Error).message); }
+        continue;
+      }
+      const m = await rembourserForfait(f); rembourse += m;`);
+r(`async function versements() {
+  let confirmes = 0, verses = 0, erreurs = 0;`,`// Transfert vers un prof moins cher : rend la différence. Peut être relancé sans rembourser deux fois
+async function rendreDifference(f: Any) {
+  const m = Math.round(Number(f.a_rembourser) * 100);
+  if (m > 0) await stripe("refunds", { payment_intent: f.stripe_payment_intent, amount: m }, "POST", "difference-forfait-" + f.id);
+  ok(await db.from("forfaits").update({ a_rembourser: 0 }).eq("id", f.id));
+}
+
+async function versements() {
+  let confirmes = 0, verses = 0, erreurs = 0;
+  for (const f of (ok(await db.from("forfaits").select("*").gt("a_rembourser", 0).limit(20)) ?? []) as Any[]) {
+    try { await rendreDifference(f); } catch (e) { erreurs++; console.error("Différence forfait", f.id, (e as Error).message); }
+  }
+  // prof parti et pas de réponse de l'élève après 30 jours, ou forfait bientôt expiré : remboursement
+  const jour = 86400000, sans = (ok(await db.from("forfaits").select("*").eq("paye", true).eq("statut", "actif").gt("restants", 0).not("prof_parti_le", "is", null)
+    .or("prof_parti_le.lt." + new Date(Date.now() - 30 * jour).toISOString() + ",expire_le.lt." + new Date(Date.now() + jour).toISOString()).limit(20)) ?? []) as Any[];
+  for (const f of sans) {
+    try {
+      const m = await rembourserForfait(f);
+      try { if (BREVO && MAIL_FROM) await envoyer(f.student_id, gabarit("Votre forfait est remboursé", "", "Votre prof ne donne plus de cours, et vous n'avez pas choisi d'autre prof.", "Remboursement de vos cours restants : " + euros(m), "L'argent revient sur la carte utilisée pour l'achat, en général sous 5 à 10 jours.", false)); } catch (e) { console.error("E-mail forfait", f.id, (e as Error).message); }
+    } catch (e) { erreurs++; console.error("Forfait sans réponse", f.id, (e as Error).message); }
+  }`);
+r(`    // --- Administrateur : ce qu'il doit envoyer lui-même par Payoneer
+`,`    // --- Élève : son prof est parti, garder les cours restants avec un autre prof
+    if (p.action === "forfait_transferer") {
+      const { data: t } = await db.from("teachers").select("id, prenom_affiche, statut, stripe_ready, stripe_account_id, mode_versement, ecoles(statut, stripe_ready, stripe_account_id, mode_versement)").eq("id", String(p.teacher_id)).single();
+      if (!t || t.statut !== "valide") throw new Error("Ce prof n'est pas disponible.");
+      if (!payable((t as Any).ecoles?.statut === "valide" ? (t as Any).ecoles : t)) throw new Error("Ce prof n'a pas encore activé ses paiements.");
+      const r = ok(await db.rpc("transferer_forfait", { p_id: Number(p.forfait_id), p_eleve: user.id, p_prof: t.id }));
+      const { data: f } = await db.from("forfaits").select("*, profiles!forfaits_student_id_fkey(prenom)").eq("id", r.id).single();
+      try { await rendreDifference(f); } catch (e) { console.error("Différence forfait", r.id, (e as Error).message); }
+      const eleve = f?.profiles?.prenom || "";
+      try { if (BREVO && MAIL_FROM) {
+        await envoyer(user.id, gabarit("Vos cours sont transférés", eleve, "Vos cours restants sont maintenant avec " + t.prenom_affiche + ".", r.cours + " cours de 50 min à réserver", Number(r.difference) > 0 ? "Ce prof est moins cher : la différence, " + euros(Number(r.difference)) + ", vous est remboursée, en général sous 5 à 10 jours." : "Réservez vos cours quand vous voulez.", false));
+        await envoyer(t.id, gabarit("Un élève vous rejoint avec un forfait", t.prenom_affiche, (eleve || "Un élève") + " continue ses cours avec vous.", r.cours + " cours de 50 min déjà payés", f?.ecole_id ? "Votre école reçoit le paiement de ces cours." : "Votre part vous est versée " + DELAI_JOURS + " jours après chaque cours donné.", true));
+      } } catch (e) { console.error("E-mail transfert", r.id, (e as Error).message); }
+      return json({ ok: true, cours: r.cours, difference: Number(r.difference), prof: t.prenom_affiche });
+    }
+
+    // --- Administrateur : ce qu'il doit envoyer lui-même par Payoneer
+`);
+r(`"Vos cours à venir sont annulés et les élèves remboursés. Les cours déjà donnés`,`"Vos cours à venir sont annulés. Les cours déjà donnés`);
 return v}
