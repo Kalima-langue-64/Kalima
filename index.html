@@ -1425,10 +1425,12 @@ function drawAdmin(){
   const L=adminLessons(),now=Date.now(),pct=l=>l.com??A.rate,done=L.filter(l=>!l.trial&&(A.live?l.paye:l.d<=now)),ca=done.reduce((a,l)=>a+l.price,0)-refunds().reduce((a,x)=>a+x.refund,0),com=done.reduce((a,l)=>a+l.price*pct(l)/100,0)-refunds().reduce((a,x)=>a+x.refund*pct(x)/100,0);
   const profs=all();
   const k=[[eur(ca),A.live?'encaissés, remboursements déduits':'chiffre d\'affaires des cours'],[eur(com),'votre commission'+(A.live?'':' ('+A.rate+' %)')],[eur(ca-com),A.live?'part des profs et des écoles':'à reverser aux profs'],[profs.filter(visible).length,'profs en ligne'],[A.pending.length,'profs à valider'],[new Set(L.map(l=>l.el)).size,'élèves actifs']];
-  const T=[['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')],['avis','Avis'],...(A.live?[['bib','Bibliothèque des cours'],['essai','Tester le site']]:[])];
+  const T=[...(A.live?[['rech','Rechercher']]:[]),['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')],['avis','Avis'],...(A.live?[['preuves','Preuves d\'accord'],['bib','Bibliothèque des cours'],['essai','Tester le site']]:[])];
   let h='';
   if(A.tab==='bib'&&A.live)h=abUI();
   else if(A.tab==='ecoles'&&A.live)h=ecoAdmin();
+  else if(A.tab==='rech'&&A.live)h=rechUI();
+  else if(A.tab==='preuves'&&A.live)h=preuvesUI();
   else if(A.tab==='msg'&&A.live)h=admMsgs();
   else if(A.tab==='profs'&&A.live)h=admProfs();
   else if(A.tab==='valid'){
@@ -2371,14 +2373,49 @@ document.addEventListener('click',async e=>{
     else enDialogue('Supprimer '+n+' ?',`<p>Son compte, son profil, ses documents et ses messages sont effacés. <b>C'est définitif.</b></p><button class="btn" type="button" data-psupok="${esc(d.psup)}" style="background:#b3261e;color:#fff">Supprimer définitivement</button>`)});
   else if(d.psupok)agir(async()=>{const {error}=await sb.rpc('admin_supprimer_prof',{p_prof:d.psupok,p_confirme:true});if(error)throw error;await admFichiers(d.psupok);$('dlg').close();await Promise.all([loadPending(),loadAdminData(),loadTeachers()]);drawAdmin()});
 });
+// ===== Administration : recherche (élèves, profs, écoles) et preuves d'accord =====
+const RQ={q:'',t:'tous',p:''}; // t : ce qu'on cherche ; p : recherche dans les preuves
+const sansAcc=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const trouve=(q,...c)=>{const x=sansAcc(c.filter(Boolean).join(' '));return sansAcc(q).split(/\s+/).every(m=>x.includes(m))};
+const pageTout=async f=>{const R=[];for(let i=0;i<10;i++){const {data,error}=await f().range(i*1000,i*1000+999);if(error)return R;R.push(...data);if(data.length<1000)break}return R};
+async function loadRecherche(){[A.eleves,A.accords]=await Promise.all([pageTout(()=>sb.rpc('admin_eleves')),pageTout(()=>sb.from('accords_retractation').select('*').order('id',{ascending:false}))])}
+const champR=(id,l,v,ph)=>`<label for="${id}" style="font-weight:600">${l}</label><input id="${id}" type="search" autocomplete="off" value="${esc(v)}" placeholder="${ph}" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);font-size:16px;margin:6px 0 12px">`;
+const btnR=(d,l)=>`<button class="btn alt mini" type="button" ${d} style="color:var(--ink)">${l}</button>`;
+const mailR=m=>m?`<a href="mailto:${esc(m)}" style="color:inherit;overflow-wrap:anywhere">${esc(m)}</a>`:'';
+const infosR=l=>l.filter(Boolean).join(' · ');
+const nbR=(n,s)=>n+' '+s+(n>1?'s':'');
+function rechListe(){
+  const q=RQ.q.trim(),L=(A.liveLessons||[]).filter(l=>l.paye&&!l.trial),preuves=k=>(A.accords||[]).filter(k).length,j=d=>'inscrit le '+new Date(d).toLocaleDateString('fr-FR'),R=[];
+  const ligne=(type,nom,badge,infos,note,bt)=>`<div class="row"><div style="min-width:0"><span class="badge none">${type}</span> <b>${esc(nom)}</b>${badge}<br>${infos}<br><span class="note">${note}</span></div><div style="display:flex;gap:8px;flex-wrap:wrap">${bt}</div></div>`;
+  if(RQ.t==='tous'||RQ.t==='eleves')(A.eleves||[]).filter(e=>trouve(q,e.prenom,e.nom,e.email,e.telephone,e.pays)).forEach(e=>{const n=preuves(a=>a.student_id===e.id);R.push(ligne('Élève',[e.prenom,e.nom].filter(Boolean).join(' ')||'Sans nom','',infosR([mailR(e.email),esc(e.telephone||''),esc(e.pays||'')]),infosR([nbR(L.filter(l=>l.sid===e.id).length,'cours payé'),j(e.created_at)]),n?btnR(`data-rpreuve="${esc(e.email||[e.prenom,e.nom].join(' '))}"`,'Preuves ('+n+')'):''))});
+  if(RQ.t==='tous'||RQ.t==='profs')(A.profs||[]).filter(p=>trouve(q,admNom(p.id),(A.mails||{})[p.id],p.langue,p.ecole_id&&ecoNom(p.ecole_id))).forEach(p=>{const s=PST[p.statut]||PST.en_attente,n=preuves(a=>a.teacher_id===p.id);R.push(ligne('Prof',admNom(p.id),` <span class="badge ${s[0]}">${s[1]}</span>`,infosR([mailR((A.mails||{})[p.id]),esc(p.langue)]),infosR([p.ecole_id?'École : '+esc(ecoNom(p.ecole_id)):'Indépendant',nbR(L.filter(l=>l.tid===p.id).length,'cours payé')]),btnR(`data-amsg="${esc(p.id)}"`,'Message')+(n?btnR(`data-rpreuve="${esc(admNom(p.id))}"`,'Preuves ('+n+')'):'')))});
+  if(RQ.t==='tous'||RQ.t==='ecoles')(A.ecoles||[]).filter(e=>trouve(q,e.nom,e.numero,e.ville,e.pays,e.contact,e.telephone,(A.mails||{})[e.id])).forEach(e=>{const np=(A.profs||[]).filter(p=>p.ecole_id===e.id).length,n=preuves(a=>a.ecole_id===e.id);R.push(ligne('École',e.nom,` <span class="badge ${e.statut==='valide'?'ok2':'wait'}">${e.statut==='valide'?'Validée':e.statut==='en_attente'?'En attente':esc(e.statut)}</span>`,infosR([mailR((A.mails||{})[e.id]),esc(e.telephone||'')]),infosR([esc(e.ville),esc(e.pays),'numéro '+esc(e.numero),'responsable : '+esc(e.contact),nbR(np,'prof')]),(np?btnR(`data-rprofs="${esc(e.nom)}"`,'Voir ses profs'):'')+(n?btnR(`data-rpreuve="${esc(e.nom)}"`,'Preuves ('+n+')'):'')))});
+  return`<p class="note" role="status" style="margin:0 0 10px">${R.length?nbR(R.length,'résultat')+(R.length>100?', les 100 premiers sont affichés. Précisez votre recherche.':''):'Aucun résultat. Essayez un autre mot, ou moins de lettres.'}</p><div class="rows">${R.slice(0,100).join('')}</div>`}
+const rechUI=()=>`${champR('admRech','Rechercher une personne ou une école',RQ.q,'Nom, e-mail, téléphone, ville, langue…')}<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px">${[['tous','Tous'],['eleves','Élèves'],['profs','Profs'],['ecoles','Écoles']].map(([k,l])=>`<button class="chip" type="button" data-rtype="${k}" aria-pressed="${RQ.t===k}">${l}</button>`).join('')}</div><div id="admRechL">${rechListe()}</div>`;
+const preuvesL=()=>(A.accords||[]).filter(a=>trouve(RQ.p,a.eleve,a.eleve_email,a.prof,a.ecole,new Date(a.accepte_le).toLocaleDateString('fr-FR'),a.type,'n°'+a.id));
+const quand=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'medium'});
+function preuvesListe(){
+  const L=preuvesL();
+  return`<p class="note" role="status" style="margin:0 0 10px">${L.length?nbR(L.length,'preuve')+(L.length>100?', les 100 plus récentes sont affichées. Précisez votre recherche.':''):(A.accords||[]).length?'Aucune preuve ne correspond.':"Aucune preuve pour le moment. Elles s'ajoutent ici dès qu'un élève accepte, juste avant de payer."}</p><div class="rows">${L.slice(0,100).map(a=>`<div class="row"><div style="min-width:0"><b>${esc(a.eleve)}</b> · ${mailR(a.eleve_email)}<br>Accord donné le <b>${quand(a.accepte_le)}</b><br><span class="note">Preuve n°${a.id} · ${a.type==='forfait'?'Forfait de '+a.nb+' cours':'Cours du '+(a.debut?new Date(a.debut).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'—')} avec ${esc(a.prof)}${a.ecole?' (école '+esc(a.ecole)+')':''}</span><details style="margin-top:6px"><summary style="cursor:pointer">Texte accepté</summary><p style="margin:6px 0 0">« ${esc(a.texte)} »</p></details></div></div>`).join('')}</div>${L.length?`<p style="margin:12px 0 0">${btnR('data-rcsv="1"','Télécharger la liste (CSV)')}</p>`:''}`}
+const preuvesUI=()=>`<p style="margin:0 0 12px">Chaque élève accepte, avant de payer, que ses cours commencent pendant le délai de rétractation de 14 jours. Une preuve montre l'accord, pas le paiement : vérifiez le paiement dans « Paiements et commission ».</p>${champR('admPreuve','Rechercher une preuve',RQ.p,'Élève, e-mail, prof, école ou date (25/12/2026)')}<div id="admPreuveL">${preuvesListe()}</div>`;
+document.addEventListener('input',e=>{if(e.target.id==='admRech'){RQ.q=e.target.value;$('admRechL').innerHTML=rechListe()}else if(e.target.id==='admPreuve'){RQ.p=e.target.value;$('admPreuveL').innerHTML=preuvesListe()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!A.live||!b.closest('#admin'))return;const d=b.dataset;
+  if(d.rtype){RQ.t=d.rtype;drawAdmin()}
+  else if(d.rprofs){RQ.t='profs';RQ.q=d.rprofs;drawAdmin()}
+  else if(d.rpreuve){RQ.p=d.rpreuve;A.tab='preuves';drawAdmin()}
+  else if(d.rcsv){
+    const c=s=>{s=String(s??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},r=[['Preuve','Accord donné le','Élève','E-mail','Prof','École','Achat','Début du cours','Nombre de cours','Texte accepté']].concat(preuvesL().map(a=>[a.id,quand(a.accepte_le),a.eleve,a.eleve_email,a.prof,a.ecole,a.type,a.debut?quand(a.debut):'',a.nb,a.texte]));
+    const u=URL.createObjectURL(new Blob(['\ufeff'+r.map(l=>l.map(c).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download='preuves-accord-'+new Date().toISOString().slice(0,10)+'.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+});
 // administration : vrais cours, commission, litiges
 async function loadAdminData(){
   const [{data:ls},{data:st},{data:ds}]=await Promise.all([
     sb.from('lessons').select('*, teachers(prenom_affiche), profiles!lessons_student_id_fkey(prenom)').neq('statut','annule').order('starts_at',{ascending:false}),
     sb.from('settings').select('*').eq('id',1).single(),
     sb.from('disputes').select('*, lessons(starts_at,prix,commission_pct), teachers(prenom_affiche), profiles!disputes_student_id_fkey(prenom)').order('created_at',{ascending:false})]);
-  A.liveLessons=(ls||[]).map(l=>({prof:l.teachers?l.teachers.prenom_affiche:'',el:(l.profiles&&l.profiles.prenom)||'Élève',m:l.duree_min,d:Date.parse(l.starts_at),price:+l.prix,trial:l.type==='decouverte',paye:l.paye,com:l.commission_pct??undefined,ec:l.ecole_id||null,verse:l.verse_le?Date.parse(l.verse_le):0}));
-  if(st){A.rate=+st.commission_pct;A.rateE=+(st.commission_ecole_pct??10)}await Promise.all([loadEcoAdmin(),loadProfsAdmin()]);
+  A.liveLessons=(ls||[]).map(l=>({sid:l.student_id,tid:l.teacher_id,prof:l.teachers?l.teachers.prenom_affiche:'',el:(l.profiles&&l.profiles.prenom)||'Élève',m:l.duree_min,d:Date.parse(l.starts_at),price:+l.prix,trial:l.type==='decouverte',paye:l.paye,com:l.commission_pct??undefined,ec:l.ecole_id||null,verse:l.verse_le?Date.parse(l.verse_le):0}));
+  if(st){A.rate=+st.commission_pct;A.rateE=+(st.commission_ecole_pct??10)}await Promise.all([loadEcoAdmin(),loadProfsAdmin(),loadRecherche()]);
   const [{data:av},{data:fo}]=await Promise.all([sb.from('reviews').select('id,etoiles,commentaire,masque,created_at,teachers(prenom_affiche),profiles!reviews_student_id_fkey(prenom)').order('created_at',{ascending:false}),sb.from('forfaits').select('*, teachers(prenom_affiche), profiles!forfaits_student_id_fkey(prenom)').eq('paye',true).order('created_at',{ascending:false})]);
   A.avis=av||[];A.forf=fo||[];
   A.disputes=(ds||[]).map(x=>({id:x.id,live:true,el:(x.profiles&&x.profiles.prenom)||'Élève',prof:x.teachers?x.teachers.prenom_affiche:'',d:x.lessons?Date.parse(x.lessons.starts_at):Date.parse(x.created_at),price:x.lessons?+x.lessons.prix:0,motif:x.motif,txt:x.description,statut:x.statut,refund:+x.montant_rembourse||0,com:(x.lessons&&x.lessons.commission_pct)??undefined,why:x.motif_refus,ts:Date.parse(x.created_at)}));
