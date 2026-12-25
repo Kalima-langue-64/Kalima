@@ -1675,7 +1675,7 @@ function parcEtapes(){
       ['Activer les paiements',!!(t&&(t.stripe_ready||t.ecole_id)),'En haut du tableau de bord, cliquez sur « Activer avec Stripe ». Stripe est simulé.',v==='tableau-prof'?null:lien('Ouvrir le tableau de bord','tableau-prof')],['Validation par l\'équipe',!!(t&&t.statut==='valide'),'Sur le vrai site, vous le faites dans « Validation des profs ».',['Valider comme l\'administrateur','valider']],
       ['Ouvrir des créneaux',!!(t&&t.statut==='valide'&&L('availability',x=>x.teacher_id===u).length),'Dans l\'agenda, cliquez sur une case pour ouvrir un horaire.',v==='tableau-prof'?null:lien('Ouvrir l\'agenda','tableau-prof')],['Le prof est en ligne',false,'Les élèves le trouvent dans la recherche et peuvent réserver.',['Voir comme un élève','eleve']]]}
   const e=L('ecoles',x=>x.id===u)[0],d=L('ecole_documents',x=>x.ecole_id===u);
-  return[['Créer le compte',!!c,'Remplissez le formulaire, puis cliquez sur « Inscrire mon école ».',v==='inscrire-ecole'?plein:lien('Ouvrir le formulaire','inscrire-ecole')],conf,['Envoyer le dossier',!!(e&&d.length),'Remplissez encore le formulaire de l\'école, puis envoyez-le : le compte est maintenant confirmé.',v==='espace-ecole'?plein:lien('Ouvrir l\'espace école','espace-ecole')],['Activer les paiements',!!(e&&e.stripe_ready),'Dans l\'espace école, cliquez sur « Activer avec Stripe ». Stripe est simulé.',v==='espace-ecole'?null:lien('Ouvrir l\'espace école','espace-ecole')],['Validation par l\'équipe',!!(e&&e.statut==='valide'),'Sur le vrai site, vous le faites dans « Écoles ».',['Valider comme l\'administrateur','valider']],['L\'école est en ligne',false,`Son code est ${e?e.code:''}. Les élèves voient l'école sur la fiche de ses profs : inscrivez un prof avec ce code pour le vérifier.`,['Inscrire un prof avec ce code','profecole']]]}
+  return[['Créer le compte',!!c,'Remplissez le formulaire, puis cliquez sur « Créer le compte de mon école ».',v==='inscrire-ecole'?plein:lien('Ouvrir le formulaire','inscrire-ecole')],conf,['Envoyer le dossier',!!(e&&d.length),'Le compte est confirmé. Remplissez le dossier de l\'école, une seule fois, puis envoyez-le.',v==='espace-ecole'?plein:lien('Ouvrir l\'espace école','espace-ecole')],['Activer les paiements',!!(e&&e.stripe_ready),'Dans l\'espace école, cliquez sur « Activer avec Stripe ». Stripe est simulé.',v==='espace-ecole'?null:lien('Ouvrir l\'espace école','espace-ecole')],['Validation par l\'équipe',!!(e&&e.statut==='valide'),'Sur le vrai site, vous le faites dans « Écoles ».',['Valider comme l\'administrateur','valider']],['L\'école est en ligne',false,`Son code est ${e?e.code:''}. Les élèves voient l'école sur la fiche de ses profs : inscrivez un prof avec ce code pour le vérifier.`,['Inscrire un prof avec ce code','profecole']]]}
 let parcVu='';
 function parcBarre(){
   if(!PARC[ESSAI])return;const E=parcEtapes(),i=Math.max(0,E.findIndex(x=>!x[1])),fini=E.every(x=>x[1]),k=fini?E.length-1:i,x=E[k],cle=JSON.stringify([E,location.hash]);if(cle===parcVu)return;parcVu=cle;
@@ -1690,7 +1690,7 @@ async function parcRemplir(){
   let f=null;
   if(ESSAI==='nprof'){f=$('apply');Object.entries({aName:'Nadia',aLast:'Testeur',aMail:'nadia@test.invalid',aTel:'0600000000',aPass:'motdepasse-test',aPrice:'22',aSpeak:'Français, arabe',aXp:"3 ans d'enseignement",aTags:'Conversation, Débutants',aBio:'Profil fictif créé pour tester le parcours. Cours vivants, à votre rythme.',aCgu:1,aStat:1}).forEach(([k,v])=>met(k,v));
     await fich('aPhoto','photo-test.png','Photo');await fich('aKbis','kbis-test.png','Preuve d\'activité');await fich('aId','identite-test.png','Pièce d\'identité');await fich('aRib','rib-test.png','RIB');await fich('aVideo','video-test.mp4','',true)}
-  else if(ESSAI==='necole'){f=$('ecoleF');Object.entries({eNom:'École Parcours Test',eNum:'123 456 789 00012',eVille:'Bayonne',ePres:'École fictive créée pour tester le parcours.',eCont:'Karim Testeur',eTel:'0500000000',eMail:'ecole@test.invalid',ePass:'motdepasse-test',eCgu:1}).forEach(([k,v])=>met(k,v));await fich('eD_registre','registre-test.png','Preuve d\'existence');await fich('eD_identite','identite-test.png','Pièce d\'identité')}
+  else if(ESSAI==='necole'){f=$('ecoleC')||$('ecoleF');Object.entries({eNom:'École Parcours Test',eNum:'123 456 789 00012',eVille:'Bayonne',ePres:'École fictive créée pour tester le parcours.',eCont:'Karim Testeur',eTel:'0500000000',eMail:'ecole@test.invalid',ePass:'motdepasse-test',eCgu:1}).forEach(([k,v])=>met(k,v));await fich('eD_registre','registre-test.png','Preuve d\'existence');await fich('eD_identite','identite-test.png','Pièce d\'identité')}
   else{f=$('aForm');if(!$('suFirst')){const t=$('tUp');if(t)t.click();f=$('aForm')}Object.entries({suFirst:'Hugo',suMail:'hugo@test.invalid',suPass:'motdepasse-test',suCgu:1}).forEach(([k,v])=>met(k,v))}
   const b=f&&f.querySelector('[type=submit]');if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
 document.addEventListener('click',async e=>{
@@ -2005,11 +2005,11 @@ const ecoBadge=t=>{const e=ecoDe(t.eid);return e?`${ecoLogo(e,36)}<div class="ec
 const ecoFiche=t=>{const e=ecoDe(t.eid);return e?`<div><h4>Son école</h4>${ecoLogo(e,64)}<p style="margin:6px 0 0"><b>${esc(e.nom)}</b>, ${esc(e.ville)} (${esc(e.pays)}).</p><div class="ecob">✓ École vérifiée</div>${e.certification?` <div class="ecob cert">Certificat vérifié : ${esc(e.certification)}</div>`:''}<p class="note" style="margin:6px 0 0">L'équipe Talk International a contrôlé l'existence de l'école et l'identité de son responsable${e.certification?', ainsi que son certificat':''}.</p>${e.presentation?`<p class="note" style="margin:6px 0 0">${esc(e.presentation)}</p>`:''}</div>`:''};
 const lienEcole=c=>ORIGIN+'?ecole='+encodeURIComponent(c)+'#devenir';
 // formulaire d'inscription ; compte=true si le compte existe déjà mais que la fiche de l'école manque
-function drawInscEcole(compte){
+function drawInscEcole(compte){const P=compte&&EC.p||{};
   $('ecoleWrap').innerHTML=`<div class="ecol"><div><h2>Inscrivez votre école sur Talk International</h2><p>Mettez vos profs à disposition de nouveaux élèves, en ligne. Votre école reçoit les paiements et suit tout au même endroit.</p>
   <ul><li><b>Commission de ${A.rateE??10} %</b> sur chaque cours payé, au lieu de ${A.rate} % pour un prof indépendant</li><li>Un seul versement pour l'école, 15 jours après chaque cours</li><li>Autant de profs que vous voulez</li><li>Le badge « École vérifiée » et le nom de votre école sur la fiche de chaque prof</li><li>Votre certificat affiché aussi, si vous en avez un</li><li>Prix conseillé : ${PRIXE} € le cours de 50 min. Le prix reste libre.</li></ul>
-  <h3>Les étapes</h3><ol><li><b>Inscrivez l'école</b> et envoyez ses documents.</li><li><b>Activez vos paiements</b> dans votre espace. L'identité du responsable est vérifiée à cette étape.</li><li><b>Nous vérifions le dossier.</b> Vous recevez un e-mail avec le code de votre école.</li><li><b>Donnez ce code à vos profs.</b> Chacun crée son compte avec ce code, et il est rattaché à votre école.</li><li><b>Protégez le compte de l'école</b> avec un code sur votre téléphone, en 2 minutes (<a href="#guide-securite" style="color:inherit">marche à suivre</a>).</li></ol></div>
-  <form class="apply" id="ecoleF"><h3 class="full fh">Mon école</h3>
+  <h3>Les étapes</h3><ol><li><b>Créez le compte</b> avec votre e-mail, puis confirmez votre adresse.</li><li><b>Remplissez le dossier de l'école</b> et envoyez ses documents, une seule fois.</li><li><b>Activez vos paiements</b> dans votre espace. L'identité du responsable est vérifiée à cette étape.</li><li><b>Nous vérifions le dossier.</b> Vous recevez un e-mail avec le code de votre école.</li><li><b>Donnez ce code à vos profs.</b> Chacun crée son compte avec ce code, et il est rattaché à votre école.</li><li><b>Protégez le compte de l'école</b> avec un code sur votre téléphone, en 2 minutes (<a href="#guide-securite" style="color:inherit">marche à suivre</a>).</li></ol></div>
+  ${compte?`<form class="apply" id="ecoleF"><p class="note full" style="margin:0"><b>Étape 2 sur 2.</b> Votre compte est prêt. Il ne reste que le dossier de l'école.</p><h3 class="full fh">Mon école</h3>
   <label class="full">Nom de l'école<input id="eNom" minlength="2" maxlength="120" required autocomplete="organization"></label>
   <label>Numéro officiel (SIRET, RNA ou registre de commerce)<input id="eNum" minlength="3" maxlength="40" required></label>
   <label>Site internet (facultatif)<input id="eSite" maxlength="190" placeholder="www.monecole.com" inputmode="url"></label>
@@ -2017,15 +2017,31 @@ function drawInscEcole(compte){
   <label class="full">Agrément ou certification (facultatif)<input id="eCert" maxlength="120" placeholder="Agrément du ministère…"><span class="note" style="font-weight:400">Joignez le certificat plus bas. Il s'affiche aux élèves une fois vérifié.</span></label>
   <label class="full">Présentation de l'école, visible par les élèves<textarea id="ePres" rows="4" maxlength="1500" required></textarea></label>
   <h3 class="full fh">Le responsable</h3>
-  <label>Prénom et nom<input id="eCont" minlength="2" maxlength="120" required autocomplete="name"></label><label>Téléphone<input id="eTel" type="tel" maxlength="40" required autocomplete="tel"></label>
-  ${compte?'':'<label>E-mail<input id="eMail" type="email" required autocomplete="email"></label><label>Mot de passe (8 caractères minimum)<input id="ePass" type="password" minlength="8" required autocomplete="new-password"></label>'}
+  <label>Prénom et nom<input id="eCont" value="${esc(P.prenom||'')}" minlength="2" maxlength="120" required autocomplete="name"></label><label>Téléphone<input id="eTel" value="${esc(P.telephone||'')}" type="tel" maxlength="40" required autocomplete="tel"></label>
   <fieldset class="full docs"><legend>Documents de l'école</legend>${Object.entries(EDOC).map(([k,n])=>`<label>${n}<input id="eD_${k}" type="file" accept=".pdf,image/*" ${k==='autorisation'?'':'required'}></label>`).join('')}<span class="note">PDF, JPG ou PNG. Visibles seulement par vous et l'équipe Talk International.</span></fieldset>
   <label class="full chk"><input type="checkbox" id="eCgu" required><span>Je peux engager cette école, et j'accepte les <a href="#conditions-ecoles" target="_blank" style="color:inherit">conditions des écoles</a> et la <a href="#confidentialite" target="_blank" style="color:inherit">politique de confidentialité</a></span></label>
-  <button class="btn full" type="submit">Inscrire mon école</button>
-  <p class="note full" style="margin:0">École déjà inscrite ? <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">Se connecter</a>. Prof indépendant ? <a href="#devenir" style="color:#0f3d3e;font-weight:600">Devenir prof</a></p></form></div>`;
+  <button class="btn full" type="submit">Envoyer le dossier de mon école</button></form>`:`<form class="apply" id="ecoleC"><p class="note full" style="margin:0"><b>Étape 1 sur 2.</b> Créez d'abord votre compte. Vous remplirez ensuite le dossier de l'école, une seule fois.</p><h3 class="full fh">Mon compte</h3>
+  <label>Prénom et nom du responsable<input id="eCont" minlength="2" maxlength="120" required autocomplete="name"></label><label>Téléphone<input id="eTel" type="tel" maxlength="40" required autocomplete="tel"></label>
+  <label>E-mail<input id="eMail" type="email" required autocomplete="email"></label><label>Mot de passe (8 caractères minimum)<input id="ePass" type="password" minlength="8" required autocomplete="new-password"></label>
+  <label class="full chk"><input type="checkbox" id="eCgu" required><span>J'accepte les <a href="#conditions-ecoles" target="_blank" style="color:inherit">conditions des écoles</a> et la <a href="#confidentialite" target="_blank" style="color:inherit">politique de confidentialité</a></span></label>
+  <button class="btn full" type="submit">Créer le compte de mon école</button>
+  <p class="note full" style="margin:0">École déjà inscrite ? <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">Se connecter</a>. Prof indépendant ? <a href="#devenir" style="color:#0f3d3e;font-weight:600">Devenir prof</a></p></form>`}</div>`;
 }
 async function ecoDocs(uid,liste){const rows=[];for(const [type,f] of liste){const path=uid+'/ecole-'+type+'-'+Date.now()+'-'+clean(f.name);const {error}=await sb.storage.from('documents').upload(path,f,{upsert:false});if(error)throw new Error('Envoi du fichier « '+f.name+' » impossible : '+error.message);rows.push({ecole_id:uid,type,file_path:path})}
   for(const r of rows){const {error}=await sb.from('ecole_documents').insert(r);if(error)throw error}}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='ecoleC')return;e.preventDefault();
+  const f=e.target,btn=f.querySelector('[type=submit]');if(!LIVE)return liveErr(f,'Connexion à Talk International impossible pour le moment. Rechargez la page dans quelques minutes.');
+  btn.disabled=true;btn.textContent='Création en cours…';
+  try{
+    await loadSession();if(SES&&SES.role==='ecole'){location.hash='espace-ecole';return}
+    if(SES)throw new Error('Vous êtes connecté avec un autre compte. Déconnectez-vous, puis inscrivez votre école avec une autre adresse e-mail.');
+    const mail=$('eMail').value.trim(),{data,error}=await sb.auth.signUp({email:mail,password:$('ePass').value,options:{data:{role:'ecole',prenom:$('eCont').value.trim(),telephone:$('eTel').value.trim()}}});
+    if(error)throw error;
+    if(data.session){await loadSession();location.hash='espace-ecole';return}
+    f.innerHTML=`<div class="full" id="ecoleOk" role="status" tabindex="-1"><h3 class="fh">Confirmez votre e-mail</h3><p>Nous avons envoyé un lien à <b>${esc(mail)}</b>. Ouvrez-le : le dossier de votre école s'affichera, prêt à remplir.</p><p class="note">Rien reçu ? Regardez dans les courriers indésirables. Si vous avez déjà un compte, <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">connectez-vous</a>.</p></div>`;$('ecoleOk').focus();
+  }catch(err){liveErr(f,frErr(err.message||String(err)));f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent='Créer le compte de mon école'}
+});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='ecoleF')return;e.preventDefault();
   const f=e.target,btn=f.querySelector('[type=submit]');if(!LIVE)return liveErr(f,'Connexion à Talk International impossible pour le moment. Rechargez la page dans quelques minutes.');
@@ -2033,26 +2049,21 @@ document.addEventListener('submit',async e=>{
   btn.disabled=true;btn.textContent='Envoi en cours…';
   try{
     await loadSession();
-    if(!SES||SES.role!=='ecole'){
-      if(!$('eMail'))throw new Error('Reconnectez-vous, puis réessayez.');
-      if(SES)throw new Error('Vous êtes connecté avec un autre compte. Déconnectez-vous, puis inscrivez votre école avec une autre adresse e-mail.');
-      const {data,error}=await sb.auth.signUp({email:$('eMail').value.trim(),password:$('ePass').value,options:{data:{role:'ecole',prenom:$('eCont').value.trim(),telephone:$('eTel').value.trim(),pays:$('ePays').value.trim()}}});
-      if(error)throw error;if(!data.session)throw new Error("Votre compte est créé. Ouvrez le lien reçu par e-mail, puis connectez-vous pour terminer l'inscription.");
-      await loadSession();
-    }
+    if(!SES||SES.role!=='ecole')throw new Error('Reconnectez-vous, puis réessayez.');
     const {error}=await sb.from('ecoles').insert({id:SES.uid,nom:$('eNom').value.trim(),numero:$('eNum').value.trim(),pays:$('ePays').value.trim(),ville:$('eVille').value.trim(),site:site||null,contact:$('eCont').value.trim(),telephone:$('eTel').value.trim()||null,presentation:$('ePres').value.trim(),certification:$('eCert').value.trim()||null});
     if(error&&error.code!=='23505')throw error;
     let rate='';try{await ecoDocs(SES.uid,Object.keys(EDOC).filter(k=>$('eD_'+k).files[0]).map(k=>[k,$('eD_'+k).files[0]]))}catch(x){rate=x.message}
     if(location.hash==='#espace-ecole')await liveRoute();else location.hash='espace-ecole';
     if(rate)alertBox('Votre école est inscrite, mais un document manque. '+rate+' Ajoutez-le depuis votre espace.');
-  }catch(err){liveErr(f,frErr(err.message||String(err)));f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent='Inscrire mon école'}
+  }catch(err){liveErr(f,frErr(err.message||String(err)));f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent='Envoyer le dossier de mon école'}
 });
 async function loadEcole(){
   await loadDep();
   const uid=SES.uid,[{data:e},{data:t},{data:d},{data:v}]=await Promise.all([sb.from('ecoles').select('*').eq('id',uid).maybeSingle(),sb.rpc('ecole_tableau'),sb.from('ecole_documents').select('*').eq('ecole_id',uid),sb.from('versement_infos').select('email,pays,verifie_le').eq('teacher_id',uid).maybeSingle()]);
   let pay={};if(e&&(e.statut==='valide'||e.statut==='en_attente')&&ONLINE&&e.mode_versement!=='payoneer'){try{pay=await fn({action:'connect_status'})}catch(x){pay={err:x.message}}}
   const rt=e&&e.mode_versement==='payoneer'?(await sb.from('retraits').select('demande_le').eq('compte_id',uid).maybeSingle()).data:null;
-  EC={e,rt,profs:(t&&t.profs)||[],cours:(t&&t.cours)||[],docs:d||[],vi:v,mv:e&&e.mode_versement,pay,ecole:true};
+  const p=e?null:(await sb.from('profiles').select('prenom,telephone').eq('id',uid).maybeSingle()).data;
+  EC={e,p,rt,profs:(t&&t.profs)||[],cours:(t&&t.cours)||[],docs:d||[],vi:v,mv:e&&e.mode_versement,pay,ecole:true};
 }
 function drawEcole(){
   const e=EC.e;if(!e)return drawInscEcole(true);
@@ -2739,7 +2750,7 @@ if(sb)sb.auth.onAuthStateChange(ev=>{if(ev!=='PASSWORD_RECOVERY')return;$('dlBod
 document.addEventListener('submit',async e=>{if(e.target.id!=='newPassF')return;e.preventDefault();const mdp=$('newPass').value;if(await mfaManque()){try{await mfaPorte('')}catch(x){return}const {error}=await sb.auth.updateUser({password:mdp});enDialogue(error?'Mot de passe non changé':'Mot de passe changé','<p>'+esc(error?frErr(error.message):'Vous êtes connecté.')+'</p>');return}const {error}=await sb.auth.updateUser({password:mdp});liveErr(e.target,error?frErr(error.message):'Mot de passe changé. Vous êtes connecté.',!error)});
 
 // retour depuis le lien de confirmation reçu par e-mail
-if(CONFIRME&&sb)(async()=>{const s=await loadSession().catch(()=>null),ro=s&&s.role;enDialogue('Adresse confirmée','<p>'+(ro==='prof'?'Si la page d\'inscription est encore ouverte, revenez-y pour envoyer votre dossier déjà rempli. Sinon, remplissez-le ici.':'Votre compte est prêt.')+'</p>'+(ro?`<a class="btn" href="#${ro==='prof'?'devenir':ro==='ecole'?'espace-ecole':'espace-eleve'}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Continuer</a>`:''))})();
+if(CONFIRME&&sb)(async()=>{const s=await loadSession().catch(()=>null),ro=s&&s.role;enDialogue('Adresse confirmée','<p>'+(ro==='prof'?'Si la page d\'inscription est encore ouverte, revenez-y pour envoyer votre dossier déjà rempli. Sinon, remplissez-le ici.':'Votre compte est prêt.')+'</p>'+(ro?`<a class="btn" href="#${ro==='prof'?'devenir':ro==='ecole'?'espace-ecole':'espace-eleve'}" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">${ro==='ecole'?'Remplir le dossier de mon école':'Continuer'}</a>`:''))})();
 // ===== Maintenance : seul un compte administrateur peut entrer =====
 {
   const ferme=()=>document.documentElement.classList.contains('maint');
