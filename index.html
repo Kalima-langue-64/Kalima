@@ -22,7 +22,7 @@ if(LNG!=='fr'){
   document.documentElement.lang=LNG;document.documentElement.classList.add('trad');
   const vite=setTimeout(()=>document.documentElement.classList.remove('trad'),3000);
   const PAYSC={'Allemagne':'DE','Australie':'AU','Autriche':'AT','Belgique':'BE','Bulgarie':'BG','Canada':'CA','Chypre':'CY','Croatie':'HR','Danemark':'DK','Espagne':'ES','Estonie':'EE','États-Unis':'US','Finlande':'FI','France':'FR','Grèce':'GR','Hongrie':'HU','Irlande':'IE','Italie':'IT','Lettonie':'LV','Liechtenstein':'LI','Lituanie':'LT','Luxembourg':'LU','Malte':'MT','Norvège':'NO','Pays-Bas':'NL','Pologne':'PL','Portugal':'PT','République tchèque':'CZ','Roumanie':'RO','Royaume-Uni':'GB','Singapour':'SG','Slovaquie':'SK','Slovénie':'SI','Suède':'SE','Suisse':'CH'};
-  const LANGC={'Anglais':'en','Arabe':'ar','Espagnol':'es','Français':'fr','Allemand':'de','Italien':'it','Japonais':'ja','Portugais':'pt','Néerlandais':'nl','Polonais':'pl','Roumain':'ro','Tchèque':'cs','Slovaque':'sk','Slovène':'sl','Croate':'hr','Hongrois':'hu','Bulgare':'bg','Grec':'el','Danois':'da','Suédois':'sv','Norvégien':'no','Finnois':'fi','Estonien':'et','Letton':'lv','Lituanien':'lt','Maltais':'mt','Irlandais':'ga','Chinois':'zh'};
+  const LANGC={'Anglais':'en','Arabe':'ar','Espagnol':'es','Français':'fr','Allemand':'de','Italien':'it','Japonais':'ja','Portugais':'pt','Néerlandais':'nl','Polonais':'pl','Roumain':'ro','Tchèque':'cs','Slovaque':'sk','Slovène':'sl','Croate':'hr','Hongrois':'hu','Bulgare':'bg','Grec':'el','Danois':'da','Suédois':'sv','Norvégien':'no','Finnois':'fi','Estonien':'et','Letton':'lv','Lituanien':'lt','Maltais':'mt','Irlandais':'ga','Chinois':'zh','Basque':'eu','Catalan':'ca','Coréen':'ko','Hébreu':'he','Hindi':'hi','Persan':'fa','Russe':'ru','Serbe':'sr','Turc':'tr','Ukrainien':'uk','Vietnamien':'vi'};
   const EX=new Map(),MO=[],CA=new Map(),maj=x=>x.charAt(0).toLocaleUpperCase(LOC)+x.slice(1);
   try{const P=new Intl.DisplayNames(LOC,{type:'region'}),G=new Intl.DisplayNames(LOC,{type:'language'});for(const k in PAYSC)EX.set(k,P.of(PAYSC[k]));for(const k in LANGC){const g=maj(G.of(LANGC[k]));EX.set(k,g);EX.set(k.toLowerCase(),g)}}catch(e){}
   const cherche=(x,n)=>{
@@ -31,6 +31,7 @@ if(LNG!=='fr'){
     if(x.includes(' · '))return x.split(' · ').map(y=>cherche(y,n)).join(' · ');
     if(x.startsWith('· '))return'· '+cherche(x.slice(2),n);
     const h=x.match(/^(.+ à \d+:00), (.+)$/);if(h)return cherche(h[1],n)+', '+cherche(h[2],n);
+    const lp=x.split(', ').map(y=>y.match(/^([^()]+) \((natif|courant|intermédiaire|notions)\)$/));if(lp.every(Boolean))return lp.map(m=>(EX.get(m[1])||m[1])+' ('+(EX.get(m[2])||m[2])+')').join(', ');
     if(n<3)for(const [re,t] of MO){const m=x.match(re);if(m)return t.replace(/\{(\d)\}/g,(_,i)=>/^[\d\s.,€%]*$/.test(m[i])?m[i]:cherche(m[i],n+1))}
     const v=x.split(', ');if(v.length>1&&v.every(y=>EX.has(y)))return v.map(y=>EX.get(y)).join(', ');
     return x};
@@ -281,49 +282,100 @@ if(LNG!=='fr')document.querySelectorAll('#langues a').forEach(a=>{a.href='/?lang
 .apply .docs{border:1px solid #cfdcda;border-radius:16px;padding:14px;display:grid;gap:12px;margin:0}.apply .docs legend{font-weight:700;padding:0 6px}.apply .docs input{min-height:auto;border:0;padding:6px 0}
 .ok{grid-column:1/-1;margin:0;color:#0b4d34}.ok[hidden]{display:none}
 @media(max-width:800px){#devenir .wrap{grid-template-columns:1fr}.apply{grid-template-columns:1fr}}
+.apply{align-self:start}.apply .et,.etg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.apply .et[hidden],.etg[hidden],.apply [hidden]{display:none!important}.apply .et p{margin:0}.apply .et h3{outline:0;margin:4px 0}
+.apply .note{font-weight:400;color:#4d5f5d}.apply summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.etT b{font-size:14px}.etB{height:8px;border-radius:9px;background:#dfe9e7;margin:8px 0 12px;overflow:hidden}.etB i{display:block;height:100%;width:14%;background:var(--sun);border-radius:9px;transition:width .35s}
+.etL{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}.etL button{background:none;border:0;padding:6px 0;font-size:14px;font-weight:600;color:#0f3d3e;border-bottom:3px solid transparent}.etL button[disabled]{color:#6b7a78;font-weight:400;cursor:default}.etL [aria-current]{border-bottom-color:var(--coral)}
+.etNav{display:flex;gap:12px;margin-top:6px}.etNav .btn{min-height:50px;flex:1}.etNav .btn.alt{flex:0 0 auto;color:#0f3d3e}
+.etE{margin:0;background:#ffe1da;color:#7a1b0c;border-radius:12px;padding:10px 12px;font-weight:600}
+.lpL{display:grid;gap:8px}.lp{display:grid;grid-template-columns:1.2fr 1fr 44px;gap:8px}.lpx{border:0;background:none;font-size:24px;color:#4d5f5d}.lp:only-child .lpx{visibility:hidden}.apply .link{color:#0f3d3e;min-height:44px}
+.spe{display:flex;flex-wrap:wrap;gap:8px}.apply .spe label{display:inline-flex;position:relative}.apply .spe input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}.spe span{border:1px solid #b9c9c6;border-radius:999px;padding:11px 16px;font-size:15px}.spe input:checked+span{background:#0f3d3e;border-color:#0f3d3e;color:#fff}.spe input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.gain{font-size:17px;font-weight:700;color:#0b4d34}
+.phz{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start}.phv{width:150px;height:150px;border-radius:50%;overflow:hidden;background:#e3eeec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='18' fill='%239fb8b4'/%3E%3Cpath d='M16 100a34 34 0 0 1 68 0z' fill='%239fb8b4'/%3E%3C/svg%3E") center/cover}.phv img{width:100%;height:100%;object-fit:cover}
+#apply .cons{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;color:#10211f}#apply label{align-content:start}#apply .chk{align-items:center}#apply input,#apply select,#apply textarea{font-weight:500}#apply #aTags{min-height:44px;border:1px solid #cfdcda;padding:8px 10px}.cons li{padding-left:26px;position:relative}.cons li::before{content:"";position:absolute;left:4px;top:.32em;width:6px;height:11px;border:solid #0b7a55;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.texte{background:#0f3d3e;color:#fff;border-radius:16px;padding:18px 20px;font-size:19px;line-height:1.45;display:grid;gap:8px}.apply .texte p{margin:0}.texte .ici{color:var(--sun)}.texte h4{margin:0;font-size:15px;font-weight:600;color:#d6ebe8}
+.repris{margin:0;background:#dff5ec;color:#0b4d34;border-radius:12px;padding:10px 12px}
+#devenir.enc #devIntro{display:none}#devAp{align-self:start;position:sticky;top:96px;display:grid;gap:14px}#devAp[hidden]{display:none}#devAp p{margin:0;color:#d6ebe8}#devAp .t{color:var(--ink)}#devAp .t p{color:inherit}#devAp .t .note{color:var(--soft)}
+#apReste{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:8px}#apReste li{border:1px dashed #6f9c98;border-radius:999px;padding:5px 12px;font-size:14px}#apReste .fait{background:#7fd6c4;color:#0f3d3e;border:1px solid #7fd6c4;font-weight:600}
+.t p,.pro+.video~div p{overflow-wrap:anywhere}.ti{font:700 18px/1.25 Outfit,sans-serif;overflow-wrap:anywhere}
+@media(max-width:800px){#apply,#recBox{scroll-margin-top:120px}.texte{font-size:17px;padding:14px 16px}.apply .et,.etg{grid-template-columns:minmax(0,1fr)}.apply{padding:18px}#devAp{position:static;order:2}.etL{display:none}.phz{grid-template-columns:96px 1fr;gap:14px}.phv{width:96px;height:96px}}
 </style>
 <section class="band" id="devenir" data-v="devenir"><div class="wrap">
-  <div>
+  <div id="devIntro">
     <h2>Enseignez votre langue sur Talk International</h2>
     <p>Fixez votre prix, vos horaires et votre programme. Vos élèves réservent et paient en ligne.</p>
     <div id="offreL" hidden style="background:var(--sun);color:var(--deep);border-radius:18px;padding:16px 20px;margin:0 0 18px"></div>
+    <button class="btn" type="button" id="toApply" style="background:var(--sun);color:var(--deep);margin:0 0 6px">Créer mon compte prof</button>
     <ul><li>Profil public avec photo, vidéo et tarifs</li><li>Agenda de disponibilités</li><li>Cours de 50 minutes : 10 minutes pour préparer le suivant</li><li>Votre part versée 15 jours après chaque cours</li></ul>
     <h3 style="margin:24px 0 8px;font-size:22px">Ce qu'il vous faut</h3>
     <ul><li>Un statut pour déclarer vos revenus (micro-entreprise ou société)</li><li>Extrait Kbis ou RNE, ou l'équivalent de votre pays</li><li>Pièce d'identité</li><li>Habiter dans un pays où Stripe peut vous payer (liste plus bas)</li><li>Un compte bancaire à votre nom</li><li>Une vidéo de présentation</li><li>Un texte de présentation</li></ul>
     <h3 style="margin:24px 0 8px;font-size:22px">Les étapes</h3>
-    <ol style="padding-left:20px;color:#d6ebe8;display:grid;gap:8px"><li><b style="color:#fff">Créez votre compte</b> dans l'espace prof et envoyez vos documents.</li><li><b style="color:#fff">Activez vos paiements</b> : Stripe vérifie votre identité et votre compte bancaire.</li><li><b style="color:#fff">Validation du profil</b> : l'équipe Talk International vérifie vos documents et votre profil avant la mise en ligne.</li><li><b style="color:#fff">Protégez votre compte</b> avec un code sur votre téléphone, en 2 minutes (<a href="#guide-securite" style="color:inherit">marche à suivre</a>).</li><li><b style="color:#fff">Recevez des élèves</b> : ils réservent dans vos disponibilités, et votre part vous est versée 15 jours après chaque cours.</li></ol>
+    <ol style="padding-left:20px;color:#d6ebe8;display:grid;gap:8px"><li><b style="color:#fff">Créez votre compte</b> en 7 petites étapes, avec vos documents.</li><li><b style="color:#fff">Activez vos paiements</b> : Stripe vérifie votre identité et votre compte bancaire.</li><li><b style="color:#fff">Validation du profil</b> : l'équipe Talk International vérifie vos documents et votre profil avant la mise en ligne.</li><li><b style="color:#fff">Protégez votre compte</b> avec un code sur votre téléphone, en 2 minutes (<a href="#guide-securite" style="color:inherit">marche à suivre</a>).</li><li><b style="color:#fff">Recevez des élèves</b> : ils réservent dans vos disponibilités, et votre part vous est versée 15 jours après chaque cours.</li></ol>
     <details style="margin:14px 0 0"><summary style="cursor:pointer;font-weight:600">Pays ouverts aux profs et aux écoles (<span data-pays-nb></span>)</summary><p data-pays-liste style="margin:8px 0 0"></p></details>
-    <button class="btn" type="button" id="toApply" style="background:var(--sun);color:var(--deep);margin-top:12px">Créer mon compte prof</button>
     <div class="ecoinfo" id="infoEcole"><h3>Vous enseignez dans une école ?</h3>
       <p>Votre fiche peut porter le badge <span class="ecob">✓ École vérifiée</span> avec le nom de votre école. Les élèves savent ainsi que nous avons contrôlé son existence et l'identité de son responsable.</p>
       <ol><li><b>L'école s'inscrit</b> et envoie ses documents : preuve d'existence, pièce d'identité du responsable et, si elle en a un, son agrément ou son certificat.</li><li><b>Nous vérifions le dossier</b>, puis l'école reçoit son code par e-mail.</li><li><b>Le prof entre ce code</b> dans le formulaire de cette page. Le badge s'affiche dès que son profil est en ligne.</li></ol>
       <p>L'agrément n'est pas obligatoire. Si l'école en a un, il s'affiche en plus une fois contrôlé : <span class="ecob cert">Agrément du ministère</span>. C'est l'école qui reçoit les paiements et qui paie ses profs. Déjà inscrit comme prof ? Entrez le code dans votre <a href="#tableau-prof">tableau de bord</a>.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#inscrire-ecole" style="display:inline-flex;align-items:center;text-decoration:none">Inscrire mon école</a><button class="btn alt" type="button" id="aiCode">J'ai un code d'école</button></div></div>
   </div>
-  <form class="apply" id="apply">
-    <h3 class="full fh">Créer mon compte prof</h3>
-    <label>Prénom<input id="aName" autocomplete="given-name" required></label>
-    <label>Nom<input id="aLast" autocomplete="family-name" required></label>
-    <label>E-mail<input id="aMail" type="email" autocomplete="email" required></label>
-    <label>Téléphone<input id="aTel" type="tel" autocomplete="tel"></label>
-    <label>Pays de résidence<select id="aCountry" autocomplete="country-name" required></select><span class="note" style="font-weight:400">Pays absent de la liste ? Nous ne pouvons pas encore y payer les profs.</span></label>
-    <label>Mot de passe<input id="aPass" type="password" autocomplete="new-password" minlength="8" required></label><label class="full">Code de votre école (seulement si une école vous a donné un code)<input id="aEcole" maxlength="12" autocomplete="off" autocapitalize="characters"><span id="aEcoN" role="status" style="font-weight:600"></span></label>
-    <h3 class="full fh">Mon profil</h3>
-    <label>Langue enseignée<select id="aLang"></select></label>
-    <label>Prix d'un cours de 50 min (€)<input id="aPrice" type="number" min="5" max="200" value="20" required></label>
-    <label>Niveaux<select id="aLevel"><option>Tous niveaux</option><option>Débutants</option><option>Intermédiaire et avancé</option></select></label>
-    <label>Langues parlées<input id="aSpeak" placeholder="Français, arabe…"></label>
-    <label>Expérience<input id="aXp" placeholder="5 ans d'enseignement…"></label>
-    <label>Photo de profil<input id="aPhoto" type="file" accept="image/*"></label>
-    <fieldset class="full docs"><legend>Vidéo de présentation</legend><div id="recBox" class="recbox"></div><label>Ou envoyez une vidéo déjà tournée (moins de 50 Mo)<input id="aVideo" type="file" accept="video/*"></label></fieldset>
-    <label class="full">Spécialités (séparées par des virgules)<input id="aTags" placeholder="Conversation, examen, enfants…"></label>
-    <label class="full">Texte de présentation<textarea id="aBio" rows="4" required placeholder="Votre parcours, votre façon d'enseigner, ce que l'élève va travailler…"></textarea></label>
-    <fieldset class="full docs"><legend>Documents à transmettre</legend><label>Preuve d'activité : Kbis, RNE, ou l'équivalent de votre pays (carte d'auto-entrepreneur, registre de commerce)<input id="aKbis" type="file" accept=".pdf,image/*"></label><label>Pièce d'identité (recto verso)<input id="aId" type="file" accept=".pdf,image/*" multiple></label><label>RIB ou coordonnées bancaires<input id="aRib" type="file" accept=".pdf,image/*"></label><label>Diplômes ou certificats (facultatif)<input id="aDip" type="file" accept=".pdf,image/*" multiple></label><span class="note">PDF, JPG ou PNG. Vérifiés par l'équipe Talk International avant la mise en ligne du profil.</span><span class="note" style="font-weight:600">Il vous en manque un ? Créez votre compte quand même, et ajoutez-le plus tard dans votre espace. Votre profil est mis en ligne une fois tout reçu et vérifié.</span></fieldset>
-    <label class="full chk"><input id="aCgu" type="checkbox" required><span>J'accepte les <a href="#conditions-profs" target="_blank" style="color:inherit">conditions des professeurs</a> et la <a href="#confidentialite" target="_blank" style="color:inherit">politique de confidentialité</a></span></label>
-    <label class="full chk"><input id="aStat" type="checkbox">Je déclare mes revenus de cours (micro-entreprise ou société)</label>
-    <button class="btn full" type="submit">Créer mon compte prof</button>
-    <p class="note full" style="margin:0">Déjà prof sur Talk International ? <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">Se connecter</a></p>
-    <div class="ok done" id="aOk" hidden></div>
+  <aside id="devAp" hidden aria-label="Aperçu de votre fiche"><h2>Votre fiche</h2><p>Les élèves verront ceci. Elle se remplit pendant que vous avancez.</p><div id="apCarte"></div><ul id="apReste"></ul></aside>
+  <form class="apply" id="apply" novalidate>
+    <div class="full etT" id="etT"><b id="etN" role="status">Étape 1 sur 7</b><div class="etB"><i id="etJ"></i></div><ol class="etL" id="etL"></ol></div>
+    <div class="full et" data-et="1">
+      <h3 class="full fh" tabindex="-1">Faisons connaissance</h3>
+      <label>Prénom<input id="aName" autocomplete="given-name" maxlength="60" required></label>
+      <label>Nom<input id="aLast" autocomplete="family-name" required><span class="note">Jamais montré aux élèves.</span></label>
+      <label>Langue enseignée<select id="aLang"></select></label>
+      <label>Pays de résidence<select id="aCountry" autocomplete="country-name" required></select><span class="note">Pays absent de la liste ? Nous ne pouvons pas encore y payer les profs.</span></label>
+      <fieldset class="full docs"><legend>Langues parlées</legend><div id="lpL" class="lpL"></div><button class="link" type="button" id="lpPlus">Ajouter une langue</button><input id="aSpeak" type="hidden"></fieldset>
+      <details class="full" id="aEcoD"><summary>J'ai un code d'école</summary><label>Code de votre école (seulement si une école vous a donné un code)<input id="aEcole" maxlength="12" autocomplete="off" autocapitalize="characters"><span id="aEcoN" role="status" style="font-weight:600"></span></label></details>
+      <label class="full chk"><input id="aMaj" type="checkbox" required><span>Je confirme avoir plus de 18 ans</span></label>
+    </div>
+    <div class="full et" data-et="2" hidden>
+      <h3 class="full fh" tabindex="-1">Vos cours</h3>
+      <fieldset class="full docs"><legend>Vos spécialités (6 au maximum)</legend><div class="spe" id="speL"></div><label>Une autre spécialité (facultatif)<input id="aTags" maxlength="40"></label></fieldset>
+      <label>Niveaux<select id="aLevel"><option>Tous niveaux</option><option>Débutants</option><option>Intermédiaire et avancé</option></select></label>
+      <label>Expérience<select id="aXp"><option>Je débute</option><option>1–2 ans d'enseignement</option><option>3–5 ans d'enseignement</option><option>6–10 ans d'enseignement</option><option>Plus de 10 ans d'enseignement</option></select></label>
+      <label class="full">Prix d'un cours de 50 min (€)<input id="aPrice" type="number" inputmode="decimal" min="5" max="200" value="20" required><span class="gain" id="gain"></span></label>
+    </div>
+    <div class="full et" data-et="3" hidden>
+      <h3 class="full fh" tabindex="-1">Votre photo</h3>
+      <div class="full phz"><div id="phV" class="phv" aria-hidden="true"></div><div><label>Photo de profil<input id="aPhoto" type="file" accept="image/*"></label><ul class="cons"><li>Visage de face et bien éclairé</li><li>Seul sur la photo, sans filtre</li><li>Un fond simple</li><li>Pas de logo, de numéro ni d'adresse</li></ul></div></div>
+    </div>
+    <div class="full et" data-et="4" hidden>
+      <h3 class="full fh" tabindex="-1">Votre présentation</h3>
+      <label class="full">Titre de votre fiche<input id="aTitre" maxlength="80" placeholder="Parlez dès le premier cours"></label>
+      <label class="full">Qui êtes-vous ?<textarea id="aQ1" rows="3" maxlength="900" placeholder="D'où venez-vous, qu'aimez-vous dans votre langue ?"></textarea></label>
+      <label class="full">Quel est votre parcours ?<textarea id="aQ2" rows="3" maxlength="900" placeholder="Vos études, vos élèves, votre métier…"></textarea></label>
+      <label class="full">Comment se passent vos cours ?<textarea id="aQ3" rows="3" maxlength="900" placeholder="Ce que l'élève fait pendant 50 minutes, ce qu'il sait faire ensuite…"></textarea></label>
+      <p class="full note" id="bioN" role="status"></p><p class="full note">N'écrivez pas votre nom de famille, votre numéro ni votre e-mail : les élèves vous écrivent sur le site.</p>
+      <textarea id="aBio" hidden></textarea>
+    </div>
+    <div class="full et" data-et="5" hidden>
+      <h3 class="full fh" tabindex="-1">Votre vidéo</h3>
+      <ul class="full cons"><li>Entre 30 secondes et 2 minutes</li><li>Téléphone à l'horizontale, à hauteur des yeux</li><li>Posez-le : l'image ne doit pas trembler</li></ul>
+      <div id="recBox" class="full recbox"></div>
+      <label class="full">Ou envoyez une vidéo déjà tournée (moins de 50 Mo)<input id="aVideo" type="file" accept="video/*"></label>
+    </div>
+    <div class="full et" data-et="6" hidden>
+      <h3 class="full fh" tabindex="-1">Vos diplômes</h3>
+      <p class="full">C'est facultatif. Une fois votre diplôme contrôlé, votre fiche porte ce badge : <span class="ecob cert">✓ Diplôme vérifié</span></p>
+      <label class="full chk"><input id="aSans" type="checkbox"><span>Je n'ai pas de diplôme d'enseignement</span></label>
+      <div class="full etg" id="dipZ"><label class="full">Nom du diplôme<input id="aDipN" maxlength="90" placeholder="Licence d'arabe, CELTA, FLE…"></label><label>Établissement<input id="aDipO" maxlength="80"></label><label>Année<input id="aDipA" type="number" inputmode="numeric" min="1950" max="2100"></label><label class="full">Votre diplôme (PDF ou photo)<input id="aDip" type="file" accept=".pdf,image/*" multiple><span class="note">Seule l'équipe Talk International voit ce fichier.</span></label></div>
+    </div>
+    <div class="full et" data-et="7" hidden>
+      <h3 class="full fh" tabindex="-1">Documents et compte</h3>
+      <fieldset class="full docs"><legend>Documents à transmettre</legend><label>Preuve d'activité : Kbis, RNE, ou l'équivalent de votre pays (carte d'auto-entrepreneur, registre de commerce)<input id="aKbis" type="file" accept=".pdf,image/*"></label><label>Pièce d'identité (recto verso)<input id="aId" type="file" accept=".pdf,image/*" multiple></label><label>RIB ou coordonnées bancaires<input id="aRib" type="file" accept=".pdf,image/*"></label><span class="note" style="font-weight:600">Il vous en manque un ? Créez votre compte quand même, et ajoutez-le plus tard dans votre espace. Votre profil est mis en ligne une fois tout reçu et vérifié.</span></fieldset>
+      <label>E-mail<input id="aMail" type="email" autocomplete="email" required></label>
+      <label>Mot de passe<input id="aPass" type="password" autocomplete="new-password" minlength="8" required><span class="note">Le mot de passe doit faire au moins 8 caractères.</span></label>
+      <label class="full">Téléphone<input id="aTel" type="tel" autocomplete="tel"></label>
+      <label class="full chk"><input id="aCgu" type="checkbox" required><span>J'accepte les <a href="#conditions-profs" target="_blank" style="color:inherit">conditions des professeurs</a> et la <a href="#confidentialite" target="_blank" style="color:inherit">politique de confidentialité</a></span></label>
+      <label class="full chk"><input id="aStat" type="checkbox"><span>Je déclare mes revenus de cours (micro-entreprise ou société)</span></label>
+    </div>
+    <p class="full etE" id="etE" role="alert" hidden></p>
+    <div class="full etNav" id="etNav"><button class="btn alt" type="button" id="etR" hidden>Retour</button><button class="btn" type="button" id="etS">Continuer</button><button class="btn" type="submit" hidden>Créer mon compte prof</button></div>
+    <p class="note full" id="etDeja" style="margin:0">Déjà prof sur Talk International ? <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">Se connecter</a></p>
+    <div class="full ok done" id="aOk" hidden></div>
   </form>
 </div></section>
 
@@ -755,7 +807,7 @@ function chips(){$('chips').innerHTML=['Toutes'].concat(LANGS.filter((l,i)=>i<7|
 function render(){
   const max=+$('fPrice').value,q=$('fText').value.trim().toLowerCase();
   const rows=all().map((t,i)=>({t,i})).filter(({t})=>visible(t)&&(!lang||t.l===lang)&&t.p<=max&&(!q||(t.n+' '+t.bio+' '+t.tags.join(' ')+' '+t.lv).toLowerCase().includes(q)));
-  $('list').innerHTML=rows.length?rows.map(({t,i})=>`<article class="t"><header>${av(t,i)}<div><h3>${esc(t.n)}</h3><div class="lang">${esc(t.l)} · ${esc(t.lv)}</div>${ecoBadge(t)}${videos[i]?'<div class="vid">▶ Vidéo de présentation</div>':''}</div></header>${metaLine(t)}${decFini()?'':'<span class="trial">Échange découverte gratuit</span>'}<p>${esc(t.bio.length>110?t.bio.slice(0,107)+'…':t.bio)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div><footer><div class="price">${prixV(t.p)} <small>/ cours de 50 min</small><div class="note" style="font:500 13px Inter,sans-serif">Cours à l'unité ou forfait</div></div><div class="acts"><button class="btn alt" type="button" data-pro="${i}">Profil</button><button class="btn" type="button" data-i="${i}">Réserver</button></div></footer></article>`).join(''):ETAT?`<div class="empty">${ETAT}</div>`:'<div class="empty">Aucun prof ne correspond. Élargissez le budget ou changez de langue.</div>';
+  $('list').innerHTML=rows.length?rows.map(({t,i})=>`<article class="t"><header>${av(t,i)}<div><h3>${esc(t.n)}</h3><div class="lang">${esc(t.l)} · ${esc(t.lv)}</div>${ecoBadge(t)}${t.dip?'<div class="ecob cert">✓ Diplôme vérifié</div>':''}${videos[i]?'<div class="vid">▶ Vidéo de présentation</div>':''}</div></header>${metaLine(t)}${decFini()?'':'<span class="trial">Échange découverte gratuit</span>'}${t.ti?`<b class="ti" data-brut>${esc(t.ti)}</b>`:''}<p>${esc(t.bio.length>110?t.bio.slice(0,107)+'…':t.bio)}</p><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div><footer><div class="price">${prixV(t.p)} <small>/ cours de 50 min</small><div class="note" style="font:500 13px Inter,sans-serif">Cours à l'unité ou forfait</div></div><div class="acts"><button class="btn alt" type="button" data-pro="${i}">Profil</button><button class="btn" type="button" data-i="${i}">Réserver</button></div></footer></article>`).join(''):ETAT?`<div class="empty">${ETAT}</div>`:'<div class="empty">Aucun prof ne correspond. Élargissez le budget ou changez de langue.</div>';
   chips();
 }
 let cur=null,ci=0,day=0,slot=null,dur=50;
@@ -767,7 +819,8 @@ function profile(){
   $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button>
   <div class="pro">${av(t,ci)}<div><h2>${esc(t.n)}</h2><div class="note">Enseigne ${esc(t.l)} · ${esc(t.lv)}</div><div class="price">${prixV(t.p)} <small>/ cours de 50 min</small></div>${metaLine(t)}</div></div>
   <div class="video">${videos[ci]?`<video src="${videos[ci]}" controls playsinline></video>`:`<div><div class="play"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M6 3l13 8-13 8z" fill="#0f3d3e"/></svg></div>Vidéo de présentation<br><span style="font-size:13px;opacity:.8">Le prof n'a pas encore ajouté sa vidéo</span></div>`}</div>
-  <div><h4>À propos</h4><p>${esc(t.bio)}</p></div>
+  <div><h4>À propos</h4>${t.ti?`<b class="ti" data-brut>${esc(t.ti)}</b>`:''}<p style="white-space:pre-line">${esc(t.bio)}</p></div>
+  ${t.dip?`<div><h4>Diplômes</h4><div class="ecob cert">✓ Diplôme vérifié</div>${t.dip.filter((x,i,a)=>x&&a.indexOf(x)===i).map(x=>`<p data-brut style="margin:6px 0 0">${esc(x)}</p>`).join('')}<p class="note" style="margin:6px 0 0">L'équipe Talk International a contrôlé ce diplôme.</p></div>`:''}
   ${ecoFiche(t)}
   <div class="facts"><div><b>Langues parlées</b>${esc(t.sp||'Non précisé')}</div><div><b>Expérience</b>${esc(t.xp||'Non précisé')}</div><div><b>Niveaux</b>${esc(t.lv)}</div></div>
   <div><h4>Spécialités</h4><div class="tags">${t.tags.map(g=>`<span>${esc(g)}</span>`).join('')}</div></div>
@@ -833,7 +886,7 @@ function shrink(file){return new Promise(res=>{if(!file)return res('');const im=
 $('apply').addEventListener('submit',async e=>{
   e.preventDefault();
   const img=await shrink($('aPhoto').files[0]);
-  const tags=$('aTags').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const tags=profTags();
   const fn=id=>$(id).files.length?[...$(id).files].map(f=>f.name).join(', '):'';const vf=getVideo();
   A.pending.push({n:$('aName').value.trim(),last:$('aLast').value.trim(),mail:$('aMail').value.trim(),l:$('aLang').value,p:+$('aPrice').value,lv:$('aLevel').value,sp:$('aSpeak').value.trim(),xp:$('aXp').value.trim(),tags:tags.length?tags:['Nouveau'],bio:$('aBio').value.trim(),img,h:[10,14,18],ts:Date.now(),docs:{kbis:fn('aKbis'),id:fn('aId'),rib:fn('aRib'),dip:fn('aDip')},video:!!vf,chk:{}});
   if(vf)A.pending[A.pending.length-1].vurl=URL.createObjectURL(vf);saveA();
@@ -871,7 +924,8 @@ if(!D.msgs){const n=Date.now();D.msgs={Sarah:[{from:'eleve',t:'Bonjour, est-ce q
 const saveD=()=>{if(D.live)return;try{localStorage.setItem('lissane-dash',JSON.stringify(D))}catch(e){}};
 const eur=n=>LNG==='fr'?n.toFixed(2).replace('.',',')+' €':new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR'}).format(n);
 var SEMD=0;const semK=n=>[0,1,2,3,4,5,6].map(j=>n*7+j),semLab=n=>`du ${days[n*7].toLocaleDateString(LOC,{day:'numeric',month:'short'})} au ${days[n*7+6].toLocaleDateString(LOC,{day:'numeric',month:'short'})}`;
-const semNav=(n,att)=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 8px"><button class="btn alt mini" type="button" ${att}="${n-1}" style="color:var(--ink)" aria-label="Semaine précédente"${n?'':' disabled'}>← Avant</button><b style="text-align:center">Semaine ${semLab(n)}</b><button class="btn alt mini" type="button" ${att}="${n+1}" style="color:var(--ink)" aria-label="Semaine suivante"${n<SEMS-1?'':' disabled'}>Après →</button></div>`;
+const FUS=(()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone,g=new Intl.DateTimeFormat('en',{timeZoneName:'shortOffset'}).formatToParts(new Date()).find(p=>p.type==='timeZoneName').value;return z.split('/').pop().replace(/_/g,' ')+' ('+g+')'}catch(e){return''}})();
+const semNav=(n,att)=>`${FUS?`<p class="note" style="margin:0 0 8px">Fuseau horaire : ${FUS}</p>`:''}<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 8px"><button class="btn alt mini" type="button" ${att}="${n-1}" style="color:var(--ink)" aria-label="Semaine précédente"${n?'':' disabled'}>← Avant</button><b style="text-align:center">Semaine ${semLab(n)}</b><button class="btn alt mini" type="button" ${att}="${n+1}" style="color:var(--ink)" aria-label="Semaine suivante"${n<SEMS-1?'':' disabled'}>Après →</button></div>`;
 const dayLab=k=>days[k].toLocaleDateString(LOC,{weekday:'short',day:'numeric'});
 function drawDash(){
   if(!D.live&&location.protocol==='https:'){$('kpis').innerHTML=$('dtabs').innerHTML='';$('dpanel').innerHTML='<p>Chargement…</p>';return}
@@ -937,7 +991,7 @@ function matches(){
     if(t.p>+q.budget)return null;
     if(q.lang){s+=30;why.push('Enseigne '+t.l)}
     if(t.lv==='Tous niveaux'||t.lv===LV[q.level]){s+=25;why.push('Adapté au niveau '+q.level.toLowerCase())}
-    const g=(GOALS[q.goal]||[]).filter(x=>t.tags.includes(x));if(g.length){s+=25;why.push('Spécialité : '+g.join(', '))}
+    const g=[q.goal,...(GOALS[q.goal]||[])].filter(x=>t.tags.includes(x));if(g.length){s+=25;why.push('Spécialité : '+g.join(', '))}
     const hs=t.h.filter(TIMES[q.time]||(()=>true));if(hs.length){s+=15;why.push('Disponible : '+q.time+' ('+hs.map(h=>h+'h').join(', ')+')')}
     if(t.p<=+q.budget){s+=5;why.push(prixT(t.p)+' / cours, dans votre budget')}
     return{t,i,s,why}}).filter(Boolean).sort((a,b)=>b.s-a.s);
@@ -1546,7 +1600,7 @@ function drawAdmin(){
   else if(A.tab==='valid'){
     h=A.pending.length?A.pending.map((c,i)=>{const docs=Object.keys(DOCN).map(d=>{const f=c.docs[d],need=d!=='dip'&&d!=='rib'&&!(c.eid&&d==='kbis');const st=c.chk[d];return`<div class="row"><span><b>${DOCN[d]}</b><br><span class="note">${f?esc(f):'Non fourni'}</span></span>${f?`<span style="display:flex;gap:6px;flex-wrap:wrap">${c.live?`<button class="btn alt mini" type="button" data-view="${i}:${d}" style="color:var(--ink)">Voir</button>`:''}<button class="btn alt mini" type="button" data-chk="${i}:${d}:ok" aria-pressed="${st==='ok'}" style="color:var(--ink);${st==='ok'?'background:#dff5ec':''}">Conforme</button><button class="btn alt mini" type="button" data-chk="${i}:${d}:ko" aria-pressed="${st==='ko'}" style="color:var(--ink);${st==='ko'?'background:#ffe1da':''}">Non conforme</button></span>`:`<span class="badge ${need?'wait':'none'}">${need?'Manquant':'Facultatif'}</span>`}</div>`}).join('');
       const oblig=c.eid?['id']:['kbis','id'],miss=oblig.filter(d=>!c.docs[d]),okAll=oblig.concat(c.eid&&c.docs.kbis?['kbis']:[],c.docs.rib?['rib']:[]).every(d=>c.chk[d]==='ok')&&c.video&&(!c.live||idVerif(c)[0]);
-      return`<article class="cand"><header>${av(c,i+2)}<div style="flex:1"><h3 style="font-size:22px">${esc(c.n)} ${esc(c.last||'')}</h3><div class="note">${esc(c.l)} · ${esc(c.p)} € / cours · ${esc(c.mail||'')} · inscrit ${ago(c.ts)}</div>${c.live?`<span class="ecob">${c.eid?'École : '+esc(ecoNom(c.eid)):'Indépendant'}</span>`:''}</div>${c.live?`<span class="badge ${incomplet(c)?'wait':'ok2'}">${incomplet(c)?'Dossier incomplet':'Dossier complet'}</span>`:''}</header><p style="margin:0">${esc(c.bio)}</p>${c.vurl?`<video src="${esc(c.vurl)}" controls playsinline preload="metadata" style="width:100%;max-width:560px;border-radius:14px;background:#000;aspect-ratio:16/9"></video>`:''}<div class="note">Vidéo de présentation : ${c.video?'<b style="color:#0b4d34">fournie</b>':'<b style="color:#b3261e">manquante</b>'} · Expérience : ${esc(c.xp||'—')}</div><div class="docl">${docs}${c.live?idVerif(c)[1]:''}</div>${miss.length?`<p class="note" style="margin:0;color:#b3261e">Documents obligatoires manquants : ${miss.map(d=>DOCN[d]).join(', ')}.</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-val="${i}" ${okAll?'':'disabled style="opacity:.5"'}>Valider et mettre en ligne</button>${c.live?`<button class="btn alt" type="button" data-amsg="${esc(c.id)}" style="color:var(--ink)">Envoyer un message</button><button class="btn alt" type="button" data-amsg="${esc(c.id)}" data-adoc="${i}" style="color:var(--ink)">Demander un document</button><button class="btn alt" type="button" data-ctl="${esc(c.id)}" style="color:var(--ink)">Appel vidéo</button>`:`<button class="btn alt" type="button" data-askdoc="${i}" style="color:var(--ink)">Demander un document</button>`}<button class="btn alt" type="button" data-ref="${i}" style="color:var(--ink)">Refuser</button>${c.live?`<button class="btn alt" type="button" data-psup="${esc(c.id)}" style="color:#b3261e">Supprimer</button>`:''}</div>${okAll?'':`<p class="note" style="margin:0">Pour valider : ${c.eid?"la pièce d'identité conforme":'les documents obligatoires conformes'}, la vidéo fournie${c.live&&!c.eid?" et l'identité confirmée":''}.</p>`}</article>`}).join(''):'<p>Aucun prof en attente de validation.</p>';
+      return`<article class="cand"><header>${av(c,i+2)}<div style="flex:1"><h3 style="font-size:22px">${esc(c.n)} ${esc(c.last||'')}</h3><div class="note">${esc(c.l)} · ${esc(c.p)} € / cours · ${esc(c.mail||'')} · inscrit ${ago(c.ts)}</div>${c.live?`<span class="ecob">${c.eid?'École : '+esc(ecoNom(c.eid)):'Indépendant'}</span>`:''}</div>${c.live?`<span class="badge ${incomplet(c)?'wait':'ok2'}">${incomplet(c)?'Dossier incomplet':'Dossier complet'}</span>`:''}</header>${c.ti?`<b class="ti">${esc(c.ti)}</b>`:''}<p style="margin:0;white-space:pre-line">${esc(c.bio)}</p><div class="note">Langues parlées : ${esc(c.sp||'—')} · Spécialités : ${esc((c.tags||[]).join(', ')||'—')}${c.dipT?` · Diplôme annoncé : <b>${esc(c.dipT)}</b>`:''}</div>${c.vurl?`<video src="${esc(c.vurl)}" controls playsinline preload="metadata" style="width:100%;max-width:560px;border-radius:14px;background:#000;aspect-ratio:16/9"></video>`:''}<div class="note">Vidéo de présentation : ${c.video?'<b style="color:#0b4d34">fournie</b>':'<b style="color:#b3261e">manquante</b>'} · Expérience : ${esc(c.xp||'—')}</div><div class="docl">${docs}${c.live?idVerif(c)[1]:''}</div>${miss.length?`<p class="note" style="margin:0;color:#b3261e">Documents obligatoires manquants : ${miss.map(d=>DOCN[d]).join(', ')}.</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-val="${i}" ${okAll?'':'disabled style="opacity:.5"'}>Valider et mettre en ligne</button>${c.live?`<button class="btn alt" type="button" data-amsg="${esc(c.id)}" style="color:var(--ink)">Envoyer un message</button><button class="btn alt" type="button" data-amsg="${esc(c.id)}" data-adoc="${i}" style="color:var(--ink)">Demander un document</button><button class="btn alt" type="button" data-ctl="${esc(c.id)}" style="color:var(--ink)">Appel vidéo</button>`:`<button class="btn alt" type="button" data-askdoc="${i}" style="color:var(--ink)">Demander un document</button>`}<button class="btn alt" type="button" data-ref="${i}" style="color:var(--ink)">Refuser</button>${c.live?`<button class="btn alt" type="button" data-psup="${esc(c.id)}" style="color:#b3261e">Supprimer</button>`:''}</div>${okAll?'':`<p class="note" style="margin:0">Pour valider : ${c.eid?"la pièce d'identité conforme":'les documents obligatoires conformes'}, la vidéo fournie${c.live&&!c.eid?" et l'identité confirmée":''}.</p>`}</article>`}).join(''):'<p>Aucun prof en attente de validation.</p>';
     if(A.refused.length)h+=`<h3 style="margin:20px 0 8px">Refusés</h3>${A.refused.map(r=>`<div class="row"><span>${esc(r.n)} · ${esc(r.l)}</span><span class="note">${esc(r.why)}</span></div>`).join('')}`;
   } else if(A.tab==='profs'){
     h=`<div class="scroll"><table class="ttab stack"><thead><tr><th>Prof</th><th>Langue</th><th class="num">Prix / cours</th><th class="num">Cours</th><th>Note</th><th>Statut</th><th></th></tr></thead><tbody>${profs.map(t=>{const a=avg(t),c=L.filter(l=>l.prof===t.n&&l.d<=now&&!l.trial).length,s=A.susp[t.n];return`<tr><td><b>${esc(t.n)}</b>${A.live?`<br><span class="ecob">${t.eid?'École : '+esc(ecoNom(t.eid)):'Indépendant'}</span>`:''}</td><td>${esc(t.l)}</td><td class="num">${prixFr(t.p)} €</td><td class="num">${c}</td><td>${a?'★ '+a:'—'}</td><td><span class="badge ${s?'wait':'ok2'}">${s?'Suspendu':'En ligne'}</span></td><td><button class="btn alt mini" type="button" data-susp="${esc(t.n)}" style="color:var(--ink)">${s?'Réactiver':'Suspendre'}</button></td></tr>`}).join('')}</tbody></table></div><p class="note">Un prof suspendu n'apparaît plus dans la recherche des élèves.</p>`;
@@ -1639,9 +1693,9 @@ const getVideo=()=>$('aVideo').files[0]||(recBlob?new File([recBlob],'video-pres
 function recUI(state){
   const box=$('recBox');
   const timer=`<span class="timer" id="recTime" style="font-size:22px;color:var(--deep)">${Math.floor(recLeft/60)}:${String(recLeft%60).padStart(2,'0')}</span>`;
-  if(state==='idle')box.innerHTML=`<button class="btn" type="button" id="recOpen">Filmer ma vidéo maintenant</button><span class="note">2 minutes maximum. Présentez-vous, votre façon d'enseigner, et dites quelques mots dans votre langue.</span>`;
-  else if(state==='ready')box.innerHTML=`<video id="recPrev" autoplay muted playsinline style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9"></video><div class="recbar"><button class="btn" type="button" id="recStart">Démarrer l'enregistrement</button><button class="btn alt" type="button" id="recCancel" style="color:var(--ink)">Annuler</button>${timer}</div>`;
-  else if(state==='rec')box.innerHTML=`<video id="recPrev" autoplay muted playsinline style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9"></video><div class="recbar"><button class="btn" type="button" id="recStop" style="background:#b3261e">Arrêter</button><span class="badge wait">Enregistrement en cours</span>${timer}</div>`;
+  if(state==='idle')box.innerHTML=`<div class="texte"><h4>Un texte prêt à dire, à changer comme vous voulez</h4>${scriptVideo()}</div><button class="btn" type="button" id="recOpen">Filmer ma vidéo maintenant</button><span class="note">Votre navigateur va demander l'accès à la caméra et au micro : touchez « Autoriser ». Le texte reste affiché pendant que vous parlez.</span>`;
+  else if(state==='ready')box.innerHTML=`<div class="texte">${scriptVideo()}</div><video id="recPrev" autoplay muted playsinline style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9"></video><div class="recbar"><button class="btn" type="button" id="recStart">Démarrer l'enregistrement</button><button class="btn alt" type="button" id="recCancel" style="color:var(--ink)">Annuler</button>${timer}</div>`;
+  else if(state==='rec')box.innerHTML=`<div class="texte">${scriptVideo()}</div><video id="recPrev" autoplay muted playsinline style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9"></video><div class="recbar"><button class="btn" type="button" id="recStop" style="background:#b3261e">Arrêter</button><span class="badge wait">Enregistrement en cours</span>${timer}</div>`;
   else box.innerHTML=`<video id="recPlay" controls playsinline style="width:100%;border-radius:14px;background:#000;aspect-ratio:16/9"></video><div class="recbar"><span class="badge ok2">Vidéo prête (${(recBlob.size/1048576).toFixed(1).replace('.',',')} Mo)</span><button class="btn alt" type="button" id="recAgain" style="color:var(--ink)">Recommencer</button></div>`;
   if((state==='ready'||state==='rec')&&recStream)$('recPrev').srcObject=recStream;
   if(state==='done')$('recPlay').src=URL.createObjectURL(recBlob);
@@ -1650,24 +1704,25 @@ function recStopAll(){if(recT)clearInterval(recT);recT=null;if(recStream)recStre
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!b.closest('#recBox'))return;
   if(b.id==='recOpen'){
-    try{recStream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:true});recLeft=120;recUI('ready')}
+    try{recStream=await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720},audio:true});recLeft=120;etErr('');recUI('ready');$('recBox').scrollIntoView({block:'start'})}
     catch(err){$('recBox').insertAdjacentHTML('beforeend','<p class="note full" style="margin:0;color:#b3261e">Impossible d\'ouvrir la caméra. Autorisez l\'accès à la caméra et au micro dans votre navigateur, ou envoyez une vidéo déjà tournée.</p>')}
   }else if(b.id==='recStart'){
     const types=['video/webm;codecs=vp8,opus','video/webm','video/mp4'],mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
     const chunks=[];recMR=new MediaRecorder(recStream,mime?{mimeType:mime,videoBitsPerSecond:2000000}:{videoBitsPerSecond:2000000});
     recMR.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data)};
-    recMR.onstop=()=>{recBlob=new Blob(chunks,{type:recMR.mimeType||'video/webm'});recStopAll();$('aVideo').value='';recUI('done')};
+    recMR.onstop=()=>{recBlob=new Blob(chunks,{type:recMR.mimeType||'video/webm'});recStopAll();$('aVideo').value='';recUI('done');etBouton();apercu()};
     recMR.start(1000);recUI('rec');
     recT=setInterval(()=>{recLeft--;const t=$('recTime');if(t)t.textContent=Math.floor(recLeft/60)+':'+String(recLeft%60).padStart(2,'0');if(recLeft<=0&&recMR.state==='recording')recMR.stop()},1000);
-  }else if(b.id==='recStop'){if(recMR&&recMR.state==='recording')recMR.stop()}
+  }else if(b.id==='recStop'){if(recLeft>90)return etErr('Encore un peu : la vidéo doit durer au moins 30 secondes.');etErr('');if(recMR&&recMR.state==='recording')recMR.stop()}
   else if(b.id==='recCancel'){recStopAll();recUI('idle')}
-  else if(b.id==='recAgain'){recBlob=null;recUI('idle');$('recOpen').click()}
+  else if(b.id==='recAgain'){recBlob=null;recUI('idle');etBouton();apercu();$('recOpen').click()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='aVideo'&&e.target.files[0]){recBlob=null;recStopAll();recUI('idle')}});
-recUI('idle');
 // ===== Connexion à la base Supabase =====
 const SB_URL='https://pvjyaibejzbhrctvpppx.supabase.co',SB_KEY='sb_publishable_b377OIYceXhClRtSRj0Xfg_3p55yk3T';
-const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,experience,specialites,presentation,photo_path,video_path,statut,created_at,stripe_ready,mode_versement,ecole_id,masque';
+const COLS_PROF='id,prenom_affiche,langue,prix_heure,niveaux,langues_parlees,experience,specialites,titre,presentation,photo_path,video_path,statut,created_at,stripe_ready,mode_versement,ecole_id,masque';
+var DIPL={};
+async function loadDipl(){DIPL={};try{const {data,error}=await sb.rpc('diplomes_verifies');if(!error&&Array.isArray(data))data.forEach(x=>(DIPL[x.teacher_id]=DIPL[x.teacher_id]||[]).push(x.intitule||''))}catch(e){}}
 const CONFIRME=/type=signup/.test(location.hash);
 // ===== Mode test, ouvert depuis l'administration =====
 // mêmes écrans que le vrai site, mais avec une base fictive gardée dans ce navigateur : rien n'est envoyé à Supabase ni à Stripe
@@ -1718,6 +1773,7 @@ function essaiClient(role){
   const RPC={
     ecoles_publiques:b=>b.ecoles.filter(e=>e.statut==='valide').map(e=>({...e,payable:!!e.stripe_ready,certification:e.certif_ok?e.certification:null})),
     profs_visibles:b=>b.teachers.filter(t=>visible(b,t)||b.forfaits.some(f=>f.teacher_id===t.id&&f.student_id===uid&&f.restants>0)).map(t=>t.id),
+    diplomes_verifies:b=>b.teacher_documents.filter(d=>d.type==='diplome'&&d.statut==='conforme').map(d=>({teacher_id:d.teacher_id,intitule:d.intitule||null})),
     offre_lancement:()=>({pct:10,mois:6,places:20,restantes:20}),stats_profs:()=>[],equipe_contacts:()=>[],biblio_recevoir:()=>0,
     ecole_par_code:(b,a)=>(b.ecoles.find(e=>e.code===String(a.p_code).trim().toUpperCase())||{}).nom||null,
     ecole_tableau:b=>({profs:b.teachers.filter(t=>t.ecole_id===uid).map(t=>({id:t.id,prenom:t.prenom_affiche,nom:'',langue:t.langue,prix:t.prix_heure,statut:t.statut,pause:t.suspendu_ecole})),cours:b.lessons.filter(l=>l.ecole_id===uid&&l.paye&&l.statut!=='annule').map(l=>({...l,prof:prof(b,l.teacher_id).prenom_affiche}))}),
@@ -1791,8 +1847,8 @@ async function parcRemplir(){
   const met=(i,v)=>{const e=$(i);if(!e||e.disabled)return;if(e.type==='checkbox')e.checked=true;else e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
   const fich=async(i,nom,txt,video)=>{const e=$(i);if(!e)return;const f=video?new File([new Uint8Array(2000)],nom,{type:'video/mp4'}):await parcImage(nom,txt),d=new DataTransfer();d.items.add(f);e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}))};
   let f=null;
-  if(ESSAI==='nprof'){f=$('apply');Object.entries({aName:'Nadia',aLast:'Testeur',aMail:'nadia@test.invalid',aTel:'0600000000',aPass:'motdepasse-test',aPrice:'22',aSpeak:'Français, arabe',aXp:"3 ans d'enseignement",aTags:'Conversation, Débutants',aBio:'Profil fictif créé pour tester le parcours. Cours vivants, à votre rythme.',aCgu:1,aStat:1}).forEach(([k,v])=>met(k,v));
-    await fich('aPhoto','photo-test.png','Photo');await fich('aKbis','kbis-test.png','Preuve d\'activité');await fich('aId','identite-test.png','Pièce d\'identité');await fich('aRib','rib-test.png','RIB');await fich('aVideo','video-test.mp4','',true)}
+  if(ESSAI==='nprof'){f=$('apply');Object.entries({aName:'Nadia',aLast:'Testeur',aMail:'nadia@test.invalid',aTel:'0600000000',aPass:'motdepasse-test',aPrice:'22',aXp:"3–5 ans d'enseignement",aTags:'Conversation',aTitre:'Parlez dès le premier cours',aQ1:'Profil fictif créé pour tester le parcours. Je m\'appelle Nadia et j\'aime les langues.',aQ2:'J\'enseigne depuis quatre ans, à des adultes et à des enfants.',aQ3:'Des cours vivants, à votre rythme, avec beaucoup de conversation.',aDipN:'Licence de test',aDipO:'Université fictive',aDipA:'2020',aMaj:1,aCgu:1,aStat:1}).forEach(([k,v])=>met(k,v));
+    await fich('aPhoto','photo-test.png','Photo');await fich('aKbis','kbis-test.png','Preuve d\'activité');await fich('aId','identite-test.png','Pièce d\'identité');await fich('aRib','rib-test.png','RIB');await fich('aDip','diplome-test.png','Diplôme');await fich('aVideo','video-test.mp4','',true);lpSet([['Arabe','natif'],['Français','courant']]);$('speL').querySelector('input').checked=true;ETV=7;etVa(7,true)}
   else if(ESSAI==='necole'){f=$('ecoleC')||$('ecoleF');Object.entries({eNom:'École Parcours Test',eNum:'123 456 789 00012',eVille:'Bayonne',ePres:'École fictive créée pour tester le parcours.',eCont:'Karim Testeur',eTel:'0500000000',eMail:'ecole@test.invalid',ePass:'motdepasse-test',eCgu:1}).forEach(([k,v])=>met(k,v));await fich('eD_registre','registre-test.png','Preuve d\'existence');await fich('eD_identite','identite-test.png','Pièce d\'identité')}
   else{f=$('aForm');if(!$('suFirst')){const t=$('tUp');if(t)t.click();f=$('aForm')}Object.entries({suFirst:'Hugo',suMail:'hugo@test.invalid',suPass:'motdepasse-test',suCgu:1}).forEach(([k,v])=>met(k,v))}
   const b=f&&f.querySelector('[type=submit]');if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
@@ -1846,12 +1902,12 @@ const SAMPLE=base.slice();
 async function loadTeachers(){
   if(!sb)return;
   try{
-    const [{data:tous,error},{data:vis,error:ev}]=await Promise.all([sb.from('teachers').select(COLS_PROF).eq('statut','valide'),sb.rpc('profs_visibles'),loadEco()]);
+    const [{data:tous,error},{data:vis,error:ev}]=await Promise.all([sb.from('teachers').select(COLS_PROF).eq('statut','valide'),sb.rpc('profs_visibles'),loadEco(),loadDipl()]);
     if(error)throw error;
     VIS=ev||!Array.isArray(vis)?null:new Set(vis);const data=VIS?tous.filter(r=>VIS.has(r.id)):tous.filter(r=>!r.masque);
     LIVE=true;ETAT='';BRUT=data;
     if(data.length){
-      base.splice(0,base.length,...data.map(r=>({id:r.id,n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees||'',xp:r.experience||'',tags:(r.specialites&&r.specialites.length)?r.specialites:['Nouveau'],bio:r.presentation,img:pubUrl(r.photo_path),eid:r.ecole_id||null,pay:ecoDe(r.ecole_id)?!!ecoDe(r.ecole_id).payable:!!r.stripe_ready||r.mode_versement==='payoneer',h:[10,14,18]})));
+      base.splice(0,base.length,...data.map(r=>({id:r.id,n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees||'',xp:r.experience||'',tags:(r.specialites&&r.specialites.length)?r.specialites:['Nouveau'],ti:r.titre||'',dip:DIPL[r.id],bio:r.presentation,img:pubUrl(r.photo_path),eid:r.ecole_id||null,pay:ecoDe(r.ecole_id)?!!ecoDe(r.ecole_id).payable:!!r.stripe_ready||r.mode_versement==='payoneer',h:[10,14,18]})));
       extra.length=0;Object.keys(videos).forEach(k=>delete videos[k]);
       data.forEach((r,i)=>{if(r.video_path)videos[i]=pubUrl(r.video_path)});
       $('listNote').textContent='Profs vérifiés par l\'équipe Talk International';
@@ -1910,13 +1966,13 @@ document.addEventListener('submit',async e=>{
     const uid=data.user.id,up=async(bucket,file,kind)=>{const path=uid+'/'+kind+'-'+Date.now()+'-'+clean(file.name);const {error:er}=await sb.storage.from(bucket).upload(path,file,{upsert:false});if(er)throw new Error('Envoi du fichier « '+file.name+' » impossible : '+er.message);return path};
     const ph=$('aPhoto').files[0],vi=getVideo();
     const photo_path=ph?await up('medias',ph,'photo'):null,video_path=vi?await up('medias',vi,'video'):null;
-    const tags=$('aTags').value.split(',').map(s=>s.trim()).filter(Boolean);
-    const {error:te}=await sb.from('teachers').insert({id:uid,prenom_affiche:$('aName').value.trim(),langue:$('aLang').value,prix_heure:+$('aPrice').value,niveaux:$('aLevel').value,langues_parlees:$('aSpeak').value.trim(),experience:$('aXp').value.trim(),specialites:tags,presentation:$('aBio').value.trim(),photo_path,video_path});
+    const tags=profTags();
+    const {error:te}=await sb.from('teachers').insert({id:uid,prenom_affiche:$('aName').value.trim(),langue:$('aLang').value,prix_heure:+$('aPrice').value,niveaux:$('aLevel').value,langues_parlees:$('aSpeak').value.trim(),experience:$('aXp').value.trim(),specialites:tags,titre:$('aTitre').value.trim()||null,presentation:$('aBio').value.trim(),photo_path,video_path});
     if(te)throw te.code==='23505'?new Error('Votre dossier est déjà envoyé. Connectez-vous à votre espace prof pour le suivre.'):te;
     profAttend='';
     let nomE='';if(codeE){const {data:ne,error:ee}=await sb.rpc('rejoindre_ecole',{p_code:codeE});if(ee)throw ee;nomE=ne}
     const docs=[['aKbis','kbis_rne'],['aId','identite'],['aRib','rib'],['aDip','diplome']],rows=[],names=[];
-    for(const [id,type] of docs)for(const file of $(id).files){rows.push({teacher_id:uid,type,file_path:await up('documents',file,type)});names.push(file.name)}
+    for(const [id,type] of docs)if(id!=='aDip'||!$('aSans').checked)for(const file of $(id).files){rows.push({teacher_id:uid,type,file_path:await up('documents',file,type),intitule:type==='diplome'?profDip()||null:null});names.push(file.name)}
     if(rows.length){const {error:de}=await sb.from('teacher_documents').insert(rows);if(de)throw de}
     f.reset();verifCode();const mq=[!nomE&&!rows.some(x=>x.type==='kbis_rne')&&DOCT[0][1],!rows.some(x=>x.type==='identite')&&DOCT[1][1],!video_path&&'Vidéo de présentation'].filter(Boolean);
     $('aOk').innerHTML=(mq.length?'<b>Compte créé.</b> ':'<b>Compte créé et dossier envoyé.</b> ')+(nomE?'Vous êtes rattaché à '+esc(nomE)+'. ':'')+(mq.length?manqueHTML(mq)+'<a class="btn mini" href="#tableau-prof" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px">Ouvrir mon espace</a>':'Votre profil est en attente de validation par l\'équipe Talk International. Vous serez prévenu dès qu\'il sera en ligne.')+(names.length?'<br><br><b>Documents reçus :</b> '+names.map(esc).join(', '):'');
@@ -1998,7 +2054,7 @@ async function loadPending(){
   try{const {data:ml}=await sb.rpc('admin_emails');A.mails=Object.fromEntries((ml||[]).map(x=>[x.id,x.email]))}catch(x){A.mails=A.mails||{}}
   const {data,error}=await sb.from('teachers').select(COLS_PROF+', teacher_documents(*), profiles!teachers_id_fkey(nom,prenom,telephone,pays)').eq('statut','en_attente').order('created_at');
   if(error)throw error;
-  A.pending=data.map(r=>{const c={live:true,id:r.id,pf:r.profiles||{},sr:r.stripe_ready,mv:r.mode_versement,eid:r.ecole_id||null,n:r.prenom_affiche,last:(r.profiles&&r.profiles.nom)||'',mail:(A.mails||{})[r.id]||'',l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees,xp:r.experience,tags:r.specialites||[],bio:r.presentation,img:pubUrl(r.photo_path),h:[10,14,18],ts:Date.parse(r.created_at),video:!!r.video_path,vurl:pubUrl(r.video_path),docs:{},chk:{},ids:{},paths:{}};
+  A.pending=data.map(r=>{const c={live:true,id:r.id,pf:r.profiles||{},sr:r.stripe_ready,mv:r.mode_versement,eid:r.ecole_id||null,n:r.prenom_affiche,last:(r.profiles&&r.profiles.nom)||'',mail:(A.mails||{})[r.id]||'',l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees,xp:r.experience,tags:r.specialites||[],ti:r.titre||'',dipT:[...new Set((r.teacher_documents||[]).filter(d=>d.type==='diplome').map(d=>d.intitule).filter(Boolean))].join(' ; '),bio:r.presentation,img:pubUrl(r.photo_path),h:[10,14,18],ts:Date.parse(r.created_at),video:!!r.video_path,vurl:pubUrl(r.video_path),docs:{},chk:{},ids:{},paths:{}};
     (r.teacher_documents||[]).forEach(d=>{const k=KIND[d.type];const nm=d.file_path.split('/').pop().replace(/^[a-z_]+-\d+-/,'');c.docs[k]=c.docs[k]?c.docs[k]+', '+nm:nm;(c.ids[k]=c.ids[k]||[]).push(d.id);(c.paths[k]=c.paths[k]||[]).push(d.file_path);if(STAT[d.statut]&&c.chk[k]!=='ko')c.chk[k]=STAT[d.statut]});return c}).sort((a,b)=>incomplet(a)-incomplet(b));
 }
 const incomplet=c=>!c.docs.id||!c.eid&&!c.docs.kbis||!c.video;
@@ -2055,7 +2111,7 @@ function dossierProf(){
 var OFL=null;
 async function loadOffre(){
   try{const {data,error}=await sb.rpc('offre_lancement');OFL=!error&&data&&data.places?data:null}catch(e){OFL=null}
-  const o=$('offreL'),q=$('offreP');if(!o)return;o.hidden=!(OFL&&OFL.restantes>0);
+  gainMaj();const o=$('offreL'),q=$('offreP');if(!o)return;o.hidden=!(OFL&&OFL.restantes>0);
   if(q){q.style.display=o.hidden?'none':'block';q.hidden=o.hidden;if(!o.hidden)q.innerHTML=`<b style="font:inherit;font-weight:800;color:inherit">Offre de lancement</b><br><span style="all:unset">${OFL.pct} % de commission pendant ${OFL.mois} mois, puis ${A.rate} %, pour les ${OFL.places} premiers profs.</span>`}
   if(!o.hidden)o.innerHTML=`<b style="font:800 22px Outfit,sans-serif;display:block">Offre de lancement</b><span>${OFL.pct} % de commission pendant ${OFL.mois} mois, puis ${A.rate} %, pour les ${OFL.places} premiers profs.</span><br><b>Places restantes : ${OFL.restantes}</b>`}
 const offreProf=()=>OFL&&OFL.fin&&Date.parse(OFL.fin)>Date.now()&&!D.eid?`<div class="row" style="margin-bottom:16px;background:var(--sun);color:#10211f;border-color:transparent;display:block"><b>Offre de lancement</b><br><span>Votre commission : ${OFL.mon_pct} % jusqu'au ${new Date(OFL.fin).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}, puis ${A.rate} %.</span></div>`:'';
@@ -2225,7 +2281,7 @@ document.addEventListener('click',async e=>{
   else if(d.ecpau){const p=EC.profs.find(x=>x.id===d.ecpau);if(p)enDialogue('Mettre ce prof en pause ?',`<p>${esc(p.prenom)} n'apparaît plus dans la recherche et ne peut plus recevoir de réservation. Ses cours déjà réservés sont maintenus. Vous pouvez le remettre en ligne quand vous voulez.</p><button class="btn" type="button" data-ecpauok="${esc(p.id)}">Mettre en pause</button>`)}
   else if(d.ecpauok||d.ecrep)agir(async()=>{const {error}=await sb.rpc('ecole_pause',{p_prof:d.ecpauok||d.ecrep,p_pause:!!d.ecpauok});if(error)throw error;if($('dlg').open)$('dlg').close();await loadEcole();drawEcole()});
   // côté prof
-  else if(b.id==='aiCode'){$('aEcole').scrollIntoView({behavior:'smooth',block:'center'});$('aEcole').focus({preventScroll:true})}
+  else if(b.id==='aiCode'){etVa(1,true);$('aEcoD').open=true;$('aEcole').scrollIntoView({behavior:'smooth',block:'center'});$('aEcole').focus({preventScroll:true})}
   else if(d.ec==='entrer')enDialogue('Rejoindre une école','<form id="ecoJoin"><p>Entrez le code donné par votre école. Elle fixera alors le prix de vos cours, recevra leur paiement, et c\'est elle qui vous paiera.</p><label for="ecoJ">Code de l\'école</label><input id="ecoJ" maxlength="12" required autocomplete="off" autocapitalize="characters" style="width:100%;margin:6px 0 14px"><button class="btn">Rejoindre cette école</button></form>');
   else if(d.ec==='quitter')enDialogue('Quitter votre école ?','<p>Vos nouveaux cours vous seront payés directement, avec la commission des profs indépendants. Les cours et forfaits déjà achetés restent payés à l\'école. Vous devrez envoyer votre propre preuve d\'activité et activer vos paiements : sans elle, votre profil est retiré du site le temps de la vérifier.</p><button class="btn" type="button" data-ec="quitterok">Quitter l\'école</button>');
   else if(d.ec==='quitterok')agir(async()=>{const {error}=await sb.rpc('retirer_ecole',{p_prof:SES.uid});if(error)throw error;$('dlg').close();await loadDash();drawDash()});
@@ -2255,9 +2311,9 @@ async function verifCode(){
   const c=$('aEcole').value.trim(),n=$('aEcoN');ECOK='';let nom='';
   if(c&&LIVE){const {data}=await sb.rpc('ecole_par_code',{p_code:c});nom=data||''}
   if(nom){ECOK=c;$('aPrice').value=PRIXE}$('aPrice').closest('label').hidden=!!nom;n.textContent=nom?'Vous rejoignez : '+nom+". C'est votre école qui fixe le prix de vos cours. Pas besoin de preuve d'activité ni de RIB : c'est votre école qui vous paie.":c?"Ce code n'est pas reconnu. Vérifiez-le avec votre école, ou videz la case.":'';n.style.color=nom?'#0b4d34':'#a3311a';
-  $('aKbis').closest('label').hidden=$('aRib').closest('label').hidden=!!nom;return!c||!!nom;
+  $('aKbis').closest('label').hidden=$('aRib').closest('label').hidden=!!nom;apercu();return!c||!!nom;
 }
-function codeLien(){const c=new URLSearchParams(location.search).get('ecole');if(!c||ECOK)return;if(!$('aEcole').value)$('aEcole').value=c.slice(0,12);if(LIVE)verifCode()}
+function codeLien(){const c=new URLSearchParams(location.search).get('ecole');if(!c||ECOK)return;$('aEcoD').open=true;if(!$('aEcole').value)$('aEcole').value=c.slice(0,12);if(LIVE)verifCode()}
 document.addEventListener('submit',e=>{
   if(e.target.id!=='ecoInv')return;e.preventDefault();if(!EC.e||EC.exemple)return;const c=EC.e;
   location.href='mailto:'+encodeURIComponent($('ecoIM').value.trim())+'?subject='+encodeURIComponent('Rejoignez '+c.nom+' sur Talk International')+'&body='+encodeURIComponent(`Bonjour,\n\n${c.nom} vous invite à donner des cours en ligne sur Talk International.\n\nCréez votre compte prof avec ce lien :\n${lienEcole(c.code)}\n\nSi vous avez déjà un compte, entrez ce code dans votre tableau de bord : ${c.code}\n\nÀ bientôt,\n${c.contact||c.nom}`);
@@ -2439,6 +2495,7 @@ function profUI(){
   <label>Langues parlées<input id="pSpeak" maxlength="200" value="${esc(f.langues_parlees||'')}" placeholder="Français, arabe…"></label>
   <label>Expérience<input id="pXp" maxlength="200" value="${esc(f.experience||'')}" placeholder="5 ans d'enseignement…"></label>
   <label class="full">Spécialités (séparées par des virgules)<input id="pTags" maxlength="300" value="${esc((f.specialites||[]).join(', '))}" placeholder="Conversation, examen, enfants…"></label>
+  <label class="full">Titre de votre fiche<input id="pTitre" maxlength="80" value="${esc(f.titre||'')}" placeholder="Parlez dès le premier cours"></label>
   <label class="full">Texte de présentation<textarea id="pBio" rows="6" maxlength="3000" required>${esc(f.presentation||'')}</textarea></label>
   <fieldset class="full docs"><legend>Photo de profil</legend><img id="pPhV" alt="Votre photo de profil" ${ph?`src="${esc(ph)}"`:'hidden'} style="width:120px;height:120px;object-fit:cover;border-radius:16px"><label>${ph?'Changer la photo':'Ajouter une photo'} (moins de 10 Mo)<input id="pPhoto" type="file" accept="image/*"></label>${ph?'<label class="chk"><input type="checkbox" id="pPhX"><span>Retirer ma photo</span></label>':''}</fieldset>
   <fieldset class="full docs"><legend>Vidéo de présentation</legend>${vi?`<video src="${esc(vi)}" controls playsinline preload="metadata" style="width:100%;max-width:360px;border-radius:16px"></video>`:''}<label>${vi?'Changer la vidéo':'Ajouter une vidéo'} (moins de 50 Mo)<input id="pVideo" type="file" accept="video/*"></label>${vi?'<label class="chk"><input type="checkbox" id="pViX"><span>Retirer ma vidéo</span></label>':''}</fieldset>
@@ -2478,14 +2535,15 @@ document.addEventListener('submit',async e=>{
       if(ph&&ph.size>10*1048576)throw new Error('Cette photo est trop lourde : 10 Mo maximum.');
       if(vi&&vi.size>50*1048576)throw new Error('Cette vidéo est trop lourde : 50 Mo maximum.');
       const up=async(x,k)=>{const p=SES.uid+'/'+k+'-'+Date.now()+'-'+clean(x.name),{error}=await sb.storage.from('medias').upload(p,x,{upsert:false});if(error)throw new Error('Envoi du fichier « '+x.name+' » impossible : '+error.message);return p};
-      const v={prenom_affiche:val('pName'),langue:$('pLang').value,prix_heure:+$('pPrice').value,niveaux:$('pLevel').value,langues_parlees:val('pSpeak'),experience:val('pXp'),specialites:val('pTags').split(',').map(s=>s.trim()).filter(Boolean),presentation:val('pBio')};
+      const v={prenom_affiche:val('pName'),langue:$('pLang').value,prix_heure:+$('pPrice').value,niveaux:$('pLevel').value,langues_parlees:val('pSpeak'),experience:val('pXp'),specialites:val('pTags').split(',').map(s=>s.trim()).filter(Boolean),titre:val('pTitre')||null,presentation:val('pBio')};
+      if([v.titre||'',v.presentation,v.experience,v.langues_parlees,v.specialites.join(' ')].some(coordonnees))throw new Error(COORD);
       if(D.fiche.ecole_id)delete v.prix_heure;
       if(ph)v.photo_path=await up(ph,'photo');else if($('pPhX')&&$('pPhX').checked)v.photo_path=null;
       if(vi)v.video_path=await up(vi,'video');else if($('pViX')&&$('pViX').checked)v.video_path=null;
       await majFiche('teachers',v);
       delete f.dataset.sale;Object.assign(D.fiche,v);D.price=+D.fiche.prix_heure;
       const i=base.findIndex(t=>t.id===SES.uid);
-      if(i>=0){const r=D.fiche;Object.assign(base[i],{n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees,xp:r.experience,tags:r.specialites.length?r.specialites:['Nouveau'],bio:r.presentation,img:pubUrl(r.photo_path)});if(r.video_path)videos[i]=pubUrl(r.video_path);else delete videos[i];render()}
+      if(i>=0){const r=D.fiche;Object.assign(base[i],{n:r.prenom_affiche,l:r.langue,p:+r.prix_heure,lv:r.niveaux,sp:r.langues_parlees,xp:r.experience,tags:r.specialites.length?r.specialites:['Nouveau'],ti:r.titre||'',bio:r.presentation,img:pubUrl(r.photo_path)});if(r.video_path)videos[i]=pubUrl(r.video_path);else delete videos[i];render()}
       if(D.dtab==='profil'){drawDash();const n=$('profF');if(n){liveErr(n,'Votre profil est enregistré.',true);n.scrollIntoView({block:'start'})}}
     }else{
       let site=val('epSite');if(site&&!/^https?:\/\//i.test(site))site='https://'+site;site=site.replace(/^https?:/i,m=>m.toLowerCase());
@@ -2737,6 +2795,86 @@ document.addEventListener('click',async e=>{
 },true);
 document.addEventListener('change',async e=>{if(e.target.id!=='admRate'||!LIVE||!A.live)return;e.stopImmediatePropagation();const v=Math.max(0,Math.min(50,+e.target.value||0));const {error}=await sb.from('settings').update({commission_pct:v}).eq('id',1);if(error){alertBox(error.message);return}A.rate=v;drawAdmin()},true);
 // navigation : charger les vraies données selon la page
+// ===== Inscription d'un prof en petites étapes, avec l'aperçu de sa fiche =====
+const ETN=['Vous','Vos cours','Photo','Présentation','Vidéo','Diplômes','Compte'],SPE=['Parler au quotidien','Voyage','Langue pour le travail','Préparer un examen','Cours pour un enfant','Soutien scolaire','Lire et écrire','Prononciation','Grammaire','Culture et médias'];
+const LPN=['natif','courant','intermédiaire','notions'],LPX=['Basque','Catalan','Coréen','Hébreu','Hindi','Persan','Russe','Serbe','Turc','Ukrainien','Vietnamien'];
+let ET=1,ETV=1,phU='';const BROU='ti-inscription';
+// e-mail, lien ou numéro de téléphone : interdits dans ce que lisent les élèves
+const coordonnees=s=>/[^\s@]+@[^\s@]+\.[a-z]{2,}|https?:\/\/|www\.|whats\s?app|instagram|telegram/i.test(s)||/(^|[^\d])(\+|0)\d([\s.\-()]*\d){7,}/.test(s),COORD="Retirez les coordonnées (téléphone, e-mail, lien) : les élèves vous écrivent sur le site.";
+$('speL').innerHTML=SPE.map(s=>`<label><input type="checkbox" value="${s}"><span>${s}</span></label>`).join('');
+const profTags=()=>[...new Set([...$('speL').querySelectorAll('input:checked')].map(x=>x.value).concat($('aTags').value.split(',').map(s=>s.trim()).filter(Boolean)))];
+const profDip=()=>$('aSans').checked?'':['aDipN','aDipO','aDipA'].map(i=>$(i).value.trim()).filter(Boolean).join(', ');
+function lpLigne(l,n){const d=document.createElement('div');d.className='lp';const o=(L,v)=>L.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('');
+  d.innerHTML=`<select aria-label="Langue">${o([...LANGS,...LPX].sort((a,b)=>a.localeCompare(b,'fr')),l)}</select><select aria-label="Votre niveau">${o(LPN,n)}</select><button type="button" class="lpx" aria-label="Retirer">×</button>`;$('lpL').append(d)}
+function lpSet(L){$('lpL').replaceChildren();L.forEach(x=>lpLigne(...x));lpSync()}
+function lpSync(){const v=[],vu=new Set();$('lpL').querySelectorAll('.lp').forEach(d=>{const[a,b]=d.querySelectorAll('select');if(!vu.has(a.value)){vu.add(a.value);v.push(a.value+' ('+b.value+')')}});$('aSpeak').value=v.join(', ');$('lpPlus').hidden=$('lpL').children.length>5}
+const bioSync=()=>{const t=['aQ1','aQ2','aQ3'].map(i=>$(i).value.trim()).filter(Boolean).join('\n\n');$('aBio').value=t;const n=t.length;$('bioN').textContent=n>=150?'Votre présentation est assez longue.':`Encore ${150-n} caractères au minimum.`;$('bioN').style.color=n>=150?'#0b4d34':''};
+function gainMaj(){const p=+$('aPrice').value,o=OFL&&OFL.restantes>0?OFL.pct:null,r=A.rate;if(!(p>0)){$('gain').textContent='';return}
+  $('gain').textContent=o!==null&&o<r?`Vous recevez ${eur(p*(100-o)/100)} par cours pendant l'offre de lancement, puis ${eur(p*(100-r)/100)}.`:`Vous recevez ${eur(p*(100-r)/100)} par cours.`}
+function apercu(){
+  const n=$('aName').value.trim(),l=$('aLang').value,ti=$('aTitre').value.trim(),bio=$('aBio').value,tg=profTags(),vi=!!getVideo(),px=ECOK?PRIXE:+$('aPrice').value;
+  $('apCarte').innerHTML=`<article class="t"><header><div class="av" style="background:${COLORS[0]}" data-brut>${phU?`<img src="${phU}" alt="">`:esc((n||'?')[0])}</div><div><h3${n?' data-brut':''}>${esc(n||'Votre prénom')}</h3><div class="lang">${esc(l)} · ${esc($('aLevel').value)}</div>${vi?'<div class="vid">▶ Vidéo de présentation</div>':''}</div></header><b class="ti"${ti?' data-brut':''}>${esc(ti||'Votre titre')}</b>${bio?`<p data-brut>${esc(bio.length>110?bio.slice(0,107)+'…':bio)}</p>`:'<p class="note">Votre présentation</p>'}<div class="tags">${tg.map(g=>`<span>${esc(g)}</span>`).join('')}</div><footer><div class="price">${prixV(px>0?px:20)} <small>/ cours de 50 min</small></div></footer></article>`;
+  $('apReste').innerHTML=[[phU,'Photo de profil'],[tg.length,'Spécialités'],[ti&&bio.length>=150,'Présentation'],[vi,'Vidéo de présentation'],[$('aId').files.length&&($('aKbis').files.length||ECOK),'Documents']].map(([k,t])=>`<li class="${k?'fait':''}">${t}</li>`).join('');
+  const v=$('phV');v.innerHTML=phU?`<img src="${phU}" alt="">`:'';
+}
+// texte à dire devant la caméra, fait avec ses réponses
+function scriptVideo(){const l=$('aLang').value,q=l.toLowerCase(),de=LNG==='fr'?(/^[aeiouéh]/.test(q)?"d'":'de ')+q:l,tg=profTags().slice(0,3);
+  return[`Bonjour et bienvenue ! Je m'appelle ${$('aName').value.trim()||'…'}.`,LNG==='fr'?`Je donne des cours ${de}.`:`Je donne des cours : ${l}.`,'Dites ici quelques mots dans la langue que vous enseignez.',...(tg.length?[`Ensemble, on peut travailler : ${tg.join(', ')}.`]:[]),'On commence par un échange gratuit de 30 minutes, pour parler de vos objectifs.','Choisissez un horaire, et à bientôt !'].map((t,i)=>`<p${i===2?' class="ici"':''}>${esc(t)}</p>`).join('')}
+const dureeVideo=f=>new Promise(r=>{const v=document.createElement('video'),u=URL.createObjectURL(f),fin=d=>{clearTimeout(z);URL.revokeObjectURL(u);r(d)},z=setTimeout(()=>fin(0),5000);v.preload='metadata';v.onloadedmetadata=()=>fin(isFinite(v.duration)?v.duration:0);v.onerror=()=>fin(0);v.src=u});
+const etIncomplet=n=>n===3?!$('aPhoto').files.length:n===5?!getVideo():n===6?!$('aSans').checked&&!$('aDip').files.length&&!$('aDipN').value.trim():false;
+function etBouton(){$('etS').textContent=etIncomplet(ET)?'Plus tard':'Continuer'}
+async function etVerif(n){
+  const z=$('apply').querySelector(`[data-et="${n}"]`);
+  for(const e of z.querySelectorAll('input,select,textarea'))if([null,z].includes(e.closest('[hidden]'))&&!e.checkValidity())return[e.type==='checkbox'?(e.id==='aMaj'?'Il faut avoir plus de 18 ans pour enseigner ici. Cochez la case pour continuer.':'Cochez la case pour continuer.'):e.validity.valueMissing?'Remplissez cette case pour continuer.':e.id==='aPrice'?'Le prix doit être entre 5 et 200 €.':e.validationMessage,e];
+  if(n===1){lpSync();if($('aEcole').value.trim()&&LIVE&&!await verifCode())return["Le code de l'école n'est pas reconnu. Vérifiez-le avec votre école, ou videz la case.",$('aEcole')]}
+  if(n===2){const t=profTags();if(!t.length)return['Choisissez au moins une spécialité.',$('speL').querySelector('input')];if(t.length>6)return['6 spécialités au maximum.',$('speL').querySelector('input')];if(coordonnees($('aTags').value))return[COORD,$('aTags')]}
+  if(n===3){const f=$('aPhoto').files[0];if(f&&f.size>10*1048576)return['Cette photo est trop lourde : 10 Mo maximum.',$('aPhoto')]}
+  if(n===4){bioSync();for(const i of['aTitre','aQ1','aQ2','aQ3'])if(coordonnees($(i).value))return[COORD,$(i)];if(!$('aTitre').value.trim())return['Donnez un titre à votre fiche.',$('aTitre')];if($('aBio').value.length<150)return['Votre présentation est trop courte : 150 caractères au minimum.',$('aQ1')]}
+  if(n===5){if(recMR&&recMR.state==='recording')return["Arrêtez d'abord l'enregistrement.",$('recStop')];const f=$('aVideo').files[0];if(f){if(f.size>50*1048576)return['Cette vidéo est trop lourde : 50 Mo maximum.',$('aVideo')];const d=await dureeVideo(f);if(d&&(d<29||d>125))return['La vidéo doit durer entre 30 secondes et 2 minutes.',$('aVideo')]}}
+  if(n===6&&!$('aSans').checked){if($('aDip').files.length&&!$('aDipN').value.trim())return['Écrivez le nom du diplôme.',$('aDipN')];if(profDip()&&!$('aDip').files.length)return['Ajoutez le fichier du diplôme, ou videz les cases.',$('aDip')]}
+  return null}
+const etErr=(m,e)=>{const p=$('etE');p.hidden=!m;p.textContent=m||'';if(e){e.focus();e.scrollIntoView({block:'center'})}};
+function etVa(n,doux){
+  if(ET===5&&n!==5&&recStream){recStopAll();recUI('idle')}
+  ET=n;ETV=Math.max(ETV,n);etErr('');const f=$('apply');f.querySelectorAll('.et').forEach(x=>x.hidden=+x.dataset.et!==n);
+  $('etN').textContent=`Étape ${n} sur ${ETN.length}`;$('etJ').style.width=100*n/ETN.length+'%';
+  $('etL').innerHTML=ETN.map((t,i)=>`<li><button type="button" data-vers="${i+1}"${i+1===n?' aria-current="step"':''}${i+1>ETV?' disabled':''}>${t}</button></li>`).join('');
+  $('etR').hidden=n===1;$('etS').hidden=n===7;f.querySelector('[type=submit]').hidden=n!==7;$('etDeja').hidden=n!==1;
+  $('devenir').classList.toggle('enc',n>1);$('devAp').hidden=n===1;
+  if(n===5&&!recBlob&&!recStream)recUI('idle');if(n===2)gainMaj();if(n===4)bioSync();etBouton();apercu();
+  if(!doux){f.scrollIntoView({block:'start'});f.querySelector(`[data-et="${n}"] h3`).focus({preventScroll:true})}
+  brouillon()}
+let etOcc=false;
+async function etAvance(vers){if(etOcc)return;etOcc=true;try{for(let k=ET;k<vers;k++){const x=await etVerif(k);if(x){if(ET!==k)etVa(k,true);etErr(...x);return}}etVa(vers)}finally{etOcc=false}}
+// brouillon gardé dans ce navigateur : ni e-mail, ni téléphone, ni mot de passe, ni fichier
+const BRC=['aName','aLast','aLang','aCountry','aSpeak','aTags','aLevel','aXp','aPrice','aTitre','aQ1','aQ2','aQ3','aDipN','aDipO','aDipA'];let brT=0,brOff=false;
+function brouillon(){if(ESSAI||brOff||!$('aName').value.trim())return;clearTimeout(brT);brT=setTimeout(()=>{if(brOff)return;try{localStorage.setItem(BROU,JSON.stringify({t:Date.now(),et:ET,s:[...$('speL').querySelectorAll('input:checked')].map(x=>x.value),sans:$('aSans').checked,maj:$('aMaj').checked,v:Object.fromEntries(BRC.map(i=>[i,$(i).value]))}))}catch(e){}},400)}
+const brVide=()=>{clearTimeout(brT);try{localStorage.removeItem(BROU)}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('#apply button,#apply a');if(!b)return;
+  if(b.id==='etS')etAvance(ET+1);else if(b.id==='etR')etVa(ET-1);else if(b.dataset.vers){const n=+b.dataset.vers;n>ET?etAvance(n):etVa(n)}
+  else if(b.id==='lpPlus'){lpLigne('Anglais','intermédiaire');lpSync();$('lpL').lastChild.querySelector('select').focus()}
+  else if(b.classList.contains('lpx')){if($('lpL').children.length>1)b.parentNode.remove();lpSync();brouillon()}
+  else if(b.id==='brNeuf'){brOff=true;brVide();location.reload()}});
+document.addEventListener('input',e=>{if(!e.target.closest('#apply'))return;const i=e.target.id;if(/^aQ/.test(i))bioSync();if(i==='aPrice')gainMaj();etErr('');etBouton();apercu();brouillon()});
+document.addEventListener('change',e=>{if(!e.target.closest('#apply'))return;const i=e.target.id;
+  if(e.target.closest('.lp'))lpSync();
+  if(i==='aLang'){const d=$('lpL').children;if(d.length===1&&d[0].querySelectorAll('select')[1].value==='natif')lpSet([[$('aLang').value,'natif']])}
+  if(i==='aPhoto'){if(phU)URL.revokeObjectURL(phU);const f=$('aPhoto').files[0];phU=f?URL.createObjectURL(f):''}
+  if(i==='aSans')$('dipZ').hidden=$('aSans').checked;
+  etBouton();apercu();brouillon()});
+// l'envoi passe d'abord par toutes les étapes
+let etPret=false;
+window.addEventListener('submit',async e=>{if(e.target.id!=='apply')return;if(etPret){etPret=false;return}e.preventDefault();e.stopImmediatePropagation();
+  if(ET<7)return etAvance(ET+1);if(etOcc)return;etOcc=true;
+  try{for(let k=1;k<8;k++){const x=await etVerif(k);if(x){etVa(k,true);etErr(...x);return}}bioSync();etPret=true;$('apply').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}finally{etOcc=false;etPret=false}},true);
+$('apply').addEventListener('reset',()=>{brOff=true;brVide();if(phU)URL.revokeObjectURL(phU);phU='';recBlob=null;$('apply').querySelectorAll('.et,#etT,#etNav,#etDeja').forEach(x=>x.hidden=true);$('devAp').hidden=true;$('devenir').classList.remove('enc')});
+lpSet([['Anglais','natif']]);
+{let b=null;if(!ESSAI)try{b=JSON.parse(localStorage.getItem(BROU))}catch(e){}
+  if(b&&b.v&&Date.now()-b.t<30*864e5){for(const i of BRC)if(b.v[i]!==undefined)$(i).value=b.v[i];$('aSans').checked=!!b.sans;$('dipZ').hidden=!!b.sans;$('aMaj').checked=!!b.maj;$('speL').querySelectorAll('input').forEach(x=>x.checked=(b.s||[]).includes(x.value));
+    const L=String(b.v.aSpeak||'').split(', ').map(x=>x.match(/^(.+) \((.+)\)$/)).filter(Boolean).map(m=>[m[1],m[2]]);if(L.length)lpSet(L);ETV=Math.min(7,Math.max(1,+b.et||1));
+    const p=document.createElement('p');p.className='full repris';p.innerHTML='<span>Votre inscription est reprise là où vous étiez. Ajoutez de nouveau vos fichiers.</span> <button class="link" type="button" id="brNeuf">Recommencer</button>';$('apply').prepend(p);bioSync();etVa(ETV,true)}
+  else etVa(1,true)}
+
 async function liveRoute(){
   if(!LIVE)return;const h=location.hash.slice(1);
   if(h==='admin'&&!A.live){
