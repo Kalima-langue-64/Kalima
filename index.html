@@ -1672,7 +1672,7 @@ function essaiClient(role){
   const RPC={
     ecoles_publiques:b=>b.ecoles.filter(e=>e.statut==='valide').map(e=>({...e,payable:!!e.stripe_ready,certification:e.certif_ok?e.certification:null})),
     profs_visibles:b=>b.teachers.filter(t=>visible(b,t)||b.forfaits.some(f=>f.teacher_id===t.id&&f.student_id===uid&&f.restants>0)).map(t=>t.id),
-    offre_lancement:()=>({pct:8,mois:6,places:20,restantes:20}),stats_profs:()=>[],equipe_contacts:()=>[],biblio_recevoir:()=>0,
+    offre_lancement:()=>({pct:10,mois:6,places:20,restantes:20}),stats_profs:()=>[],equipe_contacts:()=>[],biblio_recevoir:()=>0,
     ecole_par_code:(b,a)=>(b.ecoles.find(e=>e.code===String(a.p_code).trim().toUpperCase())||{}).nom||null,
     ecole_tableau:b=>({profs:b.teachers.filter(t=>t.ecole_id===uid).map(t=>({id:t.id,prenom:t.prenom_affiche,nom:'',langue:t.langue,prix:t.prix_heure,statut:t.statut,pause:t.suspendu_ecole})),cours:b.lessons.filter(l=>l.ecole_id===uid&&l.paye&&l.statut!=='annule').map(l=>({...l,prof:prof(b,l.teacher_id).prenom_affiche}))}),
     ecole_prix:(b,a)=>{prof(b,a.p_prof).prix_heure=a.p_prix},

@@ -1,8 +1,8 @@
--- Talk International : offre de lancement. Les 20 premiers profs indépendants mis en ligne paient 8 % de commission pendant 6 mois,
+-- Talk International : offre de lancement. Les 20 premiers profs indépendants mis en ligne paient 10 % de commission pendant 6 mois,
 -- puis la commission normale revient automatiquement. À lancer une fois dans Supabase (SQL Editor). Ne modifie aucun cours existant.
 begin;
 
-alter table public.settings add column if not exists offre_pct numeric not null default 8;
+alter table public.settings add column if not exists offre_pct numeric not null default 10;
 alter table public.settings add column if not exists offre_mois integer not null default 6;
 alter table public.settings add column if not exists offre_places integer not null default 20;
 
