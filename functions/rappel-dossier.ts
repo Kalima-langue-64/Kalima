@@ -1,4 +1,4 @@
-// Talk International : fonction « rappel-dossier » (Supabase Edge Function, option « Verify JWT » désactivée)
+// Talk International : fonction « rappel-dossier » (Supabase Edge Function)
 // Envoie un seul rappel aux profs et aux écoles dont le dossier est incomplet 3 jours après l'inscription, avec 5 essais au plus.
 // Appelée chaque jour par la tâche planifiée « talk-rappel-dossier ». Elle ne reçoit et ne renvoie aucune donnée personnelle.
 // Utilise les secrets déjà en place : BREVO_API_KEY, MAIL_FROM et SITE_URL (facultatif).

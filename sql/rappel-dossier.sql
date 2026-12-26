@@ -46,7 +46,5 @@ revoke all on function public.dossiers_incomplets() from public, anon, authentic
 grant execute on function public.dossiers_incomplets() to service_role;
 commit;
 
--- Tous les jours à 9 h (heure universelle)
-select cron.schedule('talk-rappel-dossier', '0 9 * * *', $$
-  select net.http_post(url := 'https://pvjyaibejzbhrctvpppx.supabase.co/functions/v1/rappel-dossier', headers := '{"Content-Type":"application/json"}'::jsonb, body := '{}'::jsonb)
-$$);
+-- Tous les jours à 9 h (heure universelle). L'appel reprend celui de « talk-signalements », avec ses clés.
+select cron.schedule('talk-rappel-dossier', '0 9 * * *', regexp_replace(replace(command, '/signalement''', '/rappel-dossier'''), '\s+where exists.*$', '')) from cron.job where jobname = 'talk-signalements';
