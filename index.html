@@ -12,6 +12,44 @@
 <meta property="og:title" content="Talk International : cours de langues en ligne">
 <meta property="og:description" content="Trouvez votre prof de langue et prenez vos cours en visio. Premier échange gratuit.">
 <meta name="claude:search" content="Prototype de plateforme de cours de langues en ligne, sur le modèle d'une place de marché de professeurs particuliers. On cherche un prof par langue et budget, on ouvre son profil avec photo, présentation, vidéo et avis d'élèves, on réserve un créneau ou un cours d'essai, avec des pages séparées Comment ça marche et Devenir prof, et élèves comme professeurs ont leur page de connexion, les élèves ont un espace avec un questionnaire pour trouver le bon prof, leurs cours, leurs profs favoris, leurs progrès et paiements, une messagerie élève-prof avec envoi de fichiers et des rappels avant chaque cours, une salle de cours en direct avec tableau blanc, chat, vocabulaire, documents, notes et devoirs, un espace administrateur valide les documents des profs, suit les cours, les paiements et la commission et modère les avis, les profs ont un tableau de bord avec agenda, disponibilités, réservations, suivi des élèves, documents et revenus, et et d'inscription, les professeurs y déposent leurs documents (extrait Kbis ou RNE, pièce d'identité, RIB, diplômes), et les profs peuvent proposer leurs cours. Page lumineuse, bleu canard profond, jaune soleil et corail, avec des bulles de dialogue en plusieurs langues.">
+<script>
+// ===== Langues du site : textes dans /i18n/xx.json, le français est la langue d'origine =====
+const LNGS={fr:'Français',en:'English',de:'Deutsch',es:'Español',it:'Italiano',pt:'Português',nl:'Nederlands',pl:'Polski',ro:'Română',cs:'Čeština',sk:'Slovenčina',sl:'Slovenščina',hr:'Hrvatski',hu:'Magyar',bg:'Български',el:'Ελληνικά',da:'Dansk',sv:'Svenska',no:'Norsk',fi:'Suomi',et:'Eesti',lv:'Latviešu',lt:'Lietuvių'};
+const LNG=(()=>{const ok=x=>{x=String(x||'').toLowerCase().split('-')[0];if(x==='nb'||x==='nn')x='no';return Object.hasOwn(LNGS,x)?x:''};let v=ok(new URLSearchParams(location.search).get('lang'));try{if(v)localStorage.setItem('ti-langue',v);else v=ok(localStorage.getItem('ti-langue'))}catch(e){}if(v)return v;for(const x of navigator.languages||[navigator.language]){const k=ok(x);if(k)return k}return'en'})();
+const LOC={fr:'fr-FR',en:'en-GB',pt:'pt-PT',no:'nb-NO'}[LNG]||LNG;
+let TRAD=x=>x;
+if(LNG!=='fr'){
+  document.documentElement.lang=LNG;document.documentElement.classList.add('trad');
+  const vite=setTimeout(()=>document.documentElement.classList.remove('trad'),3000);
+  const PAYSC={'Allemagne':'DE','Australie':'AU','Autriche':'AT','Belgique':'BE','Bulgarie':'BG','Canada':'CA','Chypre':'CY','Croatie':'HR','Danemark':'DK','Espagne':'ES','Estonie':'EE','États-Unis':'US','Finlande':'FI','France':'FR','Grèce':'GR','Hongrie':'HU','Irlande':'IE','Italie':'IT','Lettonie':'LV','Liechtenstein':'LI','Lituanie':'LT','Luxembourg':'LU','Malte':'MT','Norvège':'NO','Pays-Bas':'NL','Pologne':'PL','Portugal':'PT','République tchèque':'CZ','Roumanie':'RO','Royaume-Uni':'GB','Singapour':'SG','Slovaquie':'SK','Slovénie':'SI','Suède':'SE','Suisse':'CH'};
+  const LANGC={'Anglais':'en','Arabe':'ar','Espagnol':'es','Français':'fr','Allemand':'de','Italien':'it','Japonais':'ja','Portugais':'pt','Néerlandais':'nl','Polonais':'pl','Roumain':'ro','Tchèque':'cs','Slovaque':'sk','Slovène':'sl','Croate':'hr','Hongrois':'hu','Bulgare':'bg','Grec':'el','Danois':'da','Suédois':'sv','Norvégien':'no','Finnois':'fi','Estonien':'et','Letton':'lv','Lituanien':'lt','Maltais':'mt','Irlandais':'ga','Chinois':'zh'};
+  const EX=new Map(),MO=[],CA=new Map(),maj=x=>x.charAt(0).toLocaleUpperCase(LOC)+x.slice(1);
+  try{const P=new Intl.DisplayNames(LOC,{type:'region'}),G=new Intl.DisplayNames(LOC,{type:'language'});for(const k in PAYSC)EX.set(k,P.of(PAYSC[k]));for(const k in LANGC){const g=maj(G.of(LANGC[k]));EX.set(k,g);EX.set(k.toLowerCase(),g)}}catch(e){}
+  const cherche=(x,n)=>{
+    if(EX.has(x))return EX.get(x);
+    if(!/[A-Za-zÀ-ÿ]{2}/.test(x))return x;
+    if(x.includes(' · '))return x.split(' · ').map(y=>cherche(y,n)).join(' · ');
+    if(x.startsWith('· '))return'· '+cherche(x.slice(2),n);
+    const h=x.match(/^(.+ à \d+:00), (.+)$/);if(h)return cherche(h[1],n)+', '+cherche(h[2],n);
+    if(n<3)for(const [re,t] of MO){const m=x.match(re);if(m)return t.replace(/\{(\d)\}/g,(_,i)=>/^[\d\s.,€%]*$/.test(m[i])?m[i]:cherche(m[i],n+1))}
+    const v=x.split(', ');if(v.length>1&&v.every(y=>EX.has(y)))return v.map(y=>EX.get(y)).join(', ');
+    return x};
+  TRAD=s=>{if(!s)return s;const x=s.replace(/\s+/g,' ').trim();if(!x)return s;if(!CA.has(x)){if(CA.size>5000)CA.clear();CA.set(x,cherche(x,0))}const y=CA.get(x);return y===x?s:s.match(/^\s*/)[0]+y+s.match(/\s*$/)[0]};
+  const HORS='.bub,#adminWrap,#legalWrap,#parcB,script,style,textarea,[data-brut]',FAIT=new WeakMap(),ATT=['placeholder','aria-label','title','alt'];
+  const texte=n=>{if(FAIT.get(n)===n.data)return;const e=n.parentElement;if(!e||e.closest(HORS))return;const t=TRAD(n.data);if(t!==n.data){if(e.tagName==='OPTION'&&!e.hasAttribute('value'))e.setAttribute('value',n.data.replace(/\s+/g,' ').trim());n.data=t}FAIT.set(n,n.data)};
+  const attr=(e,a)=>{const v=e.getAttribute(a);if(!v||e.closest('#adminWrap,#legalWrap,[data-brut]'))return;const f=FAIT.get(e)||{};if(f[a]===v)return;const t=TRAD(v);f[a]=t;FAIT.set(e,f);if(t!==v)e.setAttribute(a,t)};
+  const tout=r=>{if(r.nodeType===3)return texte(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())texte(n);for(const a of ATT){if(r.hasAttribute(a))attr(r,a);r.querySelectorAll('['+a+']').forEach(e=>attr(e,a))}};
+  const pret=fetch('i18n/'+LNG+'.json').then(r=>r.ok?r.json():Promise.reject()).then(D=>{
+    const M=[];for(const k in D)k.includes('{}')?M.push(k):EX.set(k,D[k]);
+    M.sort((a,b)=>b.length-a.length).forEach(k=>MO.push([new RegExp('^'+k.split('{}').map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$'),D[k]]));
+    const go=()=>{tout(document.body);document.title='Talk International : '+TRAD('Cours de langues en ligne');const d=document.querySelector('meta[name=description]');if(d)d.content=TRAD("Des cours particuliers en visio, avec des profs qui enseignent leur langue. Choisissez, réservez un créneau, parlez dès le premier cours.");
+      new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')texte(m.target);else if(m.type==='attributes')attr(m.target,m.attributeName);else m.addedNodes.forEach(tout)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATT})};
+    return new Promise(ok=>{const f=()=>{go();ok()};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()})}).catch(()=>{}).finally(()=>{clearTimeout(vite);document.documentElement.classList.remove('trad')});
+}
+document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('[data-langue]').forEach(x=>{x.innerHTML=Object.entries(LNGS).map(([k,n])=>`<option value="${k}" lang="${k}"${k===LNG?' selected':''}>${n}</option>`).join('')}));
+document.addEventListener('change',e=>{if(!e.target.matches('[data-langue]'))return;try{localStorage.setItem('ti-langue',e.target.value)}catch(x){}const u=new URL(location.href);u.searchParams.set('lang',e.target.value);location.replace(u)});
+</script>
+<style>html.trad body{visibility:hidden}</style>
 <!-- MAINTENANCE : début -->
 <style>
 html.maint body>*:not(#maint):not(dialog):not(.robot){display:none!important}
@@ -73,6 +111,7 @@ nav .btn{background:var(--sun);color:var(--deep)}
     <a href="#comment">Comment ça marche</a>
     <a href="#connexion-prof">Espace prof</a>
     <a class="btn" href="#connexion-eleve" style="display:inline-flex;align-items:center;background:var(--sun);color:var(--deep)">Connexion</a>
+    <select data-langue aria-label="Language · Langue" data-brut style="min-height:44px;max-width:150px;border:1px solid #cfdcda;border-radius:12px;padding:0 8px;background:#fff;color:#10211f"><option value="fr">Français</option></select>
   </div>
 </div></nav>
 
@@ -317,7 +356,7 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 .cal .hr{font-size:13px;color:var(--soft);text-align:right;padding-right:6px;align-self:center}
 .cell{min-height:36px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--ink);font-size:12px;padding:2px 4px}
 .cell.free{background:#dff5ec;border:1px solid #7fd6c4;color:#0b4d34}
-#dlBody .seg{flex-wrap:wrap}[data-sem],[data-semd]{white-space:nowrap}.cal.cp{grid-template-columns:46px repeat(7,minmax(56px,1fr));min-width:480px}.cal.cp .hr,.cal.cp .co{position:sticky;left:0;background:var(--bg);z-index:1}.cal.cp .cell{min-height:44px;cursor:pointer}.cal.cp div.cell{border-color:transparent;cursor:default}
+#dlBody .seg{flex-wrap:wrap}[data-sem],[data-semd]{white-space:nowrap;flex:none;padding:0 10px}.cal.cp{grid-template-columns:46px repeat(7,minmax(68px,1fr));min-width:560px}.cal.cp .hr,.cal.cp .co{position:sticky;left:0;background:var(--bg);z-index:1}.cal.cp .cell{min-height:44px;cursor:pointer}.cal.cp div.cell{border-color:transparent;cursor:default}
 .cell.booked{background:var(--deep);border:1px solid var(--deep);color:#fff;font-weight:600;cursor:default}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:12px 0 0}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
@@ -533,6 +572,7 @@ body[data-view=home] .invite,body[data-view=comment] .invite,body[data-view=lega
 <footer class="site band"><div class="wrap">
   <div class="invite"><a href="#devenir"><span>Vous enseignez une langue ? →</span>Donnez vos cours en visio, au prix et aux horaires que vous choisissez.</a><a href="#inscrire-ecole"><span>Vous dirigez une école ? →</span>Faites connaître vos profs, avec une commission réduite.</a></div>
   <div><b style="display:inline-flex;align-items:center;gap:8px"><svg width="34" height="32" viewBox="0 0 112 104" aria-hidden="true"><path d="M78 34a30 30 0 0 1 24.500 47.300c.4 6 2.500 11 6.500 15.200-7 .4-13.500-1.400-18.500-5A30 30 0 1 1 78 34z" fill="#f4512c"/><path d="M48 4a42 42 0 1 1-17.500 80.200C24 88.500 15 91 6 90c5-5.300 7.800-11 8.300-17.500A42 42 0 0 1 48 4z" fill="#ffd23f"/><path d="M31 31h34M48 31v34" stroke="#0f3d3e" stroke-width="11" stroke-linecap="round" fill="none"/></svg><span style="color:#f4512c">Talk International</span></b><br>Cours de langues en ligne</div>
+  <div><select data-langue aria-label="Language · Langue" data-brut style="min-height:44px;max-width:150px;border:1px solid #cfdcda;border-radius:12px;padding:0 8px;background:#fff;color:#10211f"><option value="fr">Français</option></select></div>
   <div><label style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Voir les prix en <select data-dev aria-label="Monnaie des prix" style="min-height:44px;max-width:100%;border:1px solid #cfdcda;border-radius:12px;padding:0 10px;background:#fff;color:#10211f"><option value="EUR">Euro (EUR)</option></select></label></div>
   <div><a href="#admin" style="color:#a9c7c2">Administration</a> · <a href="#devenir" style="color:#a9c7c2">Devenir prof</a> · <a href="#inscrire-ecole" style="color:#a9c7c2">Inscrire mon école</a> · <a href="#connexion-eleve" style="color:#a9c7c2">Espace élève</a> · <a href="#connexion-prof" style="color:#a9c7c2">Espace prof</a> · <a href="#connexion-ecole" style="color:#a9c7c2">Espace école</a> · <a href="#cgv" style="color:#a9c7c2">Conditions de vente</a> · <a href="#remboursements" style="color:#a9c7c2">Annulation et remboursement</a> · <a href="#conditions-profs" style="color:#a9c7c2">Conditions des profs</a> · <a href="#conditions-ecoles" style="color:#a9c7c2">Conditions des écoles</a> · <a href="#mentions-legales" style="color:#a9c7c2">Mentions légales</a> · <a href="#confidentialite" style="color:#a9c7c2">Confidentialité</a> · <a href="#guide-securite" style="color:#a9c7c2">Protéger mon compte</a> · <a href="#contact" style="color:#a9c7c2">Contact</a></div>
 </div></footer>
@@ -591,7 +631,7 @@ dialog h4{margin:0;font:700 18px Outfit,sans-serif}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
-const LANGS=['Anglais','Arabe','Espagnol','Français','Allemand','Italien','Japonais'];
+const LANGS=['Anglais','Arabe','Espagnol','Français','Allemand','Italien','Japonais','Bulgare','Chinois','Croate','Danois','Estonien','Finnois','Grec','Hongrois','Irlandais','Letton','Lituanien','Maltais','Néerlandais','Norvégien','Polonais','Portugais','Roumain','Slovaque','Slovène','Suédois','Tchèque'];
 const COLORS=['#ffd23f','#ff9b85','#7fd6c4','#ffe08a','#b9e3ff','#ffc2d1'];
 const base=[
  {n:'Amina',l:'Arabe',p:18,lv:'Tous niveaux',sp:'Arabe, français, anglais',xp:"8 ans d'enseignement",tags:['Arabe littéraire','Coran','Enfants'],bio:"J'enseigne l'arabe littéraire pas à pas, avec l'écriture dès le premier cours. Chaque séance mêle lecture, vocabulaire et un peu d'oral, et vous repartez avec une fiche de révision.",h:[9,10,14,18]},
@@ -636,13 +676,13 @@ for(const g of ZONES.split(';')){const [c,...l]=g.split(' ');if(l.some(x=>(x[0]=
 let v='';try{v=localStorage.getItem('ti-monnaie')||''}catch(e){}
 DEV.veut=/^[A-Z]{3}$/.test(v)?v:DEV.auto}
 const DEVS=[...new Set(['EUR',...ZONES.split(';').map(g=>g.slice(0,3))])];
-const devFmt=(n,c)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:c,minimumFractionDigits:n<100?2:0,maximumFractionDigits:n<100?2:0}).format(n);
+const devFmt=(n,c)=>new Intl.NumberFormat(LOC,{style:'currency',currency:c,minimumFractionDigits:n<100?2:0,maximumFractionDigits:n<100?2:0}).format(n);
 const enDev=n=>DEV.c==='EUR'||!(DEV.t[DEV.c]>0)?'':'≈ '+devFmt(n*DEV.t[DEV.c]*DEV.marge,DEV.c); // vide si le visiteur est en euros
-const prixE=n=>prixFr(n)+'\u00a0€';
+const prixE=n=>LNG==='fr'?prixFr(n)+'\u00a0€':new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR',minimumFractionDigits:Number.isInteger(+n)?0:2}).format(n);
 const prixV=n=>enDev(n)?`${enDev(n)} <small>(${prixE(n)})</small>`:prixE(n);
 const prixT=n=>enDev(n)?`${enDev(n)} (${prixE(n)})`:prixE(n);
 const devNote=()=>enDev(1)?`<p class="note" style="margin:0">Prix fixé en euros. Le montant en ${esc(devNom(DEV.c))} est une estimation, frais de change compris. Le montant exact s'affiche sur la page de paiement, avant de payer. <b>Si votre monnaie n'est pas acceptée pour le paiement, vous payez en euros</b> : votre banque fait la conversion et peut ajouter ses frais.</p>`:'';
-const devNom=c=>{try{return new Intl.DisplayNames('fr',{type:'currency'}).of(c)}catch(e){return c}};
+const devNom=c=>{try{return new Intl.DisplayNames(LOC,{type:'currency'}).of(c)}catch(e){return c}};
 function devAppliquer(){
   DEV.c=DEV.t[DEV.veut]>0?DEV.veut:'EUR';
   document.querySelectorAll('[data-dev]').forEach(s=>{s.innerHTML=DEVS.filter(c=>DEV.t[c]>0).map(c=>[devNom(c),c]).sort((a,b)=>(b[1]==='EUR')-(a[1]==='EUR')||a[0].localeCompare(b[0],'fr')).map(([n,c])=>`<option value="${c}"${c===DEV.c?' selected':''}>${esc(n[0].toUpperCase()+n.slice(1))} (${c})</option>`).join('');s.disabled=s.options.length<2});
@@ -664,7 +704,7 @@ async function devCharger(){
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-dev]');if(!s)return;DEV.veut=s.value;try{localStorage.setItem('ti-monnaie',s.value)}catch(x){}devAppliquer()});
 const safeImg=s=>typeof s==='string'&&(s.startsWith('data:image/')||s.startsWith('https://pvjyaibejzbhrctvpppx.supabase.co/'));
 const av=(t,i)=>`<div class="av" style="background:${COLORS[i%COLORS.length]}">${safeImg(t.img)?`<img src="${esc(t.img)}" alt="Photo de ${esc(t.n)}">`:esc(t.n[0])}</div>`;
-function chips(){$('chips').innerHTML=['Toutes'].concat(LANGS).map(l=>`<button class="chip" type="button" data-l="${l==='Toutes'?'':l}" aria-pressed="${(l==='Toutes'?'':l)===lang}">${l}</button>`).join('')}
+function chips(){$('chips').innerHTML=['Toutes'].concat(LANGS.filter((l,i)=>i<7||l===lang||all().some(t=>t.l===l))).map(l=>`<button class="chip" type="button" data-l="${l==='Toutes'?'':l}" aria-pressed="${(l==='Toutes'?'':l)===lang}">${l}</button>`).join('')}
 function render(){
   const max=+$('fPrice').value,q=$('fText').value.trim().toLowerCase();
   const rows=all().map((t,i)=>({t,i})).filter(({t})=>visible(t)&&(!lang||t.l===lang)&&t.p<=max&&(!q||(t.n+' '+t.bio+' '+t.tags.join(' ')+' '+t.lv).toLowerCase().includes(q)));
@@ -691,7 +731,7 @@ function profile(){
 var DEC=[];const DEC_MAX=3,decFini=()=>DEC.length>=DEC_MAX;
 // tableau des créneaux libres, semaine par semaine. Avec un forfait (à acheter ou déjà payé), l'élève choisit plusieurs cours d'un coup
 let sem=0,PK=0,CH=[];
-const forfPrix=(t,n)=>Math.round(t.p*(100-REG['remise_'+n]))/100,quandC=id=>{const[k,h]=id.split('-').map(Number);return days[k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+h+':00'};
+const forfPrix=(t,n)=>Math.round(t.p*(100-REG['remise_'+n]))/100,quandC=id=>{const[k,h]=id.split('-').map(Number);return days[k].toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' à '+h+':00'};
 const maxC=()=>{if(!cur||!cur.id||dur!==50)return 0;const f=monForf(cur);return f?f.restants:PK};
 function grille(t){
   const K=semK(sem),L=K.map(k=>slotHours(t,k)),H=HOURS.filter(h=>L.some(l=>l.includes(h))),n=[...Array(SEMS).keys()].find(x=>x>sem&&semK(x).some(k=>slotHours(t,k).length));
@@ -708,13 +748,13 @@ function book(){
   ${dur==='essai'?`<div class="rf"><h4>Vos attentes</h4><p class="note" style="margin:0">Ce premier échange sert à faire connaissance et à définir vos objectifs avec ${esc(t.n)}.</p><label class="note" for="bGoal">Objectif principal</label><select id="bGoal"><option>Parler au quotidien</option><option>Préparer un examen</option><option>Langue pour le travail</option><option>Voyage</option><option>Cours pour un enfant</option><option>Lire et écrire</option><option>Autre</option></select><label class="note" for="bLevel">Votre niveau</label><select id="bLevel"><option>Grand débutant</option><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></select><label class="note" for="bNote">Dites-en un peu plus (facultatif)</label><textarea id="bNote" rows="3"></textarea></div>`:''}
   ${offre(t)}
   ${D.f&&!pris?devNote():''}
-  <div class="sum"><div>${multi?(CH.length?`${CH.length} cours choisi${CH.length>1?'s':''} sur ${multi} :<br>${CH.map(quandC).join('<br>')}`:pk?'Aucun jour choisi pour le moment':'Choisissez vos jours'):slot!==null?`${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${D.lab}`:'Choisissez un horaire'}<br><b>${approx?`${approx} (${price})`:price}</b></div>${pris&&dur===50?`<button class="btn" type="button" id="resF" ${CH.length?'':'disabled style="opacity:.5"'}>${CH.length?`Réserver ${CH.length} cours`:'Réserver'}</button>`:pk?`<button class="btn" type="button" data-forf="${pk}">Payer ${pk} cours · ${price}</button>`:`<button class="btn" type="button" id="confirm" ${slot===null?'disabled style="opacity:.5"':''}>${t.id&&D.f&&!pris?'Réserver et payer '+price:'Confirmer'}</button>`}</div>`;
+  <div class="sum"><div>${multi?(CH.length?`${CH.length} cours choisi${CH.length>1?'s':''} sur ${multi} :<br>${CH.map(quandC).join('<br>')}`:pk?'Aucun jour choisi pour le moment':'Choisissez vos jours'):slot!==null?`${d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${D.lab}`:'Choisissez un horaire'}<br><b>${approx?`${approx} (${price})`:price}</b></div>${pris&&dur===50?`<button class="btn" type="button" id="resF" ${CH.length?'':'disabled style="opacity:.5"'}>${CH.length?`Réserver ${CH.length} cours`:'Réserver'}</button>`:pk?`<button class="btn" type="button" data-forf="${pk}">Payer ${pk} cours · ${price}</button>`:`<button class="btn" type="button" id="confirm" ${slot===null?'disabled style="opacity:.5"':''}>${t.id&&D.f&&!pris?'Réserver et payer '+price:'Confirmer'}</button>`}</div>`;
   if($('grille'))$('grille').scrollLeft=gx;if(foc){const c=$('dlBody').querySelector(`[data-cr="${foc}"]`);if(c)c.focus({preventScroll:true})}
   ['bGoal','bLevel','bNote'].forEach((id,k)=>{if($(id)&&keep[k]!==null)$(id).value=keep[k]});
 }
 function done(){
   const d=days[day];const goal=dur==='essai'&&$('bGoal')?[$('bGoal').value,$('bLevel').value,$('bNote').value.trim()].filter(Boolean):null;if(dur!=='essai'){st(cur).lessons++;save();render()}{const x=new Date(d);E.lessons.push({n:cur.n,l:cur.l,d:x.setHours(slot,0,0,0),h:slot,lab:curDur().lab,m:curDur().m,price:+(cur.p*curDur().f).toFixed(2)});saveE();if(document.body.dataset.view==='student')drawStudent()}
-  $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p>${goal?`<p><b>Vos attentes, transmises au prof :</b> ${goal.map(esc).join(' · ')}</p>`:''}<p class="note">Démonstration : le paiement et l'e-mail de confirmation ne sont pas encore branchés. Sur le vrai site, l'élève laissera son avis après le cours ; ici vous pouvez l'essayer tout de suite.</p>
+  $('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p>${goal?`<p><b>Vos attentes, transmises au prof :</b> ${goal.map(esc).join(' · ')}</p>`:''}<p class="note">Démonstration : le paiement et l'e-mail de confirmation ne sont pas encore branchés. Sur le vrai site, l'élève laissera son avis après le cours ; ici vous pouvez l'essayer tout de suite.</p>
   <div class="rf"><h4>Laisser un avis</h4><label class="note" for="rStars">Note</label><select id="rStars">${[5,4,3,2,1].map(n=>`<option value="${n}">${stars(n)}</option>`).join('')}</select><label class="note" for="rText">Commentaire</label><textarea id="rText" rows="3"></textarea><button class="btn" type="button" id="sendRev">Publier l'avis</button></div>`;
 }
 function openT(i,view){cur=all()[i];ci=i;day=0;slot=null;dur=50;PK=0;CH=[];sem=Math.max(0,[...Array(SEMS).keys()].findIndex(n=>semK(n).some(k=>slotHours(cur,k).length)));view();if(!$('dlg').open)$('dlg').showModal()}
@@ -735,7 +775,7 @@ document.addEventListener('click',e=>{
     else if(CH.length>=m)liveErr($('dlBody').querySelector('.sum'),`Vous avez déjà choisi vos ${m} cours. Pour changer, touchez d'abord un cours déjà choisi.`);
     else{CH.push(id);CH.sort((x,y)=>{const a=x.split('-'),b=y.split('-');return a[0]-b[0]||a[1]-b[1]});book()}}
   else if(b.dataset.dur!==undefined){dur=b.dataset.dur==='essai'?'essai':+b.dataset.dur;PK=0;CH=[];book()}
-  else if(b.id==='sendRev'){const x=$('rText').value.trim();st(cur).reviews.push({s:+$('rStars').value,x:x||'Sans commentaire',d:new Date().toLocaleDateString('fr-FR')});save();render();profile()}
+  else if(b.id==='sendRev'){const x=$('rText').value.trim();st(cur).reviews.push({s:+$('rStars').value,x:x||'Sans commentaire',d:new Date().toLocaleDateString(LOC)});save();render();profile()}
   else if(b.id==='confirm'&&slot!==null)done();
 });
 $('dlg').addEventListener('close',()=>{$('dlBody').querySelectorAll('video').forEach(v=>v.pause())});
@@ -755,7 +795,7 @@ $('apply').addEventListener('submit',async e=>{
   $('apply').reset();$('aOk').hidden=false;lang='';render();$('aOk').scrollIntoView({block:'nearest'});
 });
 // messaging + reminders (shared helpers)
-const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?"à l'instant":m<60?'il y a '+m+' min':m<1440?'il y a '+Math.round(m/60)+' h':new Date(ts).toLocaleDateString(LOC,{day:'numeric',month:'short'})};
 function chatUI(store,names,cur,me,who,kind){
   const th=store[cur]||[];th.forEach(x=>{if(x.from!==me)x.read=true});
   const list=names.map(n=>{const th=store[n]||[],last=th[th.length-1],unread=th.filter(x=>x.from!==me&&!x.read).length;return`<button type="button" class="th" data-th="${esc(n)}" data-kind="${kind}" aria-pressed="${n===cur}"><b>${esc(n)}</b>${unread?`<span class="badge wait">${unread}</span>`:''}<br><span class="note">${last?esc(last.t.slice(0,40)):'Nouvelle conversation'}</span></button>`}).join('');
@@ -782,10 +822,10 @@ if(!D){D={price:24,avail:{},books:{},dtab:'agenda',students:[
  [[0,9],[0,11],[1,17],[2,10],[2,14],[3,17],[4,15],[5,10],[5,11]].forEach(([d,h])=>D.avail[d+'-'+h]=1);}
 if(!D.msgs){const n=Date.now();D.msgs={Sarah:[{from:'eleve',t:'Bonjour, est-ce que je pourrais décaler mon cours de jeudi ?',ts:n-3600e3*5}],Karim:[{from:'prof',t:'Voici le vocabulaire de la réunion, à revoir avant mercredi.',file:'vocabulaire-reunion.pdf',ts:n-86400e3*2},{from:'eleve',t:'Merci, c\'est noté !',ts:n-86400e3*2+3600e3}]};D.cur='Sarah';D.rem={mail24:1,sms1:1,push15:0}}
 const saveD=()=>{if(D.live)return;try{localStorage.setItem('lissane-dash',JSON.stringify(D))}catch(e){}};
-const eur=n=>n.toFixed(2).replace('.',',')+' €';
-var SEMD=0;const semK=n=>[0,1,2,3,4,5,6].map(j=>n*7+j),semLab=n=>`du ${days[n*7].toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} au ${days[n*7+6].toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}`;
+const eur=n=>LNG==='fr'?n.toFixed(2).replace('.',',')+' €':new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR'}).format(n);
+var SEMD=0;const semK=n=>[0,1,2,3,4,5,6].map(j=>n*7+j),semLab=n=>`du ${days[n*7].toLocaleDateString(LOC,{day:'numeric',month:'short'})} au ${days[n*7+6].toLocaleDateString(LOC,{day:'numeric',month:'short'})}`;
 const semNav=(n,att)=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 8px"><button class="btn alt mini" type="button" ${att}="${n-1}" style="color:var(--ink)" aria-label="Semaine précédente"${n?'':' disabled'}>← Avant</button><b style="text-align:center">Semaine ${semLab(n)}</b><button class="btn alt mini" type="button" ${att}="${n+1}" style="color:var(--ink)" aria-label="Semaine suivante"${n<SEMS-1?'':' disabled'}>Après →</button></div>`;
-const dayLab=k=>days[k].toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
+const dayLab=k=>days[k].toLocaleDateString(LOC,{weekday:'short',day:'numeric'});
 function drawDash(){
   if(!D.live&&location.protocol==='https:'){$('kpis').innerHTML=$('dtabs').innerHTML='';$('dpanel').innerHTML='<p>Chargement…</p>';return}
   setTimeout(paintPayBanner,0);
@@ -801,11 +841,11 @@ function drawDash(){
   } else if(D.dtab==='msg'){
     const names=D.live?Object.keys(D.msgs):D.students.map(x=>x.n);if(D.live)msgLu('prof');h=names.length?chatUI(D.msgs,names,D.cur,'prof','Joindre des exercices','prof'):'<p>Pas encore de conversation. Vos élèves apparaissent ici dès leur première réservation, et l\'équipe Talk International si elle vous écrit.</p>';saveD();
   } else if(D.dtab==='resa'&&D.live){
-    h=remindUI(D.rem,'prof','')+(D.next.length?`<div class="rows">${D.next.map(l=>`<div class="row"><div><b>${esc(l.n)}</b>${l.d<=Date.now()?' <span class="badge ok2">En cours</span>':''}<br><span class="note">${new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00 · ${l.gratuit?'échange découverte, ':''}${l.m} min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${l.ok?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:'<span class="badge wait">En attente du paiement</span>'}${l.d<=Date.now()?'':l.ok&&!l.gratuit?`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`:`<button class="btn alt" type="button" data-lcancel="${l.id}" style="color:var(--ink)">Annuler</button>`}${l.ok?depBtn(l):''}</div>${depInfo(l,'prof')}${l.att?`<p class="note" style="margin:0;flex-basis:100%"><b>Ses attentes :</b> ${esc(l.att)}</p>`:''}</div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
+    h=remindUI(D.rem,'prof','')+(D.next.length?`<div class="rows">${D.next.map(l=>`<div class="row"><div><b>${esc(l.n)}</b>${l.d<=Date.now()?' <span class="badge ok2">En cours</span>':''}<br><span class="note">${new Date(l.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00 · ${l.gratuit?'échange découverte, ':''}${l.m} min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${l.ok?`<button class="btn" type="button" data-visio="${l.id}">Rejoindre la visio</button>${agenda(l)}`:'<span class="badge wait">En attente du paiement</span>'}${l.d<=Date.now()?'':l.ok&&!l.gratuit?`<button class="btn alt" type="button" data-panul="${l.id}" style="color:var(--ink)">Annuler</button>`:`<button class="btn alt" type="button" data-lcancel="${l.id}" style="color:var(--ink)">Annuler</button>`}${l.ok?depBtn(l):''}</div>${depInfo(l,'prof')}${l.att?`<p class="note" style="margin:0;flex-basis:100%"><b>Ses attentes :</b> ${esc(l.att)}</p>`:''}</div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
   } else if(D.dtab==='resa'){
     const list=books.map(([id,n])=>{const [k,hr]=id.split('-').map(Number);return{id,n,k,hr}}).sort((a,b)=>a.k-b.k||a.hr-b.hr);
-    const nx=list[0]?days[list[0].k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})+' pour le cours de '+list[0].hr+':00 avec '+list[0].n:'';
-    h=remindUI(D.rem,'prof',nx)+(list.length?`<div class="rows">${list.map(r=>`<div class="row"><div><b>${esc(r.n)}</b><br><span class="note">${days[r.k].toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${r.hr}:00 · 60 min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" type="button" data-cancel="${r.id}" style="color:var(--ink)">Annuler</button></div></div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
+    const nx=list[0]?days[list[0].k].toLocaleDateString(LOC,{weekday:'long',day:'numeric'})+' pour le cours de '+list[0].hr+':00 avec '+list[0].n:'';
+    h=remindUI(D.rem,'prof',nx)+(list.length?`<div class="rows">${list.map(r=>`<div class="row"><div><b>${esc(r.n)}</b><br><span class="note">${days[r.k].toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${r.hr}:00 · 60 min</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" type="button" data-cancel="${r.id}" style="color:var(--ink)">Annuler</button></div></div>`).join('')}</div>`:'<p>Aucune réservation à venir.</p>');
   } else if(D.dtab==='biblio'&&D.live){h=bibUI();
   } else if(D.dtab==='eleves'){
     h=`<div class="stu">${D.students.map((s,i)=>`<article><div style="display:flex;justify-content:space-between;gap:8px"><b style="font:700 20px Outfit,sans-serif">${esc(s.n)}</b><span class="badge none">${s.done} cours</span></div><div class="note">${esc(s.lv)} · ${esc(s.goal)}</div><label class="note" for="sn${i}">Mes notes sur l'élève</label><textarea id="sn${i}" data-note="${i}">${esc(s.note)}</textarea>${D.live?btnSig(s.id,'eleve',s.n):''}</article>`).join('')}</div>`;
@@ -813,7 +853,7 @@ function drawDash(){
     const L={ok2:'Validé',wait:'En attente de vérification',none:'Non fourni'};
     h=`<div class="rows">${D.docs.map((d,i)=>`<div class="row"><div><b>${esc(d.n)}</b> <span class="badge ${d.s}">${L[d.s]}</span></div><label class="btn alt" style="display:inline-flex;align-items:center;color:var(--ink);cursor:pointer;position:relative">${d.s==='none'?'Ajouter':'Remplacer'}<input type="file" data-doc="${i}" accept=".pdf,image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>`).join('')}</div><p class="note">Un nouveau document repasse en vérification par l'équipe Talk International.</p>`;
   } else if(D.live){
-    const f=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+    const f=t=>new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'long'});
     h=`<p style="margin:0 0 12px">Tarif : <b>${eur(D.price)} / cours de 50 min</b>. ${ecoDe(D.eid)?"Votre école reçoit le paiement de vos cours, et c'est elle qui vous paie. Pour les cours donnés en indépendant, votre":'Votre'} part vous est ${D.mv==='payoneer'?'envoyée par Payoneer à partir du 15e jour après':'versée 15 jours après'} chaque cours, commission Talk International déduite.</p>${soldeUI(D.gains.filter(g=>!g.ec),D.mv,D.rt)}<div class="rows">${D.gains.map(g=>`<div class="row"><span>${esc(g.n)} · ${f(g.d)} · ${g.m} min<br><span class="note">Payé ${eur(g.prix)} par l'élève</span></span><span style="text-align:right">${g.ec?'<b>Payé à votre école</b>':`<b>${eur(g.net)}</b>`}<br><span class="note">${g.ec?'':g.verse?(g.net>0?'Versé le '+f(g.verse):'Remboursé à l\'élève'):(D.mv==='payoneer'?'Envoi à partir du ':'Versement prévu le ')+f(g.d+g.m*6e4+DELAI_VERSEMENT*864e5)}</span></span></div>`).join('')||'<p>Aucun cours payé pour le moment.</p>'}</div>`;
   } else {
     h=`<p style="margin:0 0 12px">Tarif : <b>${eur(D.price)} / cours de 50 min</b>. Versement le 5 de chaque mois.</p><div class="rows">${D.paid.map(([n,m])=>`<div class="row"><span>${esc(n)} · ${m} min</span><b>${eur(D.price*m/60)}</b></div>`).join('')}<div class="row" style="background:var(--card)"><b>Total du mois</b><b>${eur(earn)}</b></div></div>`;
@@ -868,10 +908,10 @@ const suite=l=>l.devoirs||(l.voc&&l.voc.length)?`<details style="flex-basis:100%
 function drawStudent(){
   if(!E.live&&location.protocol==='https:'){$('sKpis').innerHTML=$('sTabs').innerHTML='';$('sPanel').innerHTML='<p>Chargement…</p>';return}
   const now=Date.now(),fin=l=>l.d+l.m*6e4,up=E.lessons.filter(l=>fin(l)>now),pastL=E.lessons.filter(l=>fin(l)<=now),hrs=pastL.reduce((a,l)=>a+l.m,0)/60;
-  $('sKpis').innerHTML=[[up.length,'cours à venir'],[pastL.length,'cours suivis'],[hrs.toLocaleString('fr-FR')+' h','de pratique'],[E.fav.length,'profs favoris']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('sKpis').innerHTML=[[up.length,'cours à venir'],[pastL.length,'cours suivis'],[hrs.toLocaleString(LOC)+' h','de pratique'],[E.fav.length,'profs favoris']].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   const T=[['find','Trouver mon prof'],['cours','Mes cours'],['profs','Mes profs'],['prog','Mes progrès'],['pay','Paiements'],['msg','Messages']];
   $('sTabs').innerHTML=T.map(([k,l])=>`<button type="button" data-st="${k}" aria-pressed="${E.tab===k}">${l}</button>`).join('');
-  const fmt=l=>new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+l.h+':00';
+  const fmt=l=>new Date(l.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' à '+l.h+':00';
   let h='';
   if(E.tab==='find'){
     const q=E.q,res=matches();
@@ -890,10 +930,10 @@ function drawStudent(){
     h=names.length?`<div class="stu">${names.map(n=>{const i=all().findIndex(t=>t.n===n),t=all()[i];if(!t)return'';const c=E.lessons.filter(l=>l.n===n&&l.d<=now).length;return`<article><header style="display:flex;gap:12px;align-items:center">${av(t,i)}<div style="flex:1"><b style="font:700 20px Outfit,sans-serif">${esc(n)}</b><div class="note">${esc(t.l)} · ${c} cours suivis</div></div><button type="button" class="fav" data-fav="${esc(n)}" aria-label="${E.fav.includes(n)?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${E.fav.includes(n)}">${E.fav.includes(n)?'♥':'♡'}</button></header>${E.notes[n]?`<p style="margin:0"><b>Note du prof :</b> ${esc(E.notes[n])}</p>`:''}<div class="acts"><button class="btn alt" type="button" data-pro="${i}" style="color:var(--ink)">Profil</button><button class="btn" type="button" data-i="${i}">Réserver à nouveau</button></div>${btnSig(t.id,'prof',t.n)}</article>`}).join('')}</div>`:'<p>Vous n\'avez pas encore de prof. Commencez par « Trouver mon prof ».</p>';
   } else if(E.tab==='prog'){
     const goalH=20,pct=Math.min(100,Math.round(hrs/goalH*100));
-    h=`<p style="margin:0 0 6px"><b>Objectif :</b> ${esc(E.q.goal)} en ${esc(E.q.lang)} · niveau ${esc(E.q.level.toLowerCase())}</p><p class="note" style="margin:0 0 12px">${hrs.toLocaleString('fr-FR')} h de pratique sur ${goalH} h pour passer au niveau suivant</p><div class="bar2"><i style="width:${pct}%"></i></div><h3 style="margin:20px 0 10px">Ce que disent vos profs</h3>${Object.entries(E.notes).map(([n,x])=>`<div class="row"><span><b>${esc(n)}</b> : ${esc(x)}</span></div>`).join('')||'<p class="note">Pas encore de retour.</p>'}`;
+    h=`<p style="margin:0 0 6px"><b>Objectif :</b> ${esc(E.q.goal)} en ${esc(E.q.lang)} · niveau ${esc(E.q.level.toLowerCase())}</p><p class="note" style="margin:0 0 12px">${hrs.toLocaleString(LOC)} h de pratique sur ${goalH} h pour passer au niveau suivant</p><div class="bar2"><i style="width:${pct}%"></i></div><h3 style="margin:20px 0 10px">Ce que disent vos profs</h3>${Object.entries(E.notes).map(([n,x])=>`<div class="row"><span><b>${esc(n)}</b> : ${esc(x)}</span></div>`).join('')||'<p class="note">Pas encore de retour.</p>'}`;
   } else {
     const paid=E.live?E.lessons.filter(l=>!l.f&&l.price>0&&l.paye).concat(FORF.filter(f=>f.paye).map(f=>({n:f.teachers?f.teachers.prenom_affiche:'Prof',d:Date.parse(f.created_at),lab:'forfait de '+f.nb+' cours'+(f.statut==='transfere'?', transféré':+f.rembourse?', remboursé en partie':''),price:f.nb*f.prix_unitaire-f.rembourse}))):E.lessons.filter(l=>l.price>=0);const tot=paid.reduce((a,l)=>a+l.price,0);
-    h=`<div class="rows">${paid.sort((a,b)=>b.d-a.d).map(l=>`<div class="row"><span>${esc(l.n)} · ${new Date(l.d).toLocaleDateString('fr-FR')} · ${esc(l.lab)}</span><b>${l.price?eur(l.price):'Gratuit'}</b></div>`).join('')}<div class="row" style="background:var(--card)"><b>Total</b><b>${eur(tot)}</b></div></div>`;
+    h=`<div class="rows">${paid.sort((a,b)=>b.d-a.d).map(l=>`<div class="row"><span>${esc(l.n)} · ${new Date(l.d).toLocaleDateString(LOC)} · ${esc(l.lab)}</span><b>${l.price?eur(l.price):'Gratuit'}</b></div>`).join('')}<div class="row" style="background:var(--card)"><b>Total</b><b>${eur(tot)}</b></div></div>`;
   }
   $('sPanel').innerHTML=h;
 }
@@ -1907,7 +1947,7 @@ function ctlUI(id){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(b&&LIVE&&A.live)ctlUI(b.dataset.ctl)});
 document.addEventListener('change',e=>{if(!e.target.closest('#ctlP')||!$('ctlOk'))return;const ok=[...document.querySelectorAll('#ctlP input')].every(x=>x.checked);$('ctlOk').disabled=!ok;$('ctlOk').style.opacity=ok?1:.5});
 document.addEventListener('submit',e=>{if(e.target.id!=='ctlRdv')return;e.preventDefault();const id=e.target.dataset.id,x=ctlDonnees(id),d=new Date($('ctlD').value);if(!x||isNaN(d))return;
-  const z='heure de '+Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' '),t=`Bonjour ${x.prenom},\n\nPour terminer votre inscription, nous vous proposons un court appel vidéo sur WhatsApp, le ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} (${z}). Il dure 10 minutes.\n\nGardez près de vous :\n- votre pièce d'identité originale${x.v.email?'\n- votre compte Payoneer ouvert':''}\n\nNe nous donnez jamais votre mot de passe ni un code reçu par SMS. Répondez à ce message pour confirmer, avec votre numéro WhatsApp et l'indicatif du pays.\n\nL'équipe Talk International`;
+  const z='heure de '+Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g,' '),t=`Bonjour ${x.prenom},\n\nPour terminer votre inscription, nous vous proposons un court appel vidéo sur WhatsApp, le ${d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${d.toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})} (${z}). Il dure 10 minutes.\n\nGardez près de vous :\n- votre pièce d'identité originale${x.v.email?'\n- votre compte Payoneer ouvert':''}\n\nNe nous donnez jamais votre mot de passe ni un code reçu par SMS. Répondez à ce message pour confirmer, avec votre numéro WhatsApp et l'indicatif du pays.\n\nL'équipe Talk International`;
   if(x.ecole)location.href=`mailto:${encodeURIComponent(x.mail)}?subject=${encodeURIComponent('Votre inscription sur Talk International')}&body=${encodeURIComponent(t)}`;else admFilUI(id,t)});
 async function loadPending(){
   await loadVerif();
@@ -2088,7 +2128,7 @@ async function loadEcole(){
 function drawEcole(){
   const e=EC.e;if(!e)return drawInscEcole(true);
   const now=Date.now(),part=c=>c.verse_le?+c.verse_montant:+c.prix*(100-c.commission_pct)/100,mois=EC.cours.filter(c=>Date.parse(c.starts_at)<=now&&monthKey(c.starts_at)===monthKey(now)).reduce((a,c)=>a+part(c),0),venir=EC.cours.filter(c=>Date.parse(c.starts_at)>now).length;
-  const j=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),st=EST[e.statut],ok=e.statut==='valide';
+  const j=t=>new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'long'}),st=EST[e.statut],ok=e.statut==='valide';
   const L={valide:['ok2','En ligne'],en_attente:['wait','En cours de validation'],refuse:['wait','Refusé'],suspendu:['wait','Suspendu']};
   let h=`<div class="ecot"><div><h2>${esc(e.nom)}</h2><span class="badge ${st[0]}">${st[1]}</span></div><span><button class="link" type="button" data-mfa="1">Double authentification</button> · <a href="#top" class="logout note">Se déconnecter</a></span></div>`;
   if(e.statut==='en_attente')h+=`<div class="row" style="background:#fff6dc;color:#10211f;display:block"><b>Votre dossier est en cours de vérification.</b> Vous recevrez un e-mail avec le code de votre école dès qu'il sera validé.</div><div class="row" style="background:${poBanniere(EC)[0]?'#dff5ec':'#fff6dc'};color:#10211f;border-color:transparent;display:block">${ONLINE?poBanniere(EC)[1]:"<b>Paiements</b> : l'activation se fait sur le site en ligne."}</div>`;
@@ -2213,7 +2253,7 @@ document.addEventListener('click',async e=>{
   if(dur!=='essai'&&!forf)try{await noterAccord('cours',iso(day,slot),1)}catch(x){b.disabled=false;liveErr($('dlBody').querySelector('.sum'),x.message);return}
   const {data:lid,error}=forf?await sb.rpc('book_forfait',{p_teacher:cur.id,p_start:iso(day,slot)}):await sb.rpc('book_lesson',{p_teacher:cur.id,p_start:iso(day,slot),p_duree:dur==='essai'?30:+dur,p_type:dur==='essai'?'decouverte':'cours',p_attentes:att});
   if(error){b.disabled=false;liveErr($('dlBody').querySelector('.sum'),error.message);return}
-  const d=days[day];$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p><p class="note">Vous retrouvez ce cours dans « Mes cours », avec le bouton pour rejoindre la visio. Une confirmation vous est envoyée par e-mail.</p><a class="btn" href="#espace-eleve" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Voir mes cours</a>`;
+  const d=days[day];$('dlBody').innerHTML=`<button class="x" type="button" id="close" aria-label="Fermer">×</button><h2>${dur==='essai'?'Échange découverte réservé':'Cours réservé'}</h2><p>${esc(cur.n)}, ${d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${slot}:00, ${curDur().lab}.</p><p class="note">Vous retrouvez ce cours dans « Mes cours », avec le bouton pour rejoindre la visio. Une confirmation vous est envoyée par e-mail.</p><a class="btn" href="#espace-eleve" id="close2" style="display:inline-flex;align-items:center;text-decoration:none">Voir mes cours</a>`;
   await loadAvail();
   if(forf||dur==='essai')await loadForf();
   else if(dur!=='essai'){$('dlBody').querySelector('h2').textContent='Cours réservé : il reste à payer';await payLesson(lid)}
@@ -2278,7 +2318,7 @@ document.addEventListener('submit',async e=>{
 // ===== Déplacer un cours : l'un propose un créneau, l'autre accepte ou refuse =====
 var DEP=[];
 async function loadDep(){try{const {data,error}=await sb.from('deplacements').select('*').eq('statut','propose');DEP=error||!Array.isArray(data)?[]:data}catch(e){DEP=[]}}
-const depDate=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+new Date(t).getHours()+':'+String(new Date(t).getMinutes()).padStart(2,'0');
+const depDate=t=>new Date(t).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})+' à '+new Date(t).getHours()+':'+String(new Date(t).getMinutes()).padStart(2,'0');
 const depVue=()=>({student:'eleve',dash:'prof',ecole:'ecole'})[document.body.dataset.view];
 const depCours=id=>{const v=depVue();if(v==='ecole'){const c=(EC.cours||[]).find(x=>x.id===+id);return c&&{id:c.id,d:Date.parse(c.starts_at),n:c.prof}}return(v==='eleve'?E.lessons:D.next||[]).find(x=>x.id===+id)};
 const depEn=l=>DEP.find(d=>d.lesson_id===l.id);
@@ -2295,7 +2335,7 @@ document.addEventListener('click',async e=>{
     if(v==='eleve'){const {data}=await sb.from('availability').select('starts_at').eq('teacher_id',l.tid).gte('starts_at',new Date().toISOString()).order('starts_at').limit(200);L=(data||[]).map(x=>Date.parse(x.starts_at))}
     else{const pris=new Set((v==='prof'?D.next:[]).map(x=>x.d));for(let k=0;k<21;k++)HOURS.forEach(h=>{const d=new Date();d.setDate(d.getDate()+k);d.setHours(h,0,0,0);if(+d>Date.now()&&+d!==l.d&&!pris.has(+d))L.push(+d)})}
     b.disabled=false;
-    const J={};L.forEach(t=>{const j=new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});(J[j]=J[j]||[]).push(t)});
+    const J={};L.forEach(t=>{const j=new Date(t).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});(J[j]=J[j]||[]).push(t)});
     return enDialogue('Déplacer ce cours',`<p>Cours avec ${esc(l.n)}, ${depDate(l.d)}.</p>${L.length?`<form id="depF" data-id="${l.id}"><label for="depS"><b>Nouveau créneau</b></label><select id="depS" required style="width:100%;min-height:44px;margin:6px 0 14px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink)">${Object.entries(J).map(([j,T])=>`<optgroup label="${esc(j)}">${T.map(t=>`<option value="${t}">${esc(j)} à ${new Date(t).getHours()}:00</option>`).join('')}</optgroup>`).join('')}</select><p class="note">${v==='eleve'?'Votre prof':"L'élève"} reçoit votre proposition par e-mail. Le cours change d'heure seulement si ${v==='eleve'?'votre prof':"l'élève"} accepte.</p><button class="btn" type="submit">Proposer ce créneau</button></form>`:"<p>Votre prof n'a pas d'autre créneau libre pour le moment. Écrivez-lui depuis « Messages ».</p>"}`);
   }
   const ok=!!b.dataset.depok;b.disabled=true;
@@ -2676,7 +2716,7 @@ function offre(t){
 }
 $('dlg').addEventListener('close',()=>{CGVOK=RETOK=false});
 document.addEventListener('change',e=>{if(e.target.id==='bCgv')CGVOK=e.target.checked;if(e.target.id==='bRet')RETOK=e.target.checked});
-const jourFr=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const jourFr=t=>new Date(t).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'});
 function forfHTML(){
   const L=FORF.filter(f=>f.paye&&(f.restants>0||f.statut==='rembourse'||f.statut==='transfere'));if(!L.length)return'';
   return`<h3 style="margin:0 0 10px">Mes forfaits</h3><div class="rows" style="margin-bottom:20px">${L.map(f=>{const i=base.findIndex(t=>t.id===f.teacher_id),n=f.teachers?f.teachers.prenom_affiche:'Prof';return f.statut==='transfere'?`<div class="row"><span><b>${esc(n)}</b> · forfait de ${f.nb} cours</span><span class="badge none">Transféré à ${esc((x=>x&&x.teachers?x.teachers.prenom_affiche:'un autre prof')(FORF.find(x=>x.transfere_de===f.id)))}</span></div>`:f.statut==='actif'&&f.prof_parti_le?`<div class="row" style="background:#fff6dc;color:#10211f"><div style="flex:1 1 260px"><b>${esc(n)} ne donne plus de cours.</b> Il vous reste ${f.restants} cours, d'une valeur de ${eur(f.restants*f.prix_unitaire)}. Que voulez-vous faire ?<br><span class="note" style="color:#10211f">Sans réponse avant le ${jourFr(Math.min(Date.parse(f.prof_parti_le)+30*864e5,Date.parse(f.expire_le)-864e5))}, vous êtes remboursé.</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-ftr="${f.id}">Continuer avec un autre prof</button><button class="btn alt" type="button" data-fremb="${f.id}" style="color:#10211f">Me faire rembourser</button></div></div>`:f.statut==='rembourse'?`<div class="row"><span><b>${esc(n)}</b> · forfait de ${f.nb} cours</span><span class="badge ok2">Remboursé ${eur(+f.rembourse)}</span></div>`:`<div class="row"><div><b>${esc(n)}</b> · ${f.restants} cours restant${f.restants>1?'s':''} sur ${f.nb}<br><span class="note">Cours de 50 min, à réserver avant le ${jourFr(f.expire_le)}</span></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">${i>=0?`<button class="btn" type="button" data-i="${i}">Réserver un cours</button>`:''}<button class="btn alt" type="button" data-fremb="${f.id}" style="color:var(--ink)">Renoncer au contrat ici</button></div></div>`}).join('')}</div>`;
@@ -2686,7 +2726,7 @@ const forfTaille=f=>{let x=f,i=0;while(x&&x.transfere_de&&i++<20){const y=FORF.f
 const forfProfs=f=>{const r=REG['remise_'+forfTaille(f)]||0;return base.map((t,i)=>({t,i,u:Math.round(t.p*(100-r))/100})).filter(x=>x.t.id&&x.t.pay&&x.t.id!==f.teacher_id&&x.u<=+f.prix_unitaire&&(!VIS||VIS.has(x.t.id))).sort((a,b)=>(b.t.l===(f.teachers||{}).langue)-(a.t.l===(f.teachers||{}).langue)||b.u-a.u)};
 // réserve plusieurs cours d'un forfait, l'un après l'autre
 async function reserverListe(tid,L){const ok=[],ko=[];for(const x of L){const {error}=await sb.rpc('book_forfait',{p_teacher:tid,p_start:x});error?ko.push([x,error.message]):ok.push(x)}return{ok,ko}}
-const quandI=x=>new Date(x).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const quandI=x=>new Date(x).toLocaleString(LOC,{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 async function finListe(tid,titre,R){
   await Promise.all([loadAvail(),loadForf()]);if(document.body.dataset.view==='student'){await loadStudent();E.tab='cours';drawStudent()}
   const i=base.findIndex(t=>t.id===tid),f=i>=0&&monForf(base[i]),n=f?f.restants:0;
@@ -2718,12 +2758,12 @@ document.addEventListener('click',async e=>{
   else if(d.ftrok)agir(async()=>{const r=await fn({action:'forfait_transferer',forfait_id:+d.ftrok,teacher_id:d.prof});await loadStudent();drawStudent();enDialogue('Vos cours sont transférés',`<p>Vous avez ${r.cours} cours à réserver avec <b>${esc(r.prof)}</b>.</p>${r.difference>0?`<p>${eur(r.difference)} vous sont remboursés, en général sous 5 à 10 jours ouvrés.</p>`:''}`)});
   else if(d.frembok)agir(async()=>{const r=await fn({action:'forfait_rembourser',forfait_id:+d.frembok});await loadStudent();drawStudent();enDialogue('Remboursement lancé',`<p>${eur(r.refunded)} vous sont remboursés, en général sous 5 à 10 jours ouvrés.</p>`)});
   else if(d.panul){
-    const l=coursDe(d.panul),prof=document.body.dataset.view==='dash';if(!l)return;const q=`${new Date(l.d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00`,h=REG.annulation_h;
+    const l=coursDe(d.panul),prof=document.body.dataset.view==='dash';if(!l)return;const q=`${new Date(l.d).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})} à ${new Date(l.d).getHours()}:00`,h=REG.annulation_h;
     if(prof)enDialogue('Annuler ce cours ?',`<p>Cours avec ${esc(l.n)}, ${q}. L'élève est prévenu par e-mail et récupère son argent ou son cours de forfait. Vous ne touchez rien pour ce cours.</p><button class="btn" type="button" data-panulok="${l.id}">Confirmer l'annulation</button>`);
     else if(l.d-Date.now()>=h*36e5)enDialogue('Annuler ce cours ?',`<p>Cours avec ${esc(l.n)}, ${q}. ${l.f?'Le cours revient dans votre forfait.':`Vous êtes remboursé de <b>${eur(l.price)}</b> sur votre carte, en général sous 5 à 10 jours ouvrés.`}</p><button class="btn" type="button" data-panulok="${l.id}">Confirmer l'annulation</button>`);
     else enDialogue("L'annulation n'est plus possible",`<p>Un cours payé s'annule au plus tard ${h} heures avant. Celui-ci a lieu ${q}.</p><p class="note">Vous pouvez écrire à votre prof depuis « Messages ».</p>${Date.now()-l.cree<14*864e5?`<div class="rf"><h4>Droit de rétractation</h4><p class="note" style="margin:0">Vous avez payé ce cours il y a moins de 14 jours. Vous pouvez demander à renoncer au contrat : l'équipe Talk International vous répond sous 48 heures.</p><button class="btn alt" type="button" data-renon="${l.id}" style="color:var(--ink)">Renoncer au contrat ici</button></div>`:''}`);
   }else if(d.panulok)agir(async()=>{const prof=document.body.dataset.view==='dash',r=await fn({action:'annuler',lesson_id:+d.panulok});if(prof){await loadDash();drawDash()}else{await loadStudent();drawStudent()}loadAvail();enDialogue('Cours annulé',`<p>${prof?"L'élève est prévenu par e-mail.":r.forfait?'Le cours est revenu dans votre forfait.':'Votre remboursement est lancé. L\'argent arrive sur votre carte, en général sous 5 à 10 jours ouvrés selon votre banque.'}</p>`)});
-  else if(d.renon){if(!d.sur){d.sur=1;b.textContent='Confirmer la rétractation';return}agir(async()=>{await fn({action:'renoncer',lesson_id:+d.renon});await loadStudent();drawStudent();enDialogue('Demande enregistrée',`<p>Votre demande de rétractation est reçue le ${new Date().toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}. Un e-mail de confirmation vous est envoyé.</p>`)})}
+  else if(d.renon){if(!d.sur){d.sur=1;b.textContent='Confirmer la rétractation';return}agir(async()=>{await fn({action:'renoncer',lesson_id:+d.renon});await loadStudent();drawStudent();enDialogue('Demande enregistrée',`<p>Votre demande de rétractation est reçue le ${new Date().toLocaleString(LOC,{dateStyle:'long',timeStyle:'short'})}. Un e-mail de confirmation vous est envoyé.</p>`)})}
   else if(d.avis){const l=coursDe(d.avis);if(l)enDialogue('Votre avis sur '+esc(l.n),`<form id="avisF" class="rf" data-l="${l.id}" data-t="${l.tid}"><label class="note" for="avS">Note</label><select id="avS">${[5,4,3,2,1].map(n=>`<option value="${n}">${stars(n)} ${n} sur 5</option>`).join('')}</select><label class="note" for="avT">Commentaire (facultatif)</label><textarea id="avT" rows="4" maxlength="1000"></textarea><p class="note" style="margin:0">Votre avis est public, sans votre nom. Il ne peut plus être modifié ensuite.</p><button class="btn" type="submit">Publier mon avis</button></form>`)}
   else if(d.mavis){const r=A.avis.find(x=>String(x.id)===d.mavis);agir(async()=>{const {error}=await sb.from('reviews').update({masque:!r.masque}).eq('id',r.id);if(error)throw error;await loadAdminData();await loadAvis();drawAdmin()})}
 });
@@ -2735,7 +2775,7 @@ document.addEventListener('submit',async e=>{
 });
 async function loadAvis(){
   const [{data:r},{data:c}]=await Promise.all([sb.from('reviews').select('id,teacher_id,etoiles,commentaire,created_at').eq('masque',false).order('created_at',{ascending:true}).limit(2000),sb.rpc('stats_profs')]);
-  stats={};base.forEach(t=>{if(!t.id)return;const s=st(t);s.lessons=+((c||[]).find(x=>x.teacher_id===t.id)||{cours:0}).cours;s.reviews=(r||[]).filter(x=>x.teacher_id===t.id).map(x=>({s:x.etoiles,x:x.commentaire||'Sans commentaire',d:new Date(x.created_at).toLocaleDateString('fr-FR')}))});
+  stats={};base.forEach(t=>{if(!t.id)return;const s=st(t);s.lessons=+((c||[]).find(x=>x.teacher_id===t.id)||{cours:0}).cours;s.reviews=(r||[]).filter(x=>x.teacher_id===t.id).map(x=>({s:x.etoiles,x:x.commentaire||'Sans commentaire',d:new Date(x.created_at).toLocaleDateString(LOC)}))});
   render();
 }
 document.addEventListener('change',async e=>{const c={admR5:'remise_5',admR10:'remise_10'}[e.target.id];if(!c||!LIVE||!A.live)return;const v=Math.max(0,Math.min(50,+e.target.value||0)),{error}=await sb.from('settings').update({[c]:v}).eq('id',1);if(error)return alertBox(error.message);REG[c]=v;drawAdmin()});
@@ -2831,7 +2871,8 @@ const LEGAL={
 <h3>Cookies</h3><p>Talk International n'utilise ni publicité ni mesure d'audience. Le navigateur garde seulement la connexion et vos favoris, nécessaires au service.</p>
 <h3>Vos droits</h3><p>Vous pouvez demander l'accès, la correction, l'effacement, la limitation ou la copie de vos données, et vous opposer à leur usage, par la page <a href="#contact">Contact</a>. Réponse sous un mois. Vous pouvez aussi saisir la CNIL : cnil.fr.</p>`,
 'contact':()=>`<h2>Contact</h2><p>E-mail : ${INFOS.email?`<a href="mailto:${esc(INFOS.email)}">${esc(INFOS.email)}</a>`:inf('email','e-mail de contact')}<br>Téléphone : ${inf('telephone','téléphone')}<br>Courrier : ${inf('nom','prénom et nom')}, Talk International, ${inf('adresse','adresse')}</p><p>Pour un problème pendant un cours, utilisez « Signaler un problème » dans « Mes cours » : nous retrouvons votre dossier plus vite.</p>`};
-function drawLegal(h){$('legalWrap').innerHTML=LEGAL[h]()}
+const LEGF={en:'This document is only available in French for now. The French version applies.',de:'Dieses Dokument ist derzeit nur auf Französisch verfügbar. Es gilt die französische Fassung.',es:'Por ahora, este documento solo está disponible en francés. Se aplica la versión francesa.',it:'Per ora questo documento è disponibile solo in francese. Fa fede la versione francese.',pt:'Por agora, este documento só está disponível em francês. Aplica-se a versão francesa.',nl:'Dit document is voorlopig alleen in het Frans beschikbaar. De Franse versie geldt.'};
+function drawLegal(h){$('legalWrap').innerHTML=(LNG==='fr'?'':`<p class="note" lang="${LEGF[LNG]?LNG:'en'}" style="background:#fff6dc;color:#10211f;border-radius:12px;padding:12px">${LEGF[LNG]||LEGF.en}</p>`)+LEGAL[h]()}
 
 // retour depuis le lien reçu par e-mail : choisir le nouveau mot de passe
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev!=='PASSWORD_RECOVERY')return;$('dlBody').innerHTML='<h2>Nouveau mot de passe</h2><form id="newPassF" class="rf"><label class="note" for="newPass">Nouveau mot de passe (8 caractères minimum)</label><input id="newPass" type="password" autocomplete="new-password" minlength="8" required style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px"><button class="btn" type="submit">Enregistrer</button></form>';if(!$('dlg').open)$('dlg').showModal()});
