@@ -188,6 +188,52 @@ nav .btn{background:var(--sun);color:var(--deep)}
 </div></section>
 
 <style>
+#langues{background:var(--card)}
+#langues h2{font-size:clamp(30px,4vw,44px)}
+#langues ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,31%),1fr));gap:8px}
+#langues a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:clamp(13px,3.6vw,16px)}
+#langues a:hover{border-color:var(--ink)}
+</style>
+<section class="band" id="langues" data-v="home" aria-labelledby="langT"><div class="wrap">
+  <h2 id="langT">Nos langues</h2>
+  <p style="margin:8px 0 0">Choisissez la langue que vous voulez apprendre.</p>
+  <ul>
+    <li><a href="/cours/anglais/" data-l="Anglais">Anglais</a></li>
+    <li><a href="/cours/arabe/" data-l="Arabe">Arabe</a></li>
+    <li><a href="/cours/espagnol/" data-l="Espagnol">Espagnol</a></li>
+    <li><a href="/cours/francais/" data-l="Français">Français</a></li>
+    <li><a href="/cours/allemand/" data-l="Allemand">Allemand</a></li>
+    <li><a href="/cours/italien/" data-l="Italien">Italien</a></li>
+    <li><a href="/cours/japonais/" data-l="Japonais">Japonais</a></li>
+    <li><a href="/cours/bulgare/" data-l="Bulgare">Bulgare</a></li>
+    <li><a href="/cours/chinois/" data-l="Chinois">Chinois</a></li>
+    <li><a href="/cours/croate/" data-l="Croate">Croate</a></li>
+    <li><a href="/cours/danois/" data-l="Danois">Danois</a></li>
+    <li><a href="/cours/estonien/" data-l="Estonien">Estonien</a></li>
+    <li><a href="/cours/finnois/" data-l="Finnois">Finnois</a></li>
+    <li><a href="/cours/grec/" data-l="Grec">Grec</a></li>
+    <li><a href="/cours/hongrois/" data-l="Hongrois">Hongrois</a></li>
+    <li><a href="/cours/irlandais/" data-l="Irlandais">Irlandais</a></li>
+    <li><a href="/cours/letton/" data-l="Letton">Letton</a></li>
+    <li><a href="/cours/lituanien/" data-l="Lituanien">Lituanien</a></li>
+    <li><a href="/cours/maltais/" data-l="Maltais">Maltais</a></li>
+    <li><a href="/cours/neerlandais/" data-l="Néerlandais">Néerlandais</a></li>
+    <li><a href="/cours/norvegien/" data-l="Norvégien">Norvégien</a></li>
+    <li><a href="/cours/polonais/" data-l="Polonais">Polonais</a></li>
+    <li><a href="/cours/portugais/" data-l="Portugais">Portugais</a></li>
+    <li><a href="/cours/roumain/" data-l="Roumain">Roumain</a></li>
+    <li><a href="/cours/slovaque/" data-l="Slovaque">Slovaque</a></li>
+    <li><a href="/cours/slovene/" data-l="Slovène">Slovène</a></li>
+    <li><a href="/cours/suedois/" data-l="Suédois">Suédois</a></li>
+    <li><a href="/cours/tcheque/" data-l="Tchèque">Tchèque</a></li>
+  </ul>
+</div></section>
+<script>
+// Les pages /cours/ sont en français : dans une autre langue, le lien montre directement les profs de la langue choisie.
+if(LNG!=='fr')document.querySelectorAll('#langues a').forEach(a=>{a.href='/?langue='+encodeURIComponent(a.dataset.l)+'#profs'});
+</script>
+
+<style>
 #comment{background:var(--sun);color:#0f3d3e}
 #comment h2{font-size:clamp(32px,4.5vw,52px)}
 #comment .lead{font-size:18px;max-width:40em}
