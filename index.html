@@ -571,7 +571,7 @@ body[data-view=home] .invite,body[data-view=comment] .invite,body[data-view=lega
 .invite span{display:block;color:#e6f1ef;font-weight:600}
 </style>
 <footer class="site band"><div class="wrap">
-  <div class="invite"><a href="#devenir"><span>Vous enseignez une langue ? →</span>Donnez vos cours en visio, au prix et aux horaires que vous choisissez.</a><a href="#inscrire-ecole"><span>Vous dirigez une école ? →</span>Faites connaître vos profs, avec une commission réduite.</a></div>
+  <div class="invite"><a href="#devenir"><span>Vous enseignez une langue ? →</span>Donnez vos cours en visio, au prix et aux horaires que vous choisissez.<span id="offreP" hidden style="display:none;margin-top:10px;background:var(--sun);color:var(--deep);border-radius:12px;padding:10px 14px;font:600 15px/1.4 Inter,sans-serif"></span></a><a href="#inscrire-ecole"><span>Vous dirigez une école ? →</span>Faites connaître vos profs, avec une commission réduite.</a></div>
   <div><b style="display:inline-flex;align-items:center;gap:8px"><svg width="34" height="32" viewBox="0 0 112 104" aria-hidden="true"><path d="M78 34a30 30 0 0 1 24.500 47.300c.4 6 2.500 11 6.500 15.200-7 .4-13.500-1.400-18.500-5A30 30 0 1 1 78 34z" fill="#f4512c"/><path d="M48 4a42 42 0 1 1-17.500 80.200C24 88.500 15 91 6 90c5-5.300 7.800-11 8.300-17.500A42 42 0 0 1 48 4z" fill="#ffd23f"/><path d="M31 31h34M48 31v34" stroke="#0f3d3e" stroke-width="11" stroke-linecap="round" fill="none"/></svg><span style="color:#f4512c">Talk International</span></b><br>Cours de langues en ligne</div>
   <div><select data-langue aria-label="Language · Langue" data-brut style="min-height:44px;max-width:150px;border:1px solid #cfdcda;border-radius:12px;padding:0 8px;background:#fff;color:#10211f"><option value="fr">Français</option></select></div>
   <div><label style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">Voir les prix en <select data-dev aria-label="Monnaie des prix" style="min-height:44px;max-width:100%;border:1px solid #cfdcda;border-radius:12px;padding:0 10px;background:#fff;color:#10211f"><option value="EUR">Euro (EUR)</option></select></label></div>
@@ -2009,7 +2009,9 @@ function dossierProf(){
 var OFL=null;
 async function loadOffre(){
   try{const {data,error}=await sb.rpc('offre_lancement');OFL=!error&&data&&data.places?data:null}catch(e){OFL=null}
-  const o=$('offreL');if(!o)return;o.hidden=!(OFL&&OFL.restantes>0);if(!o.hidden)o.innerHTML=`<b style="font:800 22px Outfit,sans-serif;display:block">Offre de lancement</b><span>${OFL.pct} % de commission pendant ${OFL.mois} mois, puis ${A.rate} %, pour les ${OFL.places} premiers profs.</span><br><b>Places restantes : ${OFL.restantes}</b>`}
+  const o=$('offreL'),q=$('offreP');if(!o)return;o.hidden=!(OFL&&OFL.restantes>0);
+  if(q){q.style.display=o.hidden?'none':'block';q.hidden=o.hidden;if(!o.hidden)q.innerHTML=`<b style="font:inherit;font-weight:800;color:inherit">Offre de lancement</b><br><span style="all:unset">${OFL.pct} % de commission pendant ${OFL.mois} mois, puis ${A.rate} %, pour les ${OFL.places} premiers profs.</span>`}
+  if(!o.hidden)o.innerHTML=`<b style="font:800 22px Outfit,sans-serif;display:block">Offre de lancement</b><span>${OFL.pct} % de commission pendant ${OFL.mois} mois, puis ${A.rate} %, pour les ${OFL.places} premiers profs.</span><br><b>Places restantes : ${OFL.restantes}</b>`}
 const offreProf=()=>OFL&&OFL.fin&&Date.parse(OFL.fin)>Date.now()&&!D.eid?`<div class="row" style="margin-bottom:16px;background:var(--sun);color:#10211f;border-color:transparent;display:block"><b>Offre de lancement</b><br><span>Votre commission : ${OFL.mon_pct} % jusqu'au ${new Date(OFL.fin).toLocaleDateString(LOC,{day:'numeric',month:'long',year:'numeric'})}, puis ${A.rate} %.</span></div>`:'';
 function paintPayBanner(){
   const el=$('payBanner');if(!el)return;if(!LIVE||!D.live){el.innerHTML='';return}
