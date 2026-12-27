@@ -448,6 +448,12 @@ footer.site b{color:#fff;font-family:Outfit,sans-serif;font-size:20px}
 .dtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .dtabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
 .dtabs button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.acats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0 14px}
+.acats button{min-height:64px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;line-height:1.25;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.acats button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.acats i{font-style:normal;font-size:13px;min-width:24px;padding:2px 7px;border-radius:999px;background:#ffd23f;color:#10211f}
+@media(max-width:900px){.acats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.acats{grid-template-columns:repeat(2,1fr)}.acats button{min-height:56px;font-size:15px}}
 .panel{background:var(--bg);border-radius:20px;padding:20px}
 .scroll{overflow-x:auto;max-width:100%;contain:inline-size}
 .cal{display:grid;grid-template-columns:56px repeat(7,minmax(88px,1fr));gap:4px;min-width:700px}
@@ -1582,16 +1588,21 @@ function adminLessons(){
   return L.sort((a,b)=>b.d-a.d);
 }
 const DOCN={kbis:"Preuve d'activité (Kbis, RNE ou équivalent)",id:"Pièce d'identité",rib:'RIB ou coordonnées bancaires (facultatif)',dip:'Diplômes (facultatif)'};
+// Rubriques de l'administration : chaque onglet est rangé dans une seule rubrique
+const ACATS=[['traiter','À traiter',['valid','sig','lit','msg']],['gens','Élèves, profs et écoles',['rech','profs','ecoles','avis']],['cours','Cours',['direct','cours','annul','bib']],['argent','Argent',['ca','pay','fact']],['equipe','Équipe',['equipe','journal']],['site','Site',['preuves','essai']]],AVU={};
 function drawAdmin(){
   const W=$('adminWrap');if(!A.live&&location.protocol==='https:')A.logged=false;
   if(!A.logged){W.innerHTML=`<form class="alog" id="admLogin"><h2 style="font-size:32px">Administration</h2><p class="note" style="margin:0">Accès réservé à l'équipe Talk International.</p><label>E-mail<input id="admMail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="admPass" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Se connecter</button><button class="link" type="button" id="admForgot">Mot de passe oublié ?</button><p class="note" style="margin:0">${typeof LIVE!=='undefined'&&LIVE?'Connexion à votre base Supabase.':'Démonstration : n\'importe quel e-mail et mot de passe fonctionnent.'}</p></form>`;return}
   const L=adminLessons(),now=Date.now(),pct=l=>l.com??A.rate,done=L.filter(l=>!l.trial&&(A.live?l.paye:l.d<=now)),ca=done.reduce((a,l)=>a+l.price,0)-refunds().reduce((a,x)=>a+x.refund,0),com=done.reduce((a,l)=>a+l.price*pct(l)/100,0)-refunds().reduce((a,x)=>a+x.refund*pct(x)/100,0);
   const profs=all();
-  const k=[[eur(ca),A.live?'encaissés, remboursements déduits':'chiffre d\'affaires des cours'],[eur(com),'votre commission'+(A.live?'':' ('+A.rate+' %)')],[eur(ca-com),A.live?'part des profs et des écoles':'à reverser aux profs'],[profs.filter(visible).length,'profs en ligne'],[A.pending.length,'profs à valider'],[new Set(L.map(l=>l.el)).size,'élèves actifs']];
-  if(A.live&&!A.col){const S=caSomme(caVentes(),0,Infinity);k[0][0]=eur(S.m);k[1][0]=eur(S.c);k[2][0]=eur(S.m-S.c)}
-  if(A.col)k.splice(0,3,[L.filter(l=>!l.trial&&l.paye&&l.d>now).length,'cours à venir'],[A.disputes.filter(x=>x.statut==='ouvert').length,'litiges à traiter'],[sigOuv(),'signalements à traiter']);
+  const litO=A.disputes.filter(x=>x.statut==='ouvert').length,S=A.live&&!A.col?caSomme(caVentes(),0,Infinity):{m:ca,c:com};
   const T=[...(A.col?[]:[['ca',"Chiffre d'affaires"]]),...(A.live?[['direct','En direct'],['rech','Rechercher'],['sig','Signalements'+(sigOuv()?' ('+sigOuv()+')':'')]]:[]),['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],...(A.col?[]:[['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')]]),['avis','Avis'],...(A.live?[['preuves','Preuves d\'accord'],['bib','Bibliothèque des cours'],['essai','Tester le site']]:[]),...(A.live&&!A.col?[['fact',FAC.moi?'Factures':'Factures (à compléter)'],['equipe','Collaborateurs'],['journal','Journal']]:[]),...(A.live?[['annul','Annulations et remboursements']]:[])];
-  if(A.col&&!T.some(x=>x[0]===A.tab))A.tab='valid';
+  if(!T.some(x=>x[0]===A.tab))A.tab='valid';
+  const cat=ACATS.find(c=>c[2].includes(A.tab)),Tn=Object.fromEntries(T),att={traiter:A.pending.length+litO+(A.live?sigOuv()+admNonLus():0),gens:A.live?ecoAtt():0,argent:A.live&&!A.col?Object.keys(A.retr||{}).length:0};AVU[cat[0]]=A.tab;
+  const k={traiter:[[A.pending.length,'profs à valider'],...(A.live?[[sigOuv(),'signalements à traiter']]:[]),[litO,'litiges à traiter'],...(A.live?[[admNonLus(),'messages non lus']]:[])],
+    gens:[[profs.filter(visible).length,'profs en ligne'],[new Set(L.map(l=>l.el)).size,'élèves actifs']],
+    cours:[[L.filter(l=>!l.trial&&(!A.live||l.paye)&&l.d>now).length,'cours payés à venir'],[L.filter(l=>l.trial&&l.d>now).length,'échanges découverte à venir']],
+    argent:[[eur(S.m),A.live?'encaissés au total, remboursements déduits':'chiffre d\'affaires des cours'],[eur(S.c),'votre commission'+(A.live?'':' ('+A.rate+' %)')],[eur(S.m-S.c),A.live?'part des profs et des écoles':'à reverser aux profs']]}[cat[0]]||[];
   let h='';
   if(A.tab==='ca')h=caUI();
   else if(A.tab==='equipe'&&A.live)h=equipeUI();
@@ -1635,7 +1646,7 @@ function drawAdmin(){
     const rv=[];profs.forEach(t=>st(t).reviews.forEach((r,j)=>rv.push({t,r,j})));
     h=rv.length?`<div class="rows">${rv.map(({t,r,j})=>{const id=t.n+'|'+j,hid=A.hiddenRev[id];return`<div class="row"><span><b>${esc(t.n)}</b> · ${stars(r.s)} · <span class="note">${esc(r.d)}</span><br>${esc(r.x)}</span><button class="btn alt mini" type="button" data-hrev="${esc(id)}" style="color:var(--ink)">${hid?'Republier':'Masquer'}</button></div>`}).join('')}</div>`:'<p>Aucun avis pour le moment. Les avis laissés par les élèves après un cours apparaîtront ici pour modération.</p>';
   }
-  W.innerHTML=`<div class="dh"><div><h2>Administration Talk International</h2><p style="margin:6px 0 0"><span class="badge ${A.live?'ok2':'wait'}">${A.col?'Accès collaborateur':A.live?'Connecté à votre base Supabase':'Mode démonstration, pas connecté à la base'}</span></p></div>${A.live?'<button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button>':''}<button class="btn alt" type="button" id="admOut" style="color:var(--ink)">Se déconnecter</button></div><div class="kpis kpis6">${k.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div><div class="dtabs">${T.map(([x,l])=>`<button type="button" data-at="${x}" aria-pressed="${A.tab===x}">${l}</button>`).join('')}</div><div class="panel">${h}</div>`;
+  W.innerHTML=`<div class="dh"><div><h2>Administration Talk International</h2><p style="margin:6px 0 0"><span class="badge ${A.live?'ok2':'wait'}">${A.col?'Accès collaborateur':A.live?'Connecté à votre base Supabase':'Mode démonstration, pas connecté à la base'}</span></p></div>${A.live?'<button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button>':''}<button class="btn alt" type="button" id="admOut" style="color:var(--ink)">Se déconnecter</button></div><div class="acats" role="group" aria-label="Rubriques">${ACATS.map(([c,l,m])=>[c,l,m.filter(x=>Tn[x])]).filter(c=>c[2].length).map(([c,l,m])=>`<button type="button" data-at="${m.includes(AVU[c])?AVU[c]:m[0]}" aria-pressed="${c===cat[0]}"><span>${l}</span>${att[c]?`<i>${att[c]}</i>`:''}</button>`).join('')}</div><div class="dtabs">${cat[2].filter(x=>Tn[x]).map(x=>`<button type="button" data-at="${x}" aria-pressed="${A.tab===x}">${Tn[x]}</button>`).join('')}</div>${k.length?`<div class="kpis">${k.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`:''}<div class="panel">${h}</div>`;
 }
 document.addEventListener('submit',e=>{if(e.target.id==='admLogin'){e.preventDefault();A.logged=true;saveA();drawAdmin()}});
 document.addEventListener('change',e=>{if(e.target.id==='admRate'){A.rate=Math.max(0,Math.min(50,+e.target.value||0));saveA();drawAdmin()}});
@@ -2080,7 +2091,7 @@ document.addEventListener('submit',async e=>{
     let rq;try{rq=await roleEquipe(data.user.id)}catch(x){await sb.auth.signOut();throw x}
     if(!ADM(rq)){await sb.auth.signOut();throw new Error("Ce compte n'a pas accès à l'administration.")}
     try{await mfaPorte(rq)}catch(x){await sb.auth.signOut();throw x}
-    A=Object.assign({},A,{live:true,logged:true,col:rq==='collaborateur',tab:rq==='collaborateur'?'valid':'ca',pending:[],refused:[],susp:{}});
+    A=Object.assign({},A,{live:true,logged:true,col:rq==='collaborateur',tab:'valid',pending:[],refused:[],susp:{}});
     await loadPending();await loadAdminData();drawAdmin();
   }catch(err){liveErr(f,frErr(err.message||String(err)))}
 },true);
@@ -2896,7 +2907,7 @@ async function liveRoute(){
   if(h==='admin'&&!A.live){
     drawAdmin();const s=await loadSession();if(!s||!ADM(s.role)||location.hash!=='#admin'||A.live)return;
     try{await mfaPorte(s.role)}catch(e){await sb.auth.signOut();SES=null;drawAdmin();return}if(location.hash!=='#admin'||A.live)return;
-    let tab=s.role==='admin'?'ca':'valid';try{tab=sessionStorage.getItem('lissane-onglet')||tab}catch(e){}A=Object.assign({},A,{live:true,logged:true,col:s.role==='collaborateur',tab,pending:[],refused:[],susp:{}});
+    let tab='valid';try{tab=sessionStorage.getItem('lissane-onglet')||tab}catch(e){}A=Object.assign({},A,{live:true,logged:true,col:s.role==='collaborateur',tab,pending:[],refused:[],susp:{}});
     try{await loadPending();await loadAdminData()}catch(e){A.live=A.logged=false}drawAdmin();return}
   if(h==='inscrire-ecole'){drawInscEcole();if(SES&&SES.role==='ecole')location.hash='espace-ecole';return}
   if(h==='devenir'){codeLien();await loadSession();if(profSans()){const {data:ft}=await sb.from('teachers').select('id').eq('id',SES.uid).maybeSingle();if(ft)SES=null}profSuite();const bp=$('apply').querySelector('[type=submit]');if(bp&&!bp.disabled)bp.textContent=profBtn();if(profSans())liveErr($('apply'),'Votre compte est créé et votre adresse confirmée. Remplissez votre profil pour envoyer votre dossier.',true);return}
