@@ -1590,11 +1590,13 @@ function drawAdmin(){
   const k=[[eur(ca),A.live?'encaissés, remboursements déduits':'chiffre d\'affaires des cours'],[eur(com),'votre commission'+(A.live?'':' ('+A.rate+' %)')],[eur(ca-com),A.live?'part des profs et des écoles':'à reverser aux profs'],[profs.filter(visible).length,'profs en ligne'],[A.pending.length,'profs à valider'],[new Set(L.map(l=>l.el)).size,'élèves actifs']];
   if(A.live&&!A.col){const S=caSomme(caVentes(),0,Infinity);k[0][0]=eur(S.m);k[1][0]=eur(S.c);k[2][0]=eur(S.m-S.c)}
   if(A.col)k.splice(0,3,[L.filter(l=>!l.trial&&l.paye&&l.d>now).length,'cours à venir'],[A.disputes.filter(x=>x.statut==='ouvert').length,'litiges à traiter'],[sigOuv(),'signalements à traiter']);
-  const T=[...(A.col?[]:[['ca',"Chiffre d'affaires"]]),...(A.live?[['direct','En direct'],['rech','Rechercher'],['sig','Signalements'+(sigOuv()?' ('+sigOuv()+')':'')]]:[]),['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],...(A.col?[]:[['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')]]),['avis','Avis'],...(A.live?[['preuves','Preuves d\'accord'],['bib','Bibliothèque des cours'],['essai','Tester le site']]:[]),...(A.live&&!A.col?[['fact',FAC.moi?'Factures':'Factures (à compléter)'],['equipe','Collaborateurs']]:[])];
+  const T=[...(A.col?[]:[['ca',"Chiffre d'affaires"]]),...(A.live?[['direct','En direct'],['rech','Rechercher'],['sig','Signalements'+(sigOuv()?' ('+sigOuv()+')':'')]]:[]),['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],...(A.col?[]:[['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')]]),['avis','Avis'],...(A.live?[['preuves','Preuves d\'accord'],['bib','Bibliothèque des cours'],['essai','Tester le site']]:[]),...(A.live&&!A.col?[['fact',FAC.moi?'Factures':'Factures (à compléter)'],['equipe','Collaborateurs'],['journal','Journal']]:[]),...(A.live?[['annul','Annulations et remboursements']]:[])];
   if(A.col&&!T.some(x=>x[0]===A.tab))A.tab='valid';
   let h='';
   if(A.tab==='ca')h=caUI();
   else if(A.tab==='equipe'&&A.live)h=equipeUI();
+  else if(A.tab==='journal'&&A.live)h=journalUI();
+  else if(A.tab==='annul'&&A.live)h=annulUI();
   else if(A.tab==='fact'&&A.live)h=facForm('admin')+facListe('admin');
   else if(A.tab==='bib'&&A.live)h=abUI();
   else if(A.tab==='ecoles'&&A.live)h=ecoAdmin();
@@ -3157,6 +3159,30 @@ function caUI(){
   <div class="scroll"><table class="ttab stack"><thead><tr><th>Période</th><th class="num">Ventes</th><th class="num">Chiffre d'affaires</th><th class="num">Votre commission</th><th class="num">Part des profs</th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(nom(CA.p,x.d))}</td><td class="num">${x.n}</td><td class="num"><b>${eur(x.m)}</b></td><td class="num">${eur(x.c)}</td><td class="num">${eur(x.m-x.c)}</td></tr>`).join('')}</tbody></table></div>
   <p class="note">Le chiffre d'affaires est ce que les élèves ont payé, remboursements déduits, le jour du paiement. Un forfait compte en entier le jour de l'achat. Les frais Stripe sont pris sur votre commission et ne sont pas retirés ici.</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ca]');if(b&&b.closest('#admin')){CA.p=b.dataset.ca;drawAdmin()}});
+// ===== Administration : journal des actions, annulations et remboursements (sql/journal.sql) =====
+// Les deux listes sont relues à chaque ouverture de leur onglet
+const JO={j:null,a:null,qui:'',par:'',mois:''};
+async function joLire(k){
+  const {data,error}=k==='journal'?await sb.from('journal').select('*').order('id',{ascending:false}).limit(500):await sb.rpc('equipe_annulations');
+  JO[k==='journal'?'j':'a']=error||!Array.isArray(data)?false:data;if(A.tab===k)drawAdmin()}
+document.addEventListener('click',e=>{const b=e.target.closest('#admin [data-at]');if(b&&/^(journal|annul)$/.test(b.dataset.at)&&A.live){JO[b.dataset.at==='journal'?'j':'a']=null}},true);
+const joDate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' à '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const joSel=(id,l,o,v)=>`<label class="note" for="${id}">${l}<select id="${id}" style="display:block;min-height:44px;margin-top:4px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px">${o.map(([k,n])=>`<option value="${esc(k)}"${v===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+const joAttente=(x,k)=>{if(x===null){joLire(k);return'<p>Chargement…</p>'}return x===false?'<p>La liste ne s\'affiche pas. Rechargez la page.</p>':''};
+function journalUI(){
+  const w=joAttente(JO.j,'journal');if(w)return w;
+  const G=[...new Map(JO.j.map(x=>[x.qui,x.nom+(x.role==='admin'?' (vous)':'')])).entries()],L=JO.j.filter(x=>!JO.qui||x.qui===JO.qui);
+  return`<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">${joSel('joQui','Personne',[['','Toute l\'équipe'],...G],JO.qui)}</div>${L.length?`<div class="scroll"><table class="ttab stack"><thead><tr><th>Date</th><th>Qui</th><th>Action</th><th>Sur</th><th>Détail</th></tr></thead><tbody>${L.map(x=>`<tr><td style="white-space:nowrap">${joDate(x.le)}</td><td>${esc(x.nom)}<br><span class="note">${x.role==='admin'?'Administrateur':'Collaborateur'}</span></td><td><b>${esc(x.action)}</b></td><td>${esc(x.cible||'')}</td><td style="overflow-wrap:anywhere">${esc(x.detail||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p>Aucune action pour le moment. Le journal commence le 27 décembre 2026.</p>'}<p class="note">Le journal se remplit tout seul et ne peut pas être modifié. Vous êtes le seul à le voir. Les 500 dernières actions sont affichées.</p>`}
+function annulUI(){
+  const w=joAttente(JO.a,'annul');if(w)return w;
+  const M=[...new Set(JO.a.map(x=>monthKey(Date.parse(x.le))))].sort().reverse(),lab=k=>{const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+  const L=JO.a.filter(x=>(!JO.mois||monthKey(Date.parse(x.le))===JO.mois)&&(!JO.par||(JO.par==='rembourse'?x.genre!=='cours'||x.suite==='rembourse':x.genre==='cours'&&x.par===JO.par))),C=L.filter(x=>x.genre==='cours'),n=p=>C.filter(x=>x.par===p).length,tot=L.reduce((a,x)=>a+(+x.montant||0),0);
+  const P={};C.filter(x=>x.par==='prof').forEach(x=>P[x.prof]=(P[x.prof]||0)+1);const top=Object.entries(P).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return`<div class="kpis" style="margin:0 0 16px">${[[n('eleve'),'annulés par les élèves'],[n('prof'),'annulés par les profs'],...(A.col?[]:[[eur(tot),'remboursés aux élèves']])].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">${joSel('joMois','Mois',[['','Tous les mois'],...M.map(k=>[k,lab(k)])],JO.mois)}${joSel('joPar','Afficher',[['','Tout'],['eleve','Annulés par un élève'],['prof','Annulés par un prof'],['rembourse','Remboursements seulement']],JO.par)}</div>
+  ${top.length?`<p style="margin:0 0 14px"><b>Profs qui annulent le plus :</b> ${top.map(([p,k])=>esc(p)+' ('+k+')').join(', ')}</p>`:''}
+  ${L.length?`<div class="scroll"><table class="ttab stack"><thead><tr><th>Date</th><th>Élève</th><th>Prof</th><th>Ce qui s'est passé</th><th>Suite</th>${A.col?'':'<th class="num">Montant</th>'}</tr></thead><tbody>${L.map(x=>`<tr><td style="white-space:nowrap">${joDate(x.le)}</td><td>${esc(x.eleve||'')}</td><td>${esc(x.prof||'')}</td><td>${x.genre==='cours'?`Cours du ${new Date(x.cours_le).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} annulé par ${x.par==='prof'?'le prof':"l'élève"}`:x.genre==='litige'?'Litige : '+esc(x.motif||''):esc(x.motif||'')}</td><td><span class="badge ${x.suite==='rembourse'?'wait':'none'}">${{rembourse:'Remboursé',forfait:'Rendu au forfait',gratuit:'Échange gratuit'}[x.suite]||''}</span></td>${A.col?'':`<td class="num">${+x.montant?eur(+x.montant):''}</td>`}</tr>`).join('')}</tbody></table></div>`:'<p>Aucune annulation ni aucun remboursement.</p>'}`}
+document.addEventListener('change',e=>{const k={joQui:'qui',joMois:'mois',joPar:'par'}[e.target.id];if(k){JO[k]=e.target.value;drawAdmin()}});
 // ===== Administration : collaborateurs =====
 // Un collaborateur fait tout, sauf voir le chiffre d'affaires, changer la commission et gérer les collaborateurs. La base l'impose aussi (sql/collaborateurs.sql).
 async function loadEquipe(){
