@@ -55,7 +55,8 @@ document.addEventListener('change',e=>{if(!e.target.matches('[data-langue]'))ret
 <style>
 html.maint body>*:not(#maint):not(dialog):not(.robot){display:none!important}
 html:not(.maint) #maint{display:none}
-html.maint #maintOut{display:none}
+html.maint #maintOut,html.ouvert #maintOut{display:none}
+html.maint.attente #maint .in{visibility:hidden}
 #maint{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#12343b;color:#f7f3ea;font-family:Georgia,"Times New Roman",serif;text-align:center}
 #maint .in{max-width:560px;width:100%}
 #maint .nom{font-size:1.1rem;letter-spacing:.04em;color:#f2b56b;margin:0 0 32px}
@@ -71,7 +72,8 @@ html.maint #maintOut{display:none}
 #maintF .go{background:#f2b56b;color:#12343b;border:0;border-radius:10px;font-weight:700}
 #maintOut{position:fixed;left:12px;bottom:12px;z-index:40;border:0;border-radius:999px;min-height:40px;padding:0 14px;background:#12343b;color:#fff;font:600 13px Inter,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}
 </style>
-<script>try{if(localStorage.getItem('ti-acces')==='1')document.documentElement.classList.remove('maint')}catch(e){}</script>
+<script>{const c=document.documentElement.classList;let f=null;try{f=localStorage.getItem('ti-ferme');if(localStorage.getItem('ti-acces')==='1'||f==='0')c.remove('maint')}catch(e){}
+if(f==='0')c.add('ouvert');else if(f!=='1'){c.add('attente');setTimeout(()=>c.remove('attente'),4000)}}</script>
 <!-- MAINTENANCE : fin -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1646,7 +1648,7 @@ function drawAdmin(){
     const rv=[];profs.forEach(t=>st(t).reviews.forEach((r,j)=>rv.push({t,r,j})));
     h=rv.length?`<div class="rows">${rv.map(({t,r,j})=>{const id=t.n+'|'+j,hid=A.hiddenRev[id];return`<div class="row"><span><b>${esc(t.n)}</b> · ${stars(r.s)} · <span class="note">${esc(r.d)}</span><br>${esc(r.x)}</span><button class="btn alt mini" type="button" data-hrev="${esc(id)}" style="color:var(--ink)">${hid?'Republier':'Masquer'}</button></div>`}).join('')}</div>`:'<p>Aucun avis pour le moment. Les avis laissés par les élèves après un cours apparaîtront ici pour modération.</p>';
   }
-  W.innerHTML=`<div class="dh"><div><h2>Administration Talk International</h2><p style="margin:6px 0 0"><span class="badge ${A.live?'ok2':'wait'}">${A.col?'Accès collaborateur':A.live?'Connecté à votre base Supabase':'Mode démonstration, pas connecté à la base'}</span></p></div>${A.live?'<button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button>':''}<button class="btn alt" type="button" id="admOut" style="color:var(--ink)">Se déconnecter</button></div><div class="acats" role="group" aria-label="Rubriques">${ACATS.map(([c,l,m])=>[c,l,m.filter(x=>Tn[x])]).filter(c=>c[2].length).map(([c,l,m])=>`<button type="button" data-at="${m.includes(AVU[c])?AVU[c]:m[0]}" aria-pressed="${c===cat[0]}"><span>${l}</span>${att[c]?`<i>${att[c]}</i>`:''}</button>`).join('')}</div><div class="dtabs">${cat[2].filter(x=>Tn[x]).map(x=>`<button type="button" data-at="${x}" aria-pressed="${A.tab===x}">${Tn[x]}</button>`).join('')}</div>${k.length?`<div class="kpis">${k.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`:''}<div class="panel">${h}</div>`;
+  W.innerHTML=`<div class="dh"><div><h2>Administration Talk International</h2><p style="margin:6px 0 0"><span class="badge ${A.live?'ok2':'wait'}">${A.col?'Accès collaborateur':A.live?'Connecté à votre base Supabase':'Mode démonstration, pas connecté à la base'}</span>${A.live&&FERME!==null?` <span class="badge ${FERME?'wait':'ok2'}">${FERME?'Site en maintenance':'Site ouvert au public'}</span>`:''}</p></div>${A.live?'<button class="link" type="button" data-mfa="1" style="margin-left:auto">Double authentification</button>':''}${A.live&&!A.col&&FERME!==null?`<button class="btn" type="button" id="siteBtn">${FERME?'Ouvrir le site':'Mettre le site en maintenance'}</button>`:''}<button class="btn alt" type="button" id="admOut" style="color:var(--ink)">Se déconnecter</button></div><div class="acats" role="group" aria-label="Rubriques">${ACATS.map(([c,l,m])=>[c,l,m.filter(x=>Tn[x])]).filter(c=>c[2].length).map(([c,l,m])=>`<button type="button" data-at="${m.includes(AVU[c])?AVU[c]:m[0]}" aria-pressed="${c===cat[0]}"><span>${l}</span>${att[c]?`<i>${att[c]}</i>`:''}</button>`).join('')}</div><div class="dtabs">${cat[2].filter(x=>Tn[x]).map(x=>`<button type="button" data-at="${x}" aria-pressed="${A.tab===x}">${Tn[x]}</button>`).join('')}</div>${k.length?`<div class="kpis">${k.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div>`:''}<div class="panel">${h}</div>`;
 }
 document.addEventListener('submit',e=>{if(e.target.id==='admLogin'){e.preventDefault();A.logged=true;saveA();drawAdmin()}});
 document.addEventListener('change',e=>{if(e.target.id==='admRate'){A.rate=Math.max(0,Math.min(50,+e.target.value||0));saveA();drawAdmin()}});
@@ -3280,7 +3282,34 @@ document.addEventListener('submit',async e=>{
     if(data.session)await sb.auth.signOut();
     enDialogue('Vérifiez vos e-mails',`<p>Si cette adresse n'avait pas encore de compte, un e-mail vient de partir. Ouvrez-le pour confirmer votre adresse, puis connectez-vous ici.</p><button class="btn" type="button" id="eqGo">Me connecter</button>`)
   }catch(x){liveErr(f,frErr(x.message||String(x)))}b.disabled=false});
-// ===== Maintenance : seul un compte administrateur peut entrer =====
+// ===== Maintenance : ouverte ou fermée d'un bouton dans l'administration (sql/maintenance.sql) =====
+// FERME reste vide tant que la base ne répond pas : la page garde alors son dernier état connu, et le site est fermé par défaut.
+var FERME=null;
+function siteApplique(){
+  const c=document.documentElement.classList;c.toggle('ouvert',!FERME);if(!FERME){c.remove('maint');return}
+  let a=false;try{a=localStorage.getItem('ti-acces')==='1'}catch(e){}
+  if(!a&&document.body.dataset.view!=='room'){if($('dlg').open)$('dlg').close();c.add('maint')} // un cours en visio n'est jamais coupé
+}
+async function siteEtat(){
+  if(!sb||ESSAI)return;
+  try{const {data,error}=await sb.rpc('site_ferme');if(!error&&typeof data==='boolean'){const n=FERME!==data;FERME=data;try{localStorage.setItem('ti-ferme',data?'1':'0')}catch(e){}siteApplique();if(n&&A.live&&document.body.dataset.view==='admin')drawAdmin()}}catch(e){}
+  document.documentElement.classList.remove('attente');
+}
+async function siteChange(f){
+  const {data,error}=await sb.rpc('fermer_site',{p_ferme:f});if(error)return alertBox(error.message);
+  try{localStorage.setItem('ti-acces','1');localStorage.setItem('ti-ferme',data?'1':'0')}catch(e){} // cet appareil garde son accès
+  FERME=data;siteApplique();drawAdmin();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#siteBtn,#siteOui');if(!b)return;
+  if(b.id==='siteOui'){b.disabled=true;$('dlg').close();return siteChange(false)}
+  if(!FERME){b.disabled=true;await siteChange(true);b.disabled=false;return}
+  const m=[['nom','le nom'],['siret',"l'immatriculation"],['adresse',"l'adresse"],['telephone','le téléphone'],['tva','la TVA'],['mediateur','le médiateur de la consommation']].filter(x=>!INFOS[x[0]]).map(x=>x[1]);
+  enDialogue('Ouvrir le site au public ?',`${m.length?`<p><b>Il manque encore dans les mentions légales :</b> ${m.join(', ')}.</p>`:''}<p>Tout le monde pourra entrer, s'inscrire et réserver.</p><button class="btn" type="button" id="siteOui">Ouvrir le site</button>`);
+});
+setInterval(()=>{if(!document.hidden)siteEtat()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)siteEtat()});
+// Site fermé : seul un compte administrateur peut entrer
 {
   const ferme=()=>document.documentElement.classList.contains('maint');
   const ouvrir=()=>{try{localStorage.setItem('ti-acces','1')}catch(e){}document.documentElement.classList.remove('maint');scrollTo(0,0)};
@@ -3312,7 +3341,7 @@ async function aJour(){
   try{const d=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('last-modified');if(!d||Date.parse(d)-Date.parse(document.lastModified)<5000||sessionStorage.getItem('lissane-maj')===d)return;
     sessionStorage.setItem('lissane-maj',d);await fetch(location.pathname,{cache:'reload'});location.reload()}catch(e){}
 }
-aJour();
+aJour();siteEtat();
 if(ONLINE){base.length=extra.length=0;ETAT='Chargement des profs…'}
 if(sb)loadTeachers();else panne();
 devCharger();
