@@ -2,12 +2,13 @@
 """Pages « Cours de … en ligne », une par langue enseignée, en français, anglais, allemand, espagnol, italien, portugais et néerlandais, avec le plan du site pour Google.
 Les textes des langues étrangères sont dans outils/cours/xx.txt.
 Lancer depuis la racine du dépôt : python3 outils/pages-langues.py
-Tant que index.html est en maintenance (class="maint"), les pages demandent à Google de ne pas les afficher : relancer le script à l'ouverture."""
+Si index.html contient la balise « noindex », ces pages demandent aussi à Google de ne pas les afficher."""
 import html, json, pathlib, re, textwrap, unicodedata
 R=pathlib.Path(__file__).resolve().parent.parent
 SITE='https://talk-international.com'
 INDEX=(R/'index.html').read_text(encoding='utf8')
-FERME=bool(re.search(r'<html[^>]*class="[^"]*\bmaint\b',INDEX))
+FERME=bool(re.search(r'<html[^>]*class="[^"]*\bmaint\b',INDEX))   # visiteurs : site en maintenance
+CACHE='<meta name="robots" content="noindex">' in INDEX   # Google : ne rien afficher
 # langue: (« de », « la langue », « en langue », code, accroche, [points à travailler], [(phrase, lecture ou '', sens)], examens, pour qui)
 L={
 'Anglais':("d'anglais","l'anglais",'en anglais','en',"L'anglais sert au travail, en voyage et dans les études. Beaucoup de personnes le lisent bien, mais bloquent au moment de parler.",["La prononciation : l'accent tonique change le mot entendu, et l'orthographe n'aide pas toujours.","Les temps : choisir entre « I did » et « I have done ».","Les verbes à particule, comme « give up » ou « look after »."],[("How are you?","","Comment allez-vous ?"),("Could you say that again?","","Pouvez-vous répéter ?"),("Nice to meet you.","","Ravi de vous rencontrer.")],"TOEIC, TOEFL, IELTS et examens de Cambridge","préparer un entretien, une réunion ou un départ à l'étranger"),
@@ -125,7 +126,7 @@ def tete(z,titre,desc,n,ld):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{'<meta name="robots" content="noindex">' if FERME else ''}
+{'<meta name="robots" content="noindex">' if CACHE else ''}
 <title>{e(titre)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
@@ -188,4 +189,4 @@ plan+=[(f'{SITE}/profs/{x}/',[]) for x in profs]
 x_=lambda u:u.replace('&','&amp;')
 (R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+''.join(f'<url><loc>{x_(u)}</loc>'+''.join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{x_(b)}"/>' for a,b in v)+'</url>\n' for u,v in plan)+'</urlset>\n',encoding='utf8')
 (R/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n',encoding='utf8')
-print(nb,'pages ·',len(plan),'adresses dans le plan du site ·','site fermé : noindex' if FERME else 'site ouvert : visibles par Google')
+print(nb,'pages ·',len(plan),'adresses dans le plan du site ·','cachées à Google' if CACHE else 'visibles par Google')
