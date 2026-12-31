@@ -29,6 +29,8 @@ def fiche(t):
 <section><div class="w"><a class="btn" href="{adr('fr',l)}">Tout savoir sur les cours {e(de)}</a></div></section></main>
 """+re.sub(r'<br>.*(?=</div></footer>)','',pied('fr'))
     return s,p
+# le site s'ouvre et se ferme avec le bouton de l'administration : on demande son état à la base
+if '--essai' not in sys.argv:FERME=lire('rpc/site_ferme',{}) is not False
 D0=R/'profs'
 if FERME:profs=[]
 else:
