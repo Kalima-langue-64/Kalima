@@ -768,7 +768,7 @@ footer.site b{color:var(--ink);font-weight:600;font-family:Outfit,Inter,system-u
 <footer class="site band"><div class="wrap">
   <div><b style="display:inline-flex;align-items:center;gap:8px"><svg width="34" height="32" viewBox="0 0 112 104" aria-hidden="true"><path d="M78 34a30 30 0 0 1 24.500 47.300c.4 6 2.500 11 6.500 15.200-7 .4-13.500-1.400-18.500-5A30 30 0 1 1 78 34z" fill="#f4512c"/><path d="M48 4a42 42 0 1 1-17.500 80.200C24 88.500 15 91 6 90c5-5.300 7.800-11 8.300-17.500A42 42 0 0 1 48 4z" fill="#ffd23f"/><path d="M31 31h34M48 31v34" stroke="#0f3d3e" stroke-width="11" stroke-linecap="round" fill="none"/></svg><span>Talk International</span></b><br>Cours de langues en ligne</div>
   <div class="ens2"><div><b>Vous enseignez une langue ?</b><a class="btn" href="#devenir">Devenir prof</a></div><div><b>Vous dirigez une école ?</b><a class="btn alt" href="#inscrire-ecole">Inscrire mon école</a></div></div>
-  <nav class="cols" aria-label="Pied de page"><div><b>Apprendre</b><a href="#profs">Trouver un prof</a><a href="/cours/">Cours par langue</a><a href="#comment">Comment ça marche</a></div><div><b>Mon compte</b><a href="#connexion-eleve">Espace élève</a><a href="#connexion-prof">Espace prof</a><a href="#connexion-ecole">Espace école</a><a href="#guide-securite">Protéger mon compte</a></div><div><b>Contact</b><a href="#contact">Contact</a><a href="#admin">Administration</a></div>
+  <nav class="cols" aria-label="Pied de page"><div><b>Apprendre</b><a href="#profs">Trouver un prof</a><a href="/cours/">Cours par langue</a><a href="#comment">Comment ça marche</a></div><div><b>Mon compte</b><a href="#connexion-eleve">Espace élève</a><a href="#connexion-prof">Espace prof</a><a href="#connexion-ecole">Espace école</a><a href="#guide-securite">Protéger mon compte</a></div><div><b>Contact</b><a href="https://wa.me/33743841687" target="_blank" rel="noopener" style="gap:8px"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none"><path d="M10 2a8 8 0 0 0-6.9 12L2 18l4.100-1.100A8 8 0 1 0 10 2z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg><span data-brut>WhatsApp</span></a><a href="#contact">Contact</a><a href="#admin">Administration</a></div>
   <div class="regl"><select data-langue aria-label="Language · Langue" data-brut><option value="fr">Français</option></select><label>Voir les prix en <select data-dev aria-label="Monnaie des prix"><option value="EUR">Euro (EUR)</option></select></label></div></nav>
   <div class="legal"><b>Informations légales</b><a href="#mentions-legales">Mentions légales</a><a href="#confidentialite">Confidentialité</a><a href="#cgv">Conditions de vente</a><a href="#remboursements">Annulation et remboursement</a><a href="#conditions-profs">Conditions des profs</a><a href="#conditions-ecoles">Conditions des écoles</a></div>
 </div></footer>
@@ -828,6 +828,7 @@ dialog h4{margin:0;font:700 18px Outfit,Inter,system-ui,sans-serif}
 <p>Nous améliorons le site. Il sera de nouveau disponible très bientôt.</p>
 <p>Merci de votre patience.</p>
 <p class="en" lang="en">Our site is under maintenance. We will be back soon.</p>
+<p><a href="https://wa.me/33743841687" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;background:#0f3d3e;color:#fff;text-decoration:none"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none"><path d="M10 2a8 8 0 0 0-6.9 12L2 18l4.100-1.100A8 8 0 1 0 10 2z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg><span data-brut>WhatsApp</span></a></p>
 <button type="button" class="lien" id="maintOpen">Accès réservé</button>
 <form id="maintF" hidden>
 <label>E-mail<input id="maintMail" type="email" autocomplete="username" required></label>
@@ -1701,14 +1702,14 @@ function adminLessons(){
 }
 const DOCN={kbis:"Preuve d'activité (Kbis, RNE ou équivalent)",id:"Pièce d'identité",rib:'RIB ou coordonnées bancaires (facultatif)',dip:'Diplômes (facultatif)'};
 // Rubriques de l'administration : chaque onglet est rangé dans une seule rubrique
-const ACATS=[['traiter','À traiter',['valid','sig','lit','msg']],['gens','Élèves, profs et écoles',['rech','profs','ecoles','avis']],['cours','Cours',['direct','cours','annul','bib']],['argent','Argent',['ca','pay','fact']],['equipe','Équipe',['equipe','journal']],['site','Site',['preuves','essai']]],AVU={};
+const ACATS=[['traiter','À traiter',['valid','sig','lit','msg']],['gens','Élèves, profs et écoles',['rech','profs','ecoles','avis']],['cours','Cours',['direct','cours','annul','bib']],['argent','Argent',['ca','pay','fact']],['equipe','Équipe',['equipe','journal']],['site','Site',['seo','preuves','essai']]],AVU={};
 function drawAdmin(){
   const W=$('adminWrap');if(!A.live&&location.protocol==='https:')A.logged=false;
   if(!A.logged){W.innerHTML=`<form class="alog" id="admLogin"><h2 style="font-size:32px">Administration</h2><p class="note" style="margin:0">Accès réservé à l'équipe Talk International.</p><label>E-mail<input id="admMail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="admPass" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Se connecter</button><button class="link" type="button" id="admForgot">Mot de passe oublié ?</button><p class="note" style="margin:0">${typeof LIVE!=='undefined'&&LIVE?'Connexion à votre base Supabase.':'Démonstration : n\'importe quel e-mail et mot de passe fonctionnent.'}</p></form>`;return}
   const L=adminLessons(),now=Date.now(),pct=l=>l.com??A.rate,done=L.filter(l=>!l.trial&&(A.live?l.paye:l.d<=now)),ca=done.reduce((a,l)=>a+l.price,0)-refunds().reduce((a,x)=>a+x.refund,0),com=done.reduce((a,l)=>a+l.price*pct(l)/100,0)-refunds().reduce((a,x)=>a+x.refund*pct(x)/100,0);
   const profs=all();
   const litO=A.disputes.filter(x=>x.statut==='ouvert').length,S=A.live&&!A.col?caSomme(caVentes(),0,Infinity):{m:ca,c:com};
-  const T=[...(A.col?[]:[['ca',"Chiffre d'affaires"]]),...(A.live?[['direct','En direct'],['rech','Rechercher'],['sig','Signalements'+(sigOuv()?' ('+sigOuv()+')':'')]]:[]),['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],...(A.col?[]:[['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')]]),['avis','Avis'],...(A.live?[['preuves','Preuves d\'accord'],['bib','Bibliothèque des cours'],['essai','Tester le site']]:[]),...(A.live&&!A.col?[['fact',FAC.moi?'Factures':'Factures (à compléter)'],['equipe','Collaborateurs'],['journal','Journal']]:[]),...(A.live?[['annul','Annulations et remboursements']]:[])];
+  const T=[...(A.col?[]:[['ca',"Chiffre d'affaires"]]),...(A.live?[['direct','En direct'],['rech','Rechercher'],['sig','Signalements'+(sigOuv()?' ('+sigOuv()+')':'')]]:[]),['valid','Validation des profs'+(A.pending.length?' ('+A.pending.length+')':'')],...(A.live?[['ecoles','Écoles'+(ecoAtt()?' ('+ecoAtt()+')':'')]]:[]),['profs','Profs'],...(A.live?[['msg','Messages'+(admNonLus()?' ('+admNonLus()+')':'')]]:[]),['cours','Cours'],['lit','Litiges'+(A.disputes.filter(x=>x.statut==='ouvert').length?' ('+A.disputes.filter(x=>x.statut==='ouvert').length+')':'')],...(A.col?[]:[['pay','Paiements et commission'+(A.live&&Object.keys(A.retr||{}).length?' ('+Object.keys(A.retr).length+')':'')]]),['avis','Avis'],...(A.live?[['seo','Référencement Google'],['preuves','Preuves d\'accord'],['bib','Bibliothèque des cours'],['essai','Tester le site']]:[]),...(A.live&&!A.col?[['fact',FAC.moi?'Factures':'Factures (à compléter)'],['equipe','Collaborateurs'],['journal','Journal']]:[]),...(A.live?[['annul','Annulations et remboursements']]:[])];
   if(!T.some(x=>x[0]===A.tab))A.tab='valid';
   const cat=ACATS.find(c=>c[2].includes(A.tab)),Tn=Object.fromEntries(T),att={traiter:A.pending.length+litO+(A.live?sigOuv()+admNonLus():0),gens:A.live?ecoAtt():0,argent:A.live&&!A.col?Object.keys(A.retr||{}).length:0};AVU[cat[0]]=A.tab;
   const k={traiter:[[A.pending.length,'profs à valider'],...(A.live?[[sigOuv(),'signalements à traiter']]:[]),[litO,'litiges à traiter'],...(A.live?[[admNonLus(),'messages non lus']]:[])],
@@ -1718,6 +1719,7 @@ function drawAdmin(){
   let h='';
   if(A.tab==='ca')h=caUI();
   else if(A.tab==='equipe'&&A.live)h=equipeUI();
+  else if(A.tab==='seo'&&A.live)h=seoUI();
   else if(A.tab==='journal'&&A.live)h=journalUI();
   else if(A.tab==='annul'&&A.live)h=annulUI();
   else if(A.tab==='fact'&&A.live)h=facForm('admin')+facListe('admin');
@@ -3130,7 +3132,7 @@ const INFOS={
   siret:'RCS Bayonne 134 723 725', // immatriculation (Kbis du 28 décembre 2026)
   adresse:'47 rue Daniel Argote, 64100 Bayonne',      // adresse de l'entreprise
   email:'contact@talk-international.com', // e-mail de contact
-  telephone:'',    // téléphone
+  telephone:'07 43 84 16 87',    // téléphone, aussi sur WhatsApp
   tva:'non applicable, article 293 B du CGI',          // numéro de TVA, ou « TVA non applicable, article 293 B du CGI »
   mediateur:'',    // nom, adresse et site du médiateur de la consommation choisi
 };
@@ -3213,7 +3215,7 @@ const LEGAL={
 <h3>Durées</h3><ul><li>Compte et cours : tant que le compte existe, puis 3 ans après la dernière activité.</li><li>Factures et paiements : 10 ans.</li><li>Documents d'un professeur ou d'une école : jusqu'à la fin de son activité sur Talk International, puis le temps des obligations légales. Dossier refusé : 6 mois.</li></ul>
 <h3>Cookies</h3><p>Talk International n'utilise ni publicité ni mesure d'audience. Le navigateur garde seulement la connexion et vos favoris, nécessaires au service.</p>
 <h3>Vos droits</h3><p>Vous pouvez demander l'accès, la correction, l'effacement, la limitation ou la copie de vos données, et vous opposer à leur usage, par la page <a href="#contact">Contact</a>. Réponse sous un mois. Vous pouvez aussi saisir la CNIL : cnil.fr.</p>`,
-'contact':()=>`<h2>Contact</h2><p>E-mail : ${INFOS.email?`<a href="mailto:${esc(INFOS.email)}">${esc(INFOS.email)}</a>`:inf('email','e-mail de contact')}<br>Téléphone : ${inf('telephone','téléphone')}<br>Courrier : ${inf('nom','prénom et nom')}, Talk International, ${inf('adresse','adresse')}</p><p>Pour un problème pendant un cours, utilisez « Signaler un problème » dans « Mes cours » : nous retrouvons votre dossier plus vite.</p>`};
+'contact':()=>`<h2>Contact</h2><p>E-mail : ${INFOS.email?`<a href="mailto:${esc(INFOS.email)}">${esc(INFOS.email)}</a>`:inf('email','e-mail de contact')}<br>Téléphone et WhatsApp : <a href="tel:+33743841687">${inf('telephone','téléphone')}</a><br>Courrier : ${inf('nom','prénom et nom')}, Talk International, ${inf('adresse','adresse')}</p><p><a class="btn" href="https://wa.me/33743841687" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ctaT)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex:none"><path d="M10 2a8 8 0 0 0-6.9 12L2 18l4.100-1.100A8 8 0 1 0 10 2z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg>Écrire sur WhatsApp</a></p><p>Pour un problème pendant un cours, utilisez « Signaler un problème » dans « Mes cours » : nous retrouvons votre dossier plus vite.</p>`};
 const LEGF={en:'This document is only available in French for now. The French version applies.',de:'Dieses Dokument ist derzeit nur auf Französisch verfügbar. Es gilt die französische Fassung.',es:'Por ahora, este documento solo está disponible en francés. Se aplica la versión francesa.',it:'Per ora questo documento è disponibile solo in francese. Fa fede la versione francese.',pt:'Por agora, este documento só está disponível em francês. Aplica-se a versão francesa.',nl:'Dit document is voorlopig alleen in het Frans beschikbaar. De Franse versie geldt.'};
 function drawLegal(h){$('legalWrap').innerHTML=(LNG==='fr'?'':`<p class="note" lang="${LEGF[LNG]?LNG:'en'}" style="background:#fff6dc;color:#10211f;border-radius:12px;padding:12px">${LEGF[LNG]||LEGF.en}</p>`)+LEGAL[h]()}
 
@@ -3359,6 +3361,49 @@ function profEntree(){
   if(SES){if(location.hash==='#espace-eleve')liveRoute();else location.hash='espace-eleve';return}
   enDialogue(esc(t.n)+' vous invite',`<div class="pro">${av(t,i)}<div><b data-brut style="font:700 20px Outfit,Inter,system-ui,sans-serif">${esc(t.n)}</b><div class="note">Enseigne ${esc(t.l)} · ${esc(t.lv)}</div></div></div><p>Créez votre compte gratuit pour réserver vos cours avec ce prof, payer en ligne et le retrouver en visio.</p><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-invcompte="up">Créer mon compte élève</button><button class="btn alt" type="button" data-invcompte="in" style="color:var(--ink)">J'ai déjà un compte</button><button class="btn alt" type="button" data-pro="${i}" style="color:var(--ink)">Voir son profil</button></div>`)
 }
+// ===== Administration : référencement Google =====
+// Lit les pages du plan du site, comme Google, et signale ce qui est à corriger. Rien n'est enregistré.
+const SEO={r:null,n:0,t:0,on:false,err:'',le:0};
+const GSC='https://search.google.com/search-console',GID='?resource_id='+encodeURIComponent('https://talk-international.com/');
+const seoVu=()=>A.tab==='seo'&&document.body.dataset.view==='admin';
+async function seoLance(){
+  if(SEO.on)return;Object.assign(SEO,{on:true,err:'',n:0,t:0,r:null});drawAdmin();
+  try{
+    const S='https://talk-international.com',lire=async u=>{const x=await fetch(u,{cache:'no-store'});return{ok:x.ok,s:x.status,h:x.ok?await x.text():''}};
+    const plan=await lire('/sitemap.xml');if(!plan.ok)throw Error('Le plan du site ne se lit pas.');
+    const D=new DOMParser(),L=[...D.parseFromString(plan.h,'text/xml').getElementsByTagName('loc')].map(x=>x.textContent.trim()),U=L.filter(u=>!u.includes('?'));
+    SEO.t=U.length;const P=[],liens=new Map();let k=0;
+    const un=async()=>{while(k<U.length){const u=U[k++],c=u.replace(S,'')||'/',x={u,c,pb:[],t:'',d:''};P.push(x);
+      try{const q=await lire(c);if(!q.ok)x.pb.push('La page ne s\'ouvre pas (erreur '+q.s+')');else{
+        const d=D.parseFromString(q.h,'text/html'),m=n=>{const e=d.querySelector(`meta[name="${n}"]`);return e?e.content.trim():''};
+        x.t=(d.querySelector('title')||{textContent:''}).textContent.trim();x.d=m('description');x.cache=/noindex/i.test(m('robots'));
+        if(x.cache)x.pb.push('Cachée à Google');
+        if(!x.t)x.pb.push('Pas de titre');else if(x.t.length>70)x.pb.push('Titre trop long ('+x.t.length+' caractères)');
+        if(!x.d)x.pb.push('Pas de description');else if(x.d.length>170)x.pb.push('Description trop longue ('+x.d.length+' caractères)');else if(x.d.length<50)x.pb.push('Description trop courte');
+        if(c!=='/'){const n=d.querySelectorAll('h1').length;if(n!==1)x.pb.push(n?'Plusieurs grands titres':'Pas de grand titre');
+          const a=d.querySelector('link[rel=canonical]');if(!a||a.getAttribute('href')!==u)x.pb.push('Adresse de référence absente ou fausse');
+          if(d.querySelector('img:not([alt])'))x.pb.push('Image sans description');
+          d.querySelectorAll('a[href^="/"]').forEach(e=>{const h=e.getAttribute('href').split(/[?#]/)[0];if(!liens.has(h))liens.set(h,c)})}
+      }}catch(e){x.pb.push('La page ne se lit pas')}
+      SEO.n++;const z=$('seoN');if(z)z.textContent=SEO.n+' pages lues sur '+SEO.t}};
+    await Promise.all([1,2,3,4,5,6,7,8].map(un));
+    for(const[q,mot]of[['t','titre'],['d','description']]){const v=new Map();P.forEach(x=>{if(x[q])v.set(x[q],(v.get(x[q])||0)+1)});P.forEach(x=>{if(v.get(x[q])>1)x.pb.push('Même '+mot+' qu\'une autre page')})}
+    const vus=new Set(P.map(x=>x.c));for(const[h,de]of liens)if(!vus.has(h)){const q=await fetch(h,{method:'HEAD',cache:'no-store'});if(!q.ok){const x=P.find(y=>y.c===de);x.pb.push('Lien cassé vers '+h)}}
+    P.sort((a,b)=>b.pb.length-a.pb.length||a.c.localeCompare(b.c));SEO.r=P;SEO.adr=L.length;SEO.le=Date.now();
+  }catch(e){SEO.err=e.message||'Le contrôle n\'a pas pu se faire.'}
+  SEO.on=false;if(seoVu())drawAdmin()}
+function seoUI(){
+  const lien=(u,t,x)=>`<a class="row" href="${u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div><b>${t} ↗</b><br><span class="note">${x}</span></div></a>`,R=SEO.r,mal=R?R.filter(x=>x.pb.length):[],ligne=x=>`<div class="row" style="display:block;overflow-wrap:anywhere">${x.pb.length?x.pb.map(y=>`<span class="badge wait" style="margin:0 6px 6px 0">${esc(y)}</span>`).join('')+'<br>':''}<a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:inherit"><b>${esc(x.t||x.c)}</b></a><br><span class="note">${esc(x.u)}</span>${x.d?`<br>${esc(x.d)}`:''}</div>`;
+  return`<div class="cand" style="margin-bottom:22px"><h3 style="font-size:22px;margin:0">Contrôler mes pages</h3><p style="margin:0">Le contrôle ouvre chaque page du plan du site et vérifie ce que Google regarde : titre, description, adresse, liens cassés, pages cachées.</p>
+  ${SEO.on?`<p role="status" style="margin:0"><b id="seoN">${SEO.n} pages lues sur ${SEO.t||'…'}</b></p>`:`<button class="btn" type="button" id="seoGo" style="justify-self:start">${R?'Refaire le contrôle':'Lancer le contrôle'}</button>`}${SEO.err?`<p style="margin:0;background:#ffe1da;color:#7a1b0c;border-radius:16px;padding:14px 16px">${esc(SEO.err)}</p>`:''}</div>
+  ${R?`<div class="kpis"><div><b>${R.length}</b><span>pages contrôlées</span></div><div><b>${R.length-mal.length}</b><span>sans problème</span></div><div><b>${mal.length}</b><span>à corriger</span></div><div><b>${R.filter(x=>x.cache).length}</b><span>cachées à Google</span></div></div>
+  <p class="note">Contrôle fait à ${new Date(SEO.le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}. Le plan du site contient ${SEO.adr} adresses, avec l'accueil dans chaque langue.</p>
+  ${mal.length?`<h3>À corriger</h3><div class="rows">${mal.slice(0,60).map(ligne).join('')}</div>`:'<p style="background:#dff5ec;color:#0b4d34;border-radius:20px;padding:18px 20px"><b>✓ Aucun problème trouvé.</b></p>'}
+  <details style="margin:18px 0 26px"><summary style="cursor:pointer;min-height:44px;font-weight:600">Voir toutes les pages, comme dans Google</summary><div class="rows" style="margin-top:10px">${R.filter(x=>!x.pb.length).map(ligne).join('')}</div></details>`:''}
+  <h3>Google Search Console</h3><p>Les chiffres de Google : recherches, clics, position. Ils s'ouvrent avec le compte Google qui a validé le site.</p>
+  <div class="rows">${lien(GSC+'/performance/search-analytics'+GID,'Recherches, clics et position','Les mots tapés par les visiteurs et votre place dans Google.')}${lien(GSC+'/index'+GID,'Pages indexées','Les pages que Google affiche, et celles qu\'il laisse de côté.')}${lien(GSC+'/sitemaps'+GID,'Plan du site','Vérifier que Google lit bien la liste des pages.')}</div>
+  <h3 style="margin-top:26px">Autres contrôles gratuits</h3><div class="rows">${lien('https://www.google.com/search?q=site%3Atalk-international.com','Mes pages dans Google','La liste des pages déjà visibles dans les résultats.')}${lien('https://pagespeed.web.dev/analysis?url=https%3A%2F%2Ftalk-international.com%2F','Vitesse du site','Le test de vitesse de Google, sur téléphone et ordinateur.')}${lien('https://search.google.com/test/rich-results?url=https%3A%2F%2Ftalk-international.com%2Fcours%2Farabe%2F','Informations lues par Google','Le test de Google sur une page de langue.')}</div>`}
+document.addEventListener('click',e=>{if(e.target.id==='seoGo')seoLance()});
 // ===== Administration : collaborateurs =====
 // Un collaborateur fait tout, sauf voir le chiffre d'affaires, changer la commission et gérer les collaborateurs. La base l'impose aussi (sql/collaborateurs.sql).
 async function loadEquipe(){

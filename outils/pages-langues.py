@@ -143,7 +143,7 @@ def tete(z,titre,desc,n,ld):
 <header><div class="w">"""
 def pied(z,n=None):
     t=TX[z];q='' if z=='fr' else '?lang='+z
-    return f"""<footer><div class="w"><a href="/{q}">Talk International</a>, {t['pied']} · <a href="{adr(z)}">{t['toutes']}</a> · <a href="/{q}#contact">{t['cont']}</a> · <a href="/#mentions-legales">{t['ment']}</a><br>{' · '.join(f'<a href="{adr(y,n)}" lang="{y}" hreflang="{y}">{TX[y]["nom"]}</a>' for y in TX if y!=z)}</div></footer>
+    return f"""<footer><div class="w"><a href="/{q}">Talk International</a>, {t['pied']} · <a href="{adr(z)}">{t['toutes']}</a> · <a href="/{q}#contact">{t['cont']}</a> · <a href="https://wa.me/33743841687" target="_blank" rel="noopener">WhatsApp</a> · <a href="/#mentions-legales">{t['ment']}</a><br>{' · '.join(f'<a href="{adr(y,n)}" lang="{y}" hreflang="{y}">{TX[y]["nom"]}</a>' for y in TX if y!=z)}</div></footer>
 </body>
 </html>
 """
