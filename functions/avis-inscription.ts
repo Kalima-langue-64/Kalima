@@ -1,5 +1,5 @@
 // Talk International : fonction « avis-inscription » (Supabase Edge Function)
-// Prévient l'administrateur par e-mail : nouvel élève, nouveau prof, nouvelle école, dossier de prof à valider. Un seul e-mail par passage, même pour plusieurs inscriptions.
+// Prévient l'équipe par e-mail, à l'adresse de contact du site (MAIL_FROM) : nouvel élève, nouveau prof, nouvelle école, dossier de prof à valider. Un seul e-mail par passage, même pour plusieurs inscriptions.
 // Appelée chaque minute par la tâche planifiée « talk-avis-inscription » (sql/avis-inscription.sql). Elle ne reçoit et ne renvoie aucune donnée personnelle.
 // Utilise les secrets déjà en place : BREVO_API_KEY, MAIL_FROM et SITE_URL (facultatif).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -18,10 +18,9 @@ Deno.serve(async () => {
   // la base réserve les lignes en les donnant : deux passages en même temps ne peuvent pas prévenir deux fois
   const { data, error } = await db.rpc("inscriptions_a_annoncer");
   if (error) return json({ erreur: "lecture" }, 500);
-  const L = (data?.lignes ?? []) as Ligne[], A = (data?.admins ?? []) as string[];
+  const L = (data?.lignes ?? []) as Ligne[];
   if (!L.length) return json({ envoyes: 0, erreurs: 0 });
   try {
-    if (!A.length) throw new Error("aucun administrateur");
     const heure = (x: string) => new Date(x).toLocaleString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
     const sujet = L.length === 1 ? `${TITRE[L[0].genre]} : ${L[0].nom}` : `${L.length} nouveautés sur Talk International`;
     const lien = SITE + "#admin", valider = L.some((x) => x.genre === "dossier");
@@ -31,7 +30,7 @@ Deno.serve(async () => {
     const rep = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": BREVO, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ sender: { name: "Talk International", email: MAIL_FROM }, to: A.map((email) => ({ email })), subject: sujet, htmlContent: html, textContent: texte }),
+      body: JSON.stringify({ sender: { name: "Talk International", email: MAIL_FROM }, to: [{ email: MAIL_FROM }], subject: sujet, htmlContent: html, textContent: texte }),
     });
     if (!rep.ok) throw new Error("Brevo " + rep.status);
     return json({ envoyes: L.length, erreurs: 0 });
