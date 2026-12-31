@@ -1956,7 +1956,7 @@ function essaiClient(role){
   const fichier=async p=>F.get(p)||fiche(p);
   return{auth:{getSession:async()=>ok({session:ouvert()?session:null}),getUser:async()=>ok({user:ouvert()?moi:null}),refreshSession:async()=>ok({session}),onAuthStateChange:()=>ok({subscription:{unsubscribe(){}}}),
       signOut:async()=>ok(),signUp:async a=>{if(!neuf)return non;const b=lire(),d=a.options.data;if((b.comptes||{})[uid])return err('Un compte existe déjà avec cet e-mail. Connectez-vous.');(b.comptes=b.comptes||{})[uid]={ok:false,email:a.email};b.profiles.push({id:uid,role:d.role,prenom:d.prenom,nom:d.nom||'',telephone:d.telephone||'',pays:d.pays||''});ecrire(b);return ok({user:moi,session:null})},
-      signInWithPassword:async()=>!neuf?non:!compte()?err('E-mail ou mot de passe incorrect.'):!compte().ok?err('Confirmez d\'abord votre adresse, avec le bouton jaune en bas de la page.'):ok({user:moi,session}),updateUser:async()=>non,resetPasswordForEmail:async()=>non,
+      signInWithPassword:async()=>!neuf?non:!compte()?err('E-mail ou mot de passe incorrect.'):!compte().ok?err('Confirmez d\'abord votre adresse, avec le bouton jaune en bas de la page.'):ok({user:moi,session}),updateUser:async()=>non,resetPasswordForEmail:async()=>non,resend:async()=>non,
       mfa:{getAuthenticatorAssuranceLevel:async()=>ok({currentLevel:'aal2',nextLevel:'aal2'}),listFactors:async()=>ok({totp:[],all:[]}),enroll:async()=>non,unenroll:async()=>non,challengeAndVerify:async()=>non}},
     from,rpc:async(n,a)=>lance(RPC,n,a),functions:{invoke:async(n,{body}={})=>lance(PAIE,body.action,body)},
     storage:{from:b=>({upload:async(p,x)=>{F.set(p,x);if(x.size<4e5&&/^image\//.test(x.type)){const u=await new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.readAsDataURL(x)}),z=lire();(z.images=z.images||{})[p]=u;try{ecrire(z)}catch(e){}}return ok({path:p})},remove:async()=>ok([]),download:async p=>ok(await fichier(p)),createSignedUrl:async p=>ok({signedUrl:URL.createObjectURL(await fichier(p))}),
@@ -2042,6 +2042,7 @@ async function jetonRobot(){
 }
 if(sb&&sb.auth){
   ['signUp','signInWithPassword'].forEach(n=>{const f=sb.auth[n]&&sb.auth[n].bind(sb.auth);if(f)sb.auth[n]=async a=>{const t=await jetonRobot();return f(t?Object.assign({},a,{options:Object.assign({},a.options,{captchaToken:t})}):a)}});
+  const g=sb.auth.resend&&sb.auth.resend.bind(sb.auth);if(g)sb.auth.resend=async a=>{const t=await jetonRobot();return g(t?Object.assign({},a,{options:Object.assign({},a.options,{captchaToken:t})}):a)};
   const f=sb.auth.resetPasswordForEmail&&sb.auth.resetPasswordForEmail.bind(sb.auth);if(f)sb.auth.resetPasswordForEmail=async(m,o)=>{const t=await jetonRobot();return f(m,t?Object.assign({},o,{captchaToken:t}):o)};
 }
 const pubUrl=p=>p?sb.storage.from('medias').getPublicUrl(p).data.publicUrl:'';
@@ -2067,7 +2068,12 @@ async function loadTeachers(){
 function panne(){if(!ONLINE)return;base.length=extra.length=0;ETAT='Impossible de charger les profs pour le moment. Vérifiez votre connexion, puis rechargez la page.';render()}
 document.addEventListener('submit',e=>{if(!ONLINE||LIVE||!['aForm','apply','admLogin'].includes(e.target.id))return;e.preventDefault();e.stopImmediatePropagation();liveErr(e.target,'Connexion à Talk International impossible pour le moment. Rechargez la page dans quelques minutes.')},true);
 function liveErr(form,msg,ok){let p=form.querySelector('.liveMsg');if(!p){p=document.createElement('p');p.className='liveMsg full';p.setAttribute('role','alert');form.prepend(p)}p.style.cssText='margin:0;padding:10px 12px;border-radius:12px;'+(ok?'background:#dff5ec;color:#0b4d34':'background:#ffe1da;color:#7a1b0c');p.textContent=msg}
-const frErr=m=>/captcha/i.test(m)?'La vérification anti-robot a échoué. Rechargez la page, puis réessayez.':/Invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/already registered|already exists/i.test(m)?'Un compte existe déjà avec cet e-mail. Connectez-vous.':/Password should be/i.test(m)?'Le mot de passe doit faire au moins 8 caractères.':/Email not confirmed/i.test(m)?'Confirmez d\'abord votre e-mail avec le lien reçu.':/rate limit/i.test(m)?'Trop de tentatives, réessayez dans quelques minutes.':/Failed to fetch|NetworkError|Load failed/i.test(m)?'Connexion à la base impossible. Vérifiez votre connexion internet.':m;
+const frErr=m=>/captcha/i.test(m)?'La vérification anti-robot a échoué. Rechargez la page, puis réessayez.':/Invalid login/i.test(m)?'E-mail ou mot de passe incorrect.':/already registered|already exists/i.test(m)?'Un compte existe déjà avec cet e-mail. Connectez-vous.':/Password should be/i.test(m)?'Le mot de passe doit faire au moins 8 caractères.':/Email not confirmed/i.test(m)?'Confirmez d\'abord votre e-mail avec le lien reçu.':/rate limit|security purposes/i.test(m)?'Trop de tentatives, réessayez dans quelques minutes.':/Failed to fetch|NetworkError|Load failed/i.test(m)?'Connexion à la base impossible. Vérifiez votre connexion internet.':m;
+// adresse déjà utilisée : Supabase répond « compte créé » sans envoyer d'e-mail, avec une liste d'identités vide
+const dejaPris=d=>!!(d&&!d.session&&d.user&&Array.isArray(d.user.identities)&&!d.user.identities.length);
+// bouton « Renvoyer l'e-mail » sous le message de confirmation
+function renvoi(f,mail){const p=f.querySelector('.liveMsg');if(!p)return;const b=document.createElement('button');b.type='button';b.className='btn alt mini';b.style.cssText='display:block;margin-top:10px';b.textContent="Renvoyer l'e-mail";p.append(b);
+  b.onclick=async()=>{b.disabled=true;try{const {error}=await sb.auth.resend({type:'signup',email:mail});if(error)throw error;liveErr(f,'E-mail renvoyé. Regardez aussi dans les courriers indésirables.',true)}catch(x){liveErr(f,frErr(x.message||String(x)))}setTimeout(()=>{if(f.isConnected&&f.querySelector('.liveMsg'))renvoi(f,mail)},6e4)}}
 const ADM=r=>r==='admin'||r==='collaborateur';
 // rôle d'un compte qui veut entrer dans l'administration ; une personne invitée reçoit ici son accès, à sa première connexion
 async function roleEquipe(uid){const r=await roleOf(uid);if(r!=='eleve')return r;const {data,error}=await sb.rpc('rejoindre_equipe');if(error&&/déjà/.test(error.message))throw error;return data?'collaborateur':r}
@@ -2088,11 +2094,11 @@ document.addEventListener('submit',async e=>{
       location.hash=role==='prof'?'tableau-prof':'espace-eleve';
     }else{
       const {data,error}=await sb.auth.signUp({email:$('suMail').value.trim(),password:$('suPass').value,options:{data:{role:'eleve',prenom:$('suFirst').value.trim(),...(invLu()?{prof_invite:invLu()}:{})}}});
-      if(error)throw error;
-      if(!data.session){liveErr(f,'Compte créé. Ouvrez le lien reçu par e-mail pour confirmer votre adresse, puis connectez-vous.',true);btn.disabled=false;return}
+      if(error)throw error;if(dejaPris(data))throw new Error('already registered');
+      if(!data.session){liveErr(f,'Compte créé. Ouvrez le lien reçu par e-mail pour confirmer votre adresse, puis connectez-vous.',true);renvoi(f,$('suMail').value.trim());btn.disabled=false;return}
       location.hash='espace-eleve';
     }
-  }catch(err){liveErr(f,frErr(err.message||String(err)))}
+  }catch(err){liveErr(f,frErr(err.message||String(err)));if(tab==='in'&&/Email not confirmed/i.test(err.message))renvoi(f,$('liMail').value.trim())}
   btn.disabled=false;
 },true);
 // prof : inscription complète depuis « Devenir prof »
@@ -2113,7 +2119,8 @@ document.addEventListener('submit',async e=>{
     else if(profAttend===mailP)({data,error}=await sb.auth.signInWithPassword({email:mailP,password:passP}));
     else({data,error}=await sb.auth.signUp({email:mailP,password:passP,options:{data:{role:'prof',prenom:$('aName').value.trim(),nom:$('aLast').value.trim(),telephone:$('aTel').value.trim(),pays:$('aCountry').value.trim()}}}));
     if(error)throw error;
-    if(!data.session){profAttend=mailP;liveErr(f,'Une dernière étape : ouvrez l\'e-mail envoyé à '+mailP+' et cliquez sur le lien pour confirmer votre adresse. Gardez cette page ouverte, puis revenez ici et cliquez sur « '+BTN_CONF+' ». Rien n\'est perdu : votre formulaire reste rempli. Pensez à regarder dans les courriers indésirables.',true);f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent=profBtn();return}
+    if(dejaPris(data))throw new Error('Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez une autre adresse pour votre compte prof.');
+    if(!data.session){profAttend=mailP;liveErr(f,'Une dernière étape : ouvrez l\'e-mail envoyé à '+mailP+' et cliquez sur le lien pour confirmer votre adresse. Gardez cette page ouverte, puis revenez ici et cliquez sur « '+BTN_CONF+' ». Rien n\'est perdu : votre formulaire reste rempli. Pensez à regarder dans les courriers indésirables.',true);renvoi(f,mailP);f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent=profBtn();return}
     const uid=data.user.id,up=async(bucket,file,kind)=>{const path=uid+'/'+kind+'-'+Date.now()+'-'+clean(file.name);const {error:er}=await sb.storage.from(bucket).upload(path,file,{upsert:false});if(er)throw new Error('Envoi du fichier « '+file.name+' » impossible : '+er.message);return path};
     const ph=$('aPhoto').files[0],vi=getVideo();
     const photo_path=ph?await up('medias',ph,'photo'):null,video_path=vi?await up('medias',vi,'video'):null;
@@ -2128,7 +2135,7 @@ document.addEventListener('submit',async e=>{
     f.reset();verifCode();const mq=[!nomE&&!rows.some(x=>x.type==='kbis_rne')&&DOCT[0][1],!rows.some(x=>x.type==='identite')&&DOCT[1][1],!video_path&&'Vidéo de présentation'].filter(Boolean);
     $('aOk').innerHTML=(mq.length?'<b>Compte créé.</b> ':'<b>Compte créé et dossier envoyé.</b> ')+(nomE?'Vous êtes rattaché à '+esc(nomE)+'. ':'')+(mq.length?manqueHTML(mq)+'<a class="btn mini" href="#tableau-prof" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px">Ouvrir mon espace</a>':'Votre profil est en attente de validation par l\'équipe Talk International. Vous serez prévenu dès qu\'il sera en ligne.')+(names.length?'<br><br><b>Documents reçus :</b> '+names.map(esc).join(', '):'');
     $('aOk').hidden=false;$('aOk').scrollIntoView({block:'nearest'});
-  }catch(err){liveErr(f,frErr(err.message||String(err)))}
+  }catch(err){liveErr(f,frErr(err.message||String(err)));if(/Email not confirmed/i.test(err.message))renvoi(f,$('aMail').value.trim());f.scrollIntoView({block:'start'})}
   btn.disabled=false;btn.textContent=profBtn();
 },true);
 // ===== Double authentification : code à six chiffres d'une appli (Google Authenticator…) =====
@@ -2365,9 +2372,9 @@ document.addEventListener('submit',async e=>{
     await loadSession();if(SES&&SES.role==='ecole'){location.hash='espace-ecole';return}
     if(SES)throw new Error('Vous êtes connecté avec un autre compte. Déconnectez-vous, puis inscrivez votre école avec une autre adresse e-mail.');
     const mail=$('eMail').value.trim(),{data,error}=await sb.auth.signUp({email:mail,password:$('ePass').value,options:{data:{role:'ecole',prenom:$('eCont').value.trim(),telephone:$('eTel').value.trim()}}});
-    if(error)throw error;
+    if(error)throw error;if(dejaPris(data))throw new Error('already registered');
     if(data.session){await loadSession();location.hash='espace-ecole';return}
-    f.innerHTML=`<div class="full" id="ecoleOk" role="status" tabindex="-1"><h3 class="fh">Confirmez votre e-mail</h3><p>Nous avons envoyé un lien à <b>${esc(mail)}</b>. Ouvrez-le : le dossier de votre école s'affichera, prêt à remplir.</p><p class="note">Rien reçu ? Regardez dans les courriers indésirables. Si vous avez déjà un compte, <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">connectez-vous</a>.</p></div>`;$('ecoleOk').focus();
+    f.innerHTML=`<div class="full" id="ecoleOk" role="status" tabindex="-1"><h3 class="fh">Confirmez votre e-mail</h3><p>Nous avons envoyé un lien à <b>${esc(mail)}</b>. Ouvrez-le : le dossier de votre école s'affichera, prêt à remplir.</p><p class="note">Rien reçu ? Regardez dans les courriers indésirables. Si vous avez déjà un compte, <a href="#connexion-prof" style="color:#0f3d3e;font-weight:600">connectez-vous</a>.</p></div>`;liveErr(f,'Rien reçu ?',true);renvoi(f,mail);f.append(f.querySelector('.liveMsg'));$('ecoleOk').focus();
   }catch(err){liveErr(f,frErr(err.message||String(err)));f.scrollIntoView({block:'start'});btn.disabled=false;btn.textContent='Créer le compte de mon école'}
 });
 document.addEventListener('submit',async e=>{
