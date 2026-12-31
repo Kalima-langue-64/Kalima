@@ -67,6 +67,7 @@ li:nth-child(2) .bu{background:#d9e6e3}li:nth-child(3) .bu{background:#fbd9cf}
 .d .w{display:grid;grid-template-columns:1fr 1fr;gap:20px}.d .w>div{display:grid;gap:20px;align-content:space-between;border-radius:32px;background:var(--deep);color:#fff;padding:clamp(28px,4vw,56px)}.d .w>div+div{background:var(--card);color:var(--ink)}.d h2{font-size:clamp(30px,3.6vw,50px)}.d p{color:#cfe0dd;max-width:30em}.d .w>div+div p{color:var(--soft)}.d .btn{background:var(--sun);color:#10211f}.d .o{background:var(--cta);color:var(--ctaT)}
 .l{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 clamp(20px,3vw,40px)}.l a{display:inline-flex;align-items:center;min-height:50px;color:inherit;text-decoration:none;font-weight:500;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.015em}.l a:hover{color:light-dark(#b8330f,#ffd23f)}
 .k{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,46%),1fr));gap:20px}.k a{display:grid;gap:28px;align-content:space-between;background:var(--card);border-radius:28px;padding:24px;color:inherit;text-decoration:none;font-weight:500;font-size:19px;height:100%}.k span{font:600 72px/1.15 var(--f)}.k a:hover{background:var(--sun);color:#10211f}
+.wp{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);z-index:20;display:inline-grid;align-content:center;min-height:52px;padding:8px 22px;border-radius:26px;background:#ffd23f;color:#10211f;box-shadow:0 6px 24px rgba(0,0,0,.22);font:600 16px/1.25 Outfit,Inter,system-ui,sans-serif;text-decoration:none;text-align:right}.wp small{font-size:13px;font-weight:400}.wp:hover{background:#ffdc66}@media(max-width:600px){.wp small{display:none}.wp{padding:8px 20px}}
 .wa{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;border-radius:999px;background:#0f3d3e;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 6px 24px rgba(0,0,0,.22);font:500 16px Outfit,Inter,system-ui,sans-serif;text-decoration:none}.wa:hover{background:#1b5b5c}
 a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}footer{background:var(--card);color:var(--soft);padding-block:40px;font-size:15px;line-height:2}footer a{color:inherit;text-decoration:none}footer a:hover{text-decoration:underline}
 @media(max-width:800px){.v,.b ul,.c ol,.d .w{grid-template-columns:1fr}.g{aspect-ratio:16/10;font-size:130px}.bu{min-height:150px}nav .w{gap:0 18px}.logo{width:100%}}"""
@@ -116,6 +117,7 @@ for z in TX:
     for li in (R/f'outils/cours/{z}.txt').read_text(encoding='utf8').splitlines():
         n,sl,nom,intro,p1,p2,p3,but=li.split('|');D[z][n]=(sl,nom,nom,intro,[p1,p2,p3],but,EXAM.get(n,''))
     assert set(D[z])==set(L),(z,set(L)^set(D[z]))
+for z,x,y in (('fr','Vous enseignez une langue ?','Devenir prof'),('en','Do you teach a language?','Become a teacher'),('de','Du unterrichtest eine Sprache?','Lehrkraft werden'),('es','¿Enseñas un idioma?','Ser profesor'),('it','Insegni una lingua?','Diventa insegnante'),('pt','Ensina uma língua?','Ser professor'),('nl','Geef je les in een taal?','Docent worden')):TX[z].update(eng=x,dev=y)
 adr=lambda z,n=None:('/cours/' if z=='fr' else f'/{z}/')+(D[z][n][0]+'/' if n else '')
 def alt(n=None):
     """Les mêmes pages dans les autres langues, pour Google."""
@@ -145,6 +147,7 @@ def tete(z,titre,desc,n,ld):
 def pied(z,n=None):
     t=TX[z];q='' if z=='fr' else '?lang='+z
     return f"""<footer><div class="w"><a href="/{q}">Talk International</a>, {t['pied']} · <a href="{adr(z)}">{t['toutes']}</a> · <a href="/{q}#contact">{t['cont']}</a> · <a href="https://wa.me/33743841687" target="_blank" rel="noopener">WhatsApp</a> · <a href="/#mentions-legales">{t['ment']}</a><br>{' · '.join(f'<a href="{adr(y,n)}" lang="{y}" hreflang="{y}">{TX[y]["nom"]}</a>' for y in TX if y!=z)}</div></footer>
+<a class="wp" href="/{q}#devenir"><small>{e(t['eng'])}</small><span>{e(t['dev'])}</span></a>
 <a class="wa" href="https://wa.me/33743841687" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2a8 8 0 0 0-6.9 12L2 18l4.100-1.100A8 8 0 1 0 10 2z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg>WhatsApp</a>
 </body>
 </html>
