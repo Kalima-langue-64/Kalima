@@ -2,7 +2,7 @@
 """Pages « Cours de … en ligne », une par langue enseignée, avec le plan du site pour Google.
 Lancer depuis la racine du dépôt : python3 outils/pages-langues.py
 Tant que index.html est en maintenance (class="maint"), les pages demandent à Google de ne pas les afficher : relancer le script à l'ouverture."""
-import html, json, pathlib, re, unicodedata
+import html, json, pathlib, re, textwrap, unicodedata
 R=pathlib.Path(__file__).resolve().parent.parent
 SITE='https://talk-international.com'
 INDEX=(R/'index.html').read_text(encoding='utf8')
@@ -44,40 +44,40 @@ langs=re.findall(r"'([^']+)'",re.search(r'const LANGS=\[(.*?)\]',INDEX).group(1)
 assert set(langs)==set(L),set(langs)^set(L)
 LOGO=re.search(r'<a class="logo" href="#top">(<svg.*?</svg>)',INDEX).group(1)
 ICON=re.search(r'<link rel="icon"[^>]*>',INDEX).group(0)
-CSS=""":root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f20);--ink:light-dark(#10211f,#eef6f4);--soft:light-dark(#5a6b69,#a9bdba);--deep:#0f3d3e;--sun:#ffd23f;--coral:#ff6b4a;--mint:#7fd6c4;--card:light-dark(#f3f7f6,#132d2e);--line:light-dark(#dbe5e3,#24494a)}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(36px,5vw,58px);font-weight:800}h2{font-size:clamp(30px,4vw,44px);font-weight:700}h3{font-size:22px;font-weight:700}p{margin:0}
-.w{max-width:1240px;margin:0 auto}header,section,footer{padding-inline:max(5vw,16px)}section{padding-block:clamp(44px,6vw,84px)}
-header{background:var(--deep);color:#fff}nav{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:12px 0}nav a{color:#fff;text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
-.logo{font:800 26px Outfit,system-ui,sans-serif;gap:8px;margin-right:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:6px 24px;border-radius:999px;background:var(--sun);color:#0f3d3e;font-weight:700;text-decoration:none;justify-self:start}nav .btn{min-height:44px;padding:0 20px;color:#0f3d3e;font-weight:600}
-.h{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:20px 0 56px}.h>div{display:grid;gap:20px}.h p{color:#d6ebe8;max-width:34em;font-size:18px}.art{display:block;width:100%;height:auto}
-.v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,5vw,72px);align-items:center}
-.g{background:var(--mint);color:#0f3d3e;border-radius:28px;aspect-ratio:1;max-height:420px;width:100%;display:grid;place-items:center;font:800 clamp(130px,19vw,250px)/1 Outfit,system-ui,sans-serif;overflow:hidden}
-.p{list-style:none;margin:26px 0 0;padding:0}.p li{padding:18px 0;border-top:1px solid var(--line);font-size:19px}.but{margin-top:8px;padding-top:18px;border-top:1px solid var(--line);color:var(--soft)}
-.b{background:var(--card)}.b ul{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px}
-.b li{display:grid;grid-template-rows:1fr auto;gap:26px}.bu{position:relative;border-radius:24px;padding:28px 22px;min-height:150px;color:#0f3d3e;background:var(--sun);display:grid;align-content:center;gap:4px;font:700 clamp(26px,2.7vw,36px)/1.2 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}
-.bu::after{content:"";position:absolute;left:32px;bottom:-16px;border:solid transparent;border-width:17px 22px 0 0;border-top-color:var(--sun)}li:nth-child(2) .bu{background:var(--mint)}li:nth-child(2) .bu::after{border-top-color:var(--mint)}li:nth-child(3) .bu{background:var(--coral)}li:nth-child(3) .bu::after{border-top-color:var(--coral)}
+CSS=""":root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f20);--ink:light-dark(#10211f,#eef6f4);--soft:light-dark(#52625f,#a9bdba);--deep:#0f3d3e;--sun:#ffd23f;--coral:#f4512c;--card:light-dark(#f3f6f5,#132d2e);--line:light-dark(#d5dfdc,#2a5051);--cta:light-dark(#0f3d3e,#ffd23f);--ctaT:light-dark(#fff,#10211f);--f:Outfit,Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 var(--f);overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.05;letter-spacing:-.03em;margin:0;text-wrap:balance}h1{font-size:clamp(40px,6vw,80px);line-height:1.02;letter-spacing:-.035em}h2{font-size:clamp(34px,4.6vw,62px)}h3{font-size:27px;letter-spacing:-.02em}p{margin:0}
+.w{max-width:1180px;margin:0 auto}header,section,footer,nav{padding-inline:max(4vw,20px)}section{padding-block:clamp(56px,7.5vw,112px)}
+nav{border-bottom:1px solid var(--line)}nav .w{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:8px 0;font-size:16px}nav a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:6px}
+.logo{font:600 22px var(--f);letter-spacing:-.02em;gap:8px;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:54px;padding:6px 30px;border-radius:999px;background:var(--cta);color:var(--ctaT);font-weight:500;text-decoration:none;justify-self:start}.btn:hover{opacity:.88}nav .btn{min-height:44px;padding:0 20px;color:var(--ctaT)}
+.h{display:grid;justify-items:center;text-align:center;gap:22px;padding-top:clamp(44px,6vw,88px)}.h p{color:var(--soft);max-width:32em;font-size:clamp(19px,1.7vw,23px);line-height:1.4}.h .btn{justify-self:center}.art{display:block;width:100%;max-width:760px;height:auto;margin-top:20px}
+.v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.g{background:light-dark(#d9e6e3,#1b5b5c);color:light-dark(#0f3d3e,#fff);border-radius:32px;aspect-ratio:4/5;max-height:560px;width:100%;display:grid;place-items:center;font:600 clamp(130px,19vw,260px)/1 var(--f);overflow:hidden}
+.p{list-style:none;margin:32px 0 0;padding:0}.p li{padding:20px 0;border-top:1px solid var(--line);font-size:20px}.but{padding-top:20px;border-top:1px solid var(--line);color:var(--soft)}
+.b{background:var(--card)}.b ul{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.b li{display:grid;grid-template-rows:1fr auto;gap:18px}.bu{border-radius:28px;padding:32px 28px;min-height:230px;color:#10211f;background:var(--sun);display:grid;align-content:center;gap:8px;font:600 clamp(28px,3vw,42px)/1.12 var(--f);letter-spacing:-.025em;overflow-wrap:anywhere}
+li:nth-child(2) .bu{background:#d9e6e3}li:nth-child(3) .bu{background:#fbd9cf}
 .bu [dir=rtl]{text-align:left}.g[lang=ar]{padding-bottom:.32em}
-.bu small{font:500 17px/1.4 Inter,system-ui,sans-serif}.sens{padding-left:32px;font-size:18px}
-.c{background:var(--sun);color:#0f3d3e}.c ol{list-style:none;counter-reset:n;margin:32px 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.c li{counter-increment:n;background:#fff;color:#10211f;border-radius:20px;padding:24px}.c li::before{content:counter(n);display:block;font:800 44px/1 Outfit,system-ui,sans-serif;color:#0f3d3e;margin-bottom:14px}.c h3{margin-bottom:8px}
-.x p{margin-top:14px;font-size:19px;max-width:44em}
-.d{background:var(--deep);color:#fff}.d .w{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,6vw,88px)}.d .w>div{display:grid;gap:16px;align-content:start}.d h2{font-size:clamp(28px,3.2vw,38px)}.d p{color:#d6ebe8;max-width:32em}.d .o{background:none;color:#fff;border:2px solid #fff}
-.l{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,31%),1fr));gap:8px}.l a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;font-weight:600;font-size:clamp(13px,3.6vw,16px)}.l a:hover{border-color:currentColor}
-.k{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,46%),1fr));gap:14px}.k a{display:grid;gap:14px;background:var(--card);border-radius:20px;padding:20px;color:inherit;text-decoration:none;font-weight:600;font-size:18px;height:100%}.k span{font:800 64px/1.15 Outfit,system-ui,sans-serif;color:light-dark(#0f3d3e,#7fd6c4)}.k a:hover{background:var(--sun);color:#0f3d3e}.k a:hover span{color:inherit}
-a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}footer{background:#0a2c2d;color:#a9c7c2;padding-block:28px;font-size:15px}footer a{color:#e6f1ef}
-@media(max-width:800px){.h{grid-template-columns:1fr;gap:12px;padding-bottom:40px}.art{order:-1;max-width:400px}.v,.b ul,.c ol,.d .w{grid-template-columns:1fr}.g{aspect-ratio:16/9;font-size:130px}.b ul{gap:32px}.bu{min-height:0}.logo{font-size:22px}.h .btn{justify-self:stretch}}"""
+.bu small{font:400 18px/1.4 var(--f);letter-spacing:0}.sens{padding-left:4px;color:var(--soft)}
+.c ol{list-style:none;counter-reset:n;margin:48px 0 32px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.c li{counter-increment:n;border-top:2px solid var(--ink);padding-top:22px}.c h3::before{content:counter(n) ". "}.c h3{margin-bottom:12px}.c p{color:var(--soft)}
+.x p{margin-top:20px;font-size:clamp(19px,1.7vw,23px);line-height:1.45;max-width:38em;color:var(--soft)}
+.d .w{display:grid;grid-template-columns:1fr 1fr;gap:20px}.d .w>div{display:grid;gap:20px;align-content:space-between;border-radius:32px;background:var(--deep);color:#fff;padding:clamp(28px,4vw,56px)}.d .w>div+div{background:var(--card);color:var(--ink)}.d h2{font-size:clamp(30px,3.6vw,50px)}.d p{color:#cfe0dd;max-width:30em}.d .w>div+div p{color:var(--soft)}.d .btn{background:var(--sun);color:#10211f}.d .o{background:var(--cta);color:var(--ctaT)}
+.l{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 clamp(20px,3vw,40px)}.l a{display:inline-flex;align-items:center;min-height:50px;color:inherit;text-decoration:none;font-weight:500;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.015em}.l a:hover{color:light-dark(#b8330f,#ffd23f)}
+.k{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,46%),1fr));gap:20px}.k a{display:grid;gap:28px;align-content:space-between;background:var(--card);border-radius:28px;padding:24px;color:inherit;text-decoration:none;font-weight:500;font-size:19px;height:100%}.k span{font:600 72px/1.15 var(--f)}.k a:hover{background:var(--sun);color:#10211f}
+a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}footer{background:var(--card);color:var(--soft);padding-block:40px;font-size:15px;line-height:2}footer a{color:inherit;text-decoration:none}footer a:hover{text-decoration:underline}
+@media(max-width:800px){.v,.b ul,.c ol,.d .w{grid-template-columns:1fr}.g{aspect-ratio:16/10;font-size:130px}.bu{min-height:150px}nav .w{gap:0 18px}.logo{width:100%}}"""
 # Une lettre ou un son propre à chaque langue, affiché en grand
 G={'Anglais':'th','Arabe':'ع','Espagnol':'ñ','Français':'ç','Allemand':'ß','Italien':'gli','Japonais':'あ','Bulgare':'Ж','Chinois':'你','Croate':'đ','Danois':'ø','Estonien':'õ','Finnois':'ä','Grec':'Ω','Hongrois':'ő','Irlandais':'bh','Letton':'ķ','Lituanien':'ė','Maltais':'ħ','Néerlandais':'ij','Norvégien':'å','Polonais':'ł','Portugais':'ã','Roumain':'ț','Slovaque':'ľ','Slovène':'č','Suédois':'sj','Tchèque':'ř'}
 assert set(G)==set(L)
-def bulle(x,y,t,fond,lang,sens=1,taille=27):
-    """Bulle du dessin d'en-tête, large comme son texte ; x = milieu."""
-    large=sum(1.75 if ord(c)>0x2e80 else 1 for c in t)
-    while large*taille*.6+44>270: taille-=1
-    l=max(110,large*taille*.6+44);x=min(max(x,l/2+4),516-l/2);g=x-l/2;q=x-l/2+34 if sens>0 else x+l/2-34
-    return f'<rect x="{g:.0f}" y="{y}" width="{l:.0f}" height="66" rx="18" fill="{fond}"/><path d="M{q:.0f} {y+60}v26l{22*sens} -26z" fill="{fond}"/><text x="{x:.0f}" y="{y+43}" font-size="{taille}" text-anchor="middle" fill="#0f3d3e" lang="{lang}">{e(t)}</text>'
-def dessin(bulles):
-    return f'''<svg class="art" viewBox="0 0 520 440" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b5a5b"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient></defs><circle cx="260" cy="230" r="200" fill="url(#g)"/><ellipse cx="260" cy="410" rx="170" ry="14" fill="#0a2c2d"/><rect x="150" y="210" width="220" height="140" rx="12" fill="#e9f1ef"/><rect x="162" y="222" width="196" height="116" rx="6" fill="#173f40"/><circle cx="260" cy="268" r="26" fill="#ffd23f"/><rect x="226" y="298" width="68" height="40" rx="20" fill="#ffd23f"/><circle cx="252" cy="264" r="3" fill="#0f3d3e"/><circle cx="268" cy="264" r="3" fill="#0f3d3e"/><path d="M252 276q8 7 16 0" stroke="#0f3d3e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 350h280l-16 22H136z" fill="#cfdcda"/><path d="M120 350h280v6H120z" fill="#fff"/><g font-family="Outfit,system-ui,sans-serif" font-weight="700">{bulles}</g></svg>'''
+def dessin(a,b):
+    """Les deux bulles du logo : a et b = (texte, code de langue). Le texte est coupé en lignes et réduit pour tenir dans sa bulle."""
+    def mots(t,code,x,y,larg,maxi,coul):
+        n=13 if len(t)<=26 else 16
+        lignes=[t] if ord(t[0])>0x2e80 else textwrap.wrap(t,n,break_long_words=False)
+        l=max(sum(1.75 if ord(c)>0x2e80 else 1 for c in z) for z in lignes);s=min(maxi,larg/(l*.56),36/len(lignes));h=y-(len(lignes)-1)*s*.56+s*.34
+        return ''.join(f'<text x="{x}" y="{h+k*s*1.12:.1f}" font-size="{s:.1f}" fill="{coul}" lang="{code}">{e(z)}</text>' for k,z in enumerate(lignes))
+    return f'''<svg class="art" viewBox="0 0 162 102" aria-hidden="true"><g text-anchor="middle" font-family="Outfit,Inter,system-ui,sans-serif" font-weight="600"><path transform="translate(20 -22) scale(1.25)" d="M78 34a30 30 0 0 1 24.500 47.300c.4 6 2.500 11 6.500 15.200-7 .4-13.500-1.400-18.500-5A30 30 0 1 1 78 34z" fill="#f4512c"/>{mots(b[0],b[1],120,58,56,12,'#10211f')}<path d="M48 4a42 42 0 1 1-17.500 80.200C24 88.500 15 91 6 90c5-5.300 7.800-11 8.300-17.500A42 42 0 0 1 48 4z" fill="#ffd23f"/>{mots(a[0],a[1],48,46,70,16,'#0f3d3e')}</g></svg>'''
 def tete(titre,desc,url,ld):
     return f'''<!DOCTYPE html>
 <html lang="fr">
@@ -91,12 +91,13 @@ def tete(titre,desc,url,ld):
 <meta property="og:title" content="{e(titre)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
 {ICON}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
 <style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
 </head>
 <body>
-<header><div class="w"><nav aria-label="Menu"><a class="logo" href="/">{LOGO}<span style="color:#ff6b4a">Talk International</span></a><a href="/#profs">Trouver un prof</a><a href="/#comment">Comment ça marche</a><a class="btn" href="/#connexion-eleve">Connexion</a></nav>'''
+<nav aria-label="Menu"><div class="w"><a class="logo" href="/">{LOGO}<span>Talk International</span></a><a href="/#profs">Trouver un prof</a><a href="/#langues">Nos langues</a><a href="/#comment">Comment ça marche</a><a class="btn" href="/#connexion-eleve">Connexion</a></div></nav>
+<header><div class="w">'''
 def pied(): return '''<footer><div class="w"><a href="/">Talk International</a>, cours de langues en ligne · <a href="/cours/">Toutes les langues</a> · <a href="/#contact">Contact</a> · <a href="/#mentions-legales">Mentions légales</a></div></footer>
 </body>
 </html>
@@ -106,12 +107,12 @@ urls=[SITE+'/',SITE+'/cours/']
 for n in langs:
     de,la,en,code,intro,points,phrases,exam,qui=L[n];s=slug(n);u=f'{SITE}/cours/{s}/';urls.append(u);rtl=' dir="rtl"' if code=='ar' else ''
     lignes=''.join(f'<li><div class="bu"><span lang="{code}"{rtl}>{e(a)}</span>{f"<small>{e(b)}</small>" if b else ""}</div><p class="sens"{" lang=en" if code=="fr" else ""}>{e(c)}</p></li>' for a,b,c in phrases)
-    p1,p2=phrases[0],min(phrases[1:],key=lambda x:len(x[0]))
-    haut=dessin(bulle(145,62,p1[0],'#ffd23f',code)+bulle(395,24,p1[2],'#ff6b4a','en' if code=='fr' else 'fr',-1)+bulle(385,130,p2[0],'#ffffff',code,-1))
+    p1=phrases[0]
+    haut=dessin((p1[0],code),(p1[2],'en' if code=='fr' else 'fr'))
     autres=''.join(f'<li><a href="/cours/{slug(x)}/">{e(x)}</a></li>' for x in langs if x!=n)
     d=f"Cours particuliers {de} en visio, avec un prof choisi par vous. Échange découverte de 30 minutes gratuit, puis cours de 30 ou 50 minutes."
     p=tete(f"Cours {de} en ligne avec un prof | Talk International",d,u,fil(('Accueil',SITE+'/'),('Cours par langue',SITE+'/cours/'),(f'Cours {de}',u)))+f'''
-<div class="h"><div><h1>Cours {e(de)} en ligne, avec un prof</h1><p>{e(intro)}</p><a class="btn" href="/?langue={e(n)}#profs">Voir les profs {e(de)}</a></div>{haut}</div></div></header>
+<div class="h"><h1>Cours {e(de)} en ligne, avec un prof</h1><p>{e(intro)}</p><a class="btn" href="/?langue={e(n)}#profs">Voir les profs {e(de)}</a>{haut}</div></div></header>
 <main>
 <section><div class="w v"><div class="g" lang="{code}" aria-hidden="true">{G[n]}</div><div><h2>Ce que vous travaillez avec votre prof</h2><ul class="p">{''.join(f'<li>{e(x)}</li>' for x in points)}</ul><p class="but">Vous fixez le but avec lui : {e(qui)}.</p></div></div></section>
 <section class="b"><div class="w"><h2>Trois phrases pour commencer</h2><ul>{lignes}</ul></div></section>
@@ -124,7 +125,7 @@ for n in langs:
     f=R/'cours'/s/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(p,encoding='utf8')
 u=SITE+'/cours/'
 (R/'cours/index.html').write_text(tete(f"Cours de langues en ligne : {len(langs)} langues | Talk International",f"{len(langs)} langues à apprendre en visio avec un prof particulier : anglais, arabe, espagnol, allemand, italien, japonais et bien d'autres.",u,fil(('Accueil',SITE+'/'),('Cours par langue',u)))+f'''
-<div class="h"><div><h1>Quelle langue voulez-vous apprendre ?</h1><p>{len(langs)} langues, en cours particulier et en visio. Le premier échange avec un prof est gratuit.</p><a class="btn" href="/#profs">Voir tous les profs</a></div>{dessin(bulle(130,70,'مرحبا','#ffd23f','ar')+bulle(390,24,'Buongiorno','#ff6b4a','it',-1)+bulle(395,130,'¿Cómo estás?','#ffffff','es',-1))}</div></div></header>
+<div class="h"><h1>Quelle langue voulez-vous apprendre ?</h1><p>{len(langs)} langues, en cours particulier et en visio. Le premier échange avec un prof est gratuit.</p><a class="btn" href="/#profs">Voir tous les profs</a>{dessin(('مرحبا','ar'),('Buongiorno','it'))}</div></div></header>
 <main><section><div class="w"><h2>Toutes les langues</h2><ul class="k">{''.join(f'<li><a href="/cours/{slug(x)}/"><span lang="{L[x][3]}" aria-hidden="true">{G[x]}</span>Cours {e(L[x][0])}</a></li>' for x in langs)}</ul></div></section></main>
 '''+pied(),encoding='utf8')
 (R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{x}</loc></url>\n' for x in urls)+'</urlset>\n',encoding='utf8')
