@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Pages « Cours de … en ligne », une par langue enseignée, avec le plan du site pour Google.
+"""Pages « Cours de … en ligne », une par langue enseignée, en français, anglais, allemand, espagnol, italien, portugais et néerlandais, avec le plan du site pour Google.
+Les textes des langues étrangères sont dans outils/cours/xx.txt.
 Lancer depuis la racine du dépôt : python3 outils/pages-langues.py
 Tant que index.html est en maintenance (class="maint"), les pages demandent à Google de ne pas les afficher : relancer le script à l'ouverture."""
 import html, json, pathlib, re, textwrap, unicodedata
@@ -78,9 +79,49 @@ def dessin(a,b):
         l=max(sum(1.75 if ord(c)>0x2e80 else 1 for c in z) for z in lignes);s=min(maxi,larg/(l*.56),36/len(lignes));h=y-(len(lignes)-1)*s*.56+s*.34
         return ''.join(f'<text x="{x}" y="{h+k*s*1.12:.1f}" font-size="{s:.1f}" fill="{coul}" lang="{code}">{e(z)}</text>' for k,z in enumerate(lignes))
     return f'''<svg class="art" viewBox="0 0 162 102" aria-hidden="true"><g text-anchor="middle" font-family="Outfit,Inter,system-ui,sans-serif" font-weight="600"><path transform="translate(20 -22) scale(1.25)" d="M78 34a30 30 0 0 1 24.500 47.300c.4 6 2.500 11 6.500 15.200-7 .4-13.500-1.400-18.500-5A30 30 0 1 1 78 34z" fill="#f4512c"/>{mots(b[0],b[1],120,58,56,12,'#10211f')}<path d="M48 4a42 42 0 1 1-17.500 80.200C24 88.500 15 91 6 90c5-5.300 7.800-11 8.300-17.500A42 42 0 0 1 48 4z" fill="#ffd23f"/>{mots(a[0],a[1],48,46,70,16,'#0f3d3e')}</g></svg>'''
-def tete(titre,desc,url,ld):
-    return f'''<!DOCTYPE html>
-<html lang="fr">
+# ===== Textes des pages, par langue du lecteur. {n} = « d'arabe » en français, « Arabic » en anglais… ; {la} = « l'arabe »
+TX={
+'fr':dict(nom='Français',menu=['Trouver un prof','Nos langues','Comment ça marche','Connexion','Menu'],titre='Cours {n} en ligne avec un prof',h1='Cours {n} en ligne, avec un prof',desc="Cours particuliers {n} en visio, avec un prof choisi par vous. Échange découverte de 30 minutes gratuit, puis cours de 30 ou 50 minutes.",voir='Voir les profs {n}',trav='Ce que vous travaillez avec votre prof',but='Vous fixez le but avec lui : {q}.',phr='Trois phrases pour commencer',com='Comment se passe un cours',pas=[('Choisissez un prof','Comparez les prix, les horaires et les vidéos de présentation.'),('Faites connaissance','Le premier échange dure 30 minutes et il est gratuit. Vous pouvez en faire avec trois profs différents.'),('Réservez vos cours','Prenez un cours de 30 ou 50 minutes, ou un forfait. Tout se passe en visio, sur le site.')],prix="Chaque prof fixe son prix. Vous pouvez annuler un cours jusqu'à 12 heures avant.",ex='Préparer un examen {n}',ext="À connaître : {x}. Dites la date de l'épreuve à votre prof dès l'échange découverte, pour qu'il prépare un programme.",ens='Vous enseignez {la} ?',enst='Donnez vos cours en visio, au prix et aux horaires que vous choisissez. Les élèves réservent et paient en ligne.',ensb='Devenir prof {n}',eco='Vous dirigez une école ?',ecot='Présentez tous vos profs {n} aux élèves du site, et suivez leurs cours depuis un seul compte.',ecob='Inscrire mon école',autres='Les autres langues',acc='Accueil',liste='Cours par langue',cours='Cours {n}',ltitre='Cours de langues en ligne : {k} langues',lh1='Quelle langue voulez-vous apprendre ?',ldesc="{k} langues à apprendre en visio avec un prof particulier : anglais, arabe, espagnol, allemand, italien, japonais et bien d'autres.",lp='{k} langues, en cours particulier et en visio. Le premier échange avec un prof est gratuit.',lvoir='Voir tous les profs',toutes='Toutes les langues',pied='cours de langues en ligne',ment='Mentions légales',cont='Contact'),
+'en':dict(nom='English',menu=['Find a teacher','Our languages','How it works','Log in','Menu'],titre='Online {n} lessons with a teacher',h1='Online {n} lessons with a teacher',desc='One-to-one {n} lessons by video with a teacher you choose. Free 30-minute intro call, then lessons of 30 or 50 minutes.',voir='See {n} teachers',trav='What you will work on',but='You set the goal together: {q}.',phr='Three phrases to start with',com='How lessons work',pas=[('Choose a teacher','Compare prices, times and intro videos.'),('Get to know each other','The first call lasts 30 minutes and is free. You can have one with three different teachers.'),('Book your lessons','Take a 30- or 50-minute lesson, or a package. Everything happens by video, on the site.')],prix='Each teacher sets their own price. You can cancel a lesson up to 12 hours before it starts.',ex='Preparing for a {n} exam',ext='Worth knowing: {x}. Tell your teacher the exam date in the intro call, so they can plan your programme.',ens='Do you teach {n}?',enst='Teach by video, at the price and times you choose. Students book and pay online.',ensb='Teach {n} online',eco='Do you run a school?',ecot='Introduce all your {n} teachers to students on the site, and follow their lessons from one account.',ecob='Register my school',autres='Other languages',acc='Home',liste='Courses by language',cours='{n} lessons',ltitre='Online language lessons: {k} languages',lh1='Which language do you want to learn?',ldesc='Learn {k} languages by video with a private teacher: English, Arabic, Spanish, German, Italian, Japanese and many more.',lp='{k} languages, one to one and by video. The first call with a teacher is free.',lvoir='See all teachers',toutes='All languages',pied='online language lessons',ment='Legal notice',cont='Contact'),
+'de':dict(nom='Deutsch',menu=['Lehrkraft finden','Unsere Sprachen','So funktioniert es','Anmelden','Menü'],titre='{n} online lernen im Einzelunterricht',h1='{n} online lernen, im Einzelunterricht',desc='Einzelunterricht in {n} per Video, mit einer Lehrkraft deiner Wahl. 30 Minuten Kennenlernen gratis, danach Stunden zu 30 oder 50 Minuten.',voir='Lehrkräfte für {n} ansehen',trav='Daran arbeitest du im Unterricht',but='Das Ziel legt ihr gemeinsam fest: {q}.',phr='Drei Sätze für den Anfang',com='So läuft der Unterricht ab',pas=[('Wähle eine Lehrkraft','Vergleiche Preise, Zeiten und Vorstellungsvideos.'),('Lernt euch kennen','Das erste Gespräch dauert 30 Minuten und ist kostenlos. Du kannst es mit drei verschiedenen Lehrkräften führen.'),('Buche deine Stunden','Nimm eine Stunde zu 30 oder 50 Minuten oder ein Paket. Alles läuft per Video auf der Website.')],prix='Jede Lehrkraft legt ihren Preis selbst fest. Du kannst eine Stunde bis 12 Stunden vorher absagen.',ex='Prüfungsvorbereitung in {n}',ext='Gut zu wissen: {x}. Nenne den Prüfungstermin gleich im Kennenlerngespräch, damit ein Programm für dich entsteht.',ens='Du unterrichtest {n}?',enst='Unterrichte per Video, zu deinem Preis und zu deinen Zeiten. Schüler buchen und bezahlen online.',ensb='{n} unterrichten',eco='Du leitest eine Schule?',ecot='Stelle alle deine Lehrkräfte für {n} vor und verfolge ihre Stunden in einem einzigen Konto.',ecob='Meine Schule anmelden',autres='Weitere Sprachen',acc='Startseite',liste='Kurse nach Sprache',cours='{n} lernen',ltitre='Sprachunterricht online: {k} Sprachen',lh1='Welche Sprache möchtest du lernen?',ldesc='{k} Sprachen per Video im Einzelunterricht lernen: Englisch, Arabisch, Spanisch, Deutsch, Italienisch, Japanisch und viele mehr.',lp='{k} Sprachen, im Einzelunterricht und per Video. Das erste Gespräch ist kostenlos.',lvoir='Alle Lehrkräfte ansehen',toutes='Alle Sprachen',pied='Sprachunterricht online',ment='Impressum',cont='Kontakt'),
+'es':dict(nom='Español',menu=['Buscar profesor','Nuestros idiomas','Cómo funciona','Entrar','Menú'],titre='Clases de {n} online con profesor',h1='Clases de {n} online, con profesor',desc='Clases particulares de {n} por videollamada, con el profesor que elijas. Primera charla de 30 minutos gratis y clases de 30 o 50 minutos.',voir='Ver profesores de {n}',trav='Qué trabajas con tu profesor',but='El objetivo lo fijáis juntos: {q}.',phr='Tres frases para empezar',com='Cómo son las clases',pas=[('Elige un profesor','Compara precios, horarios y vídeos de presentación.'),('Conoceos','La primera charla dura 30 minutos y es gratis. Puedes tenerla con tres profesores distintos.'),('Reserva tus clases','Toma una clase de 30 o 50 minutos, o un bono. Todo se hace por videollamada, en la web.')],prix='Cada profesor pone su precio. Puedes cancelar una clase hasta 12 horas antes.',ex='Preparar un examen de {n}',ext='Conviene conocer: {x}. Di la fecha del examen en la primera charla para que tu profesor prepare un programa.',ens='¿Enseñas {n}?',enst='Da tus clases por videollamada, al precio y en el horario que elijas. Los alumnos reservan y pagan en línea.',ensb='Ser profesor de {n}',eco='¿Diriges una escuela?',ecot='Presenta a todos tus profesores de {n} y sigue sus clases desde una sola cuenta.',ecob='Inscribir mi escuela',autres='Otros idiomas',acc='Inicio',liste='Cursos por idioma',cours='Clases de {n}',ltitre='Clases de idiomas online: {k} idiomas',lh1='¿Qué idioma quieres aprender?',ldesc='{k} idiomas para aprender por videollamada con un profesor particular: inglés, árabe, español, alemán, italiano, japonés y muchos más.',lp='{k} idiomas, en clases particulares y por videollamada. La primera charla con un profesor es gratis.',lvoir='Ver todos los profesores',toutes='Todos los idiomas',pied='clases de idiomas en línea',ment='Aviso legal',cont='Contacto'),
+'it':dict(nom='Italiano',menu=['Trova un insegnante','Le nostre lingue','Come funziona','Accedi','Menu'],titre='Lezioni di {n} online con un insegnante',h1='Lezioni di {n} online, con un insegnante',desc='Lezioni private di {n} in video, con l’insegnante che scegli tu. Primo incontro di 30 minuti gratuito, poi lezioni di 30 o 50 minuti.',voir='Vedi gli insegnanti di {n}',trav='Su cosa lavori con il tuo insegnante',but='L’obiettivo lo decidete insieme: {q}.',phr='Tre frasi per cominciare',com='Come si svolge una lezione',pas=[('Scegli un insegnante','Confronta prezzi, orari e video di presentazione.'),('Conoscetevi','Il primo incontro dura 30 minuti ed è gratuito. Puoi farlo con tre insegnanti diversi.'),('Prenota le lezioni','Prendi una lezione di 30 o 50 minuti, o un pacchetto. Tutto si svolge in video, sul sito.')],prix='Ogni insegnante decide il suo prezzo. Puoi annullare una lezione fino a 12 ore prima.',ex='Preparare un esame di {n}',ext='Da conoscere: {x}. Di’ la data dell’esame già nel primo incontro, così l’insegnante prepara un programma.',ens='Insegni {n}?',enst='Fai lezione in video, al prezzo e negli orari che scegli. Gli studenti prenotano e pagano online.',ensb='Insegna {n} online',eco='Dirigi una scuola?',ecot='Presenta tutti i tuoi insegnanti di {n} e segui le loro lezioni da un solo account.',ecob='Iscrivi la mia scuola',autres='Le altre lingue',acc='Home',liste='Corsi per lingua',cours='Lezioni di {n}',ltitre='Lezioni di lingue online: {k} lingue',lh1='Quale lingua vuoi imparare?',ldesc='{k} lingue da imparare in video con un insegnante privato: inglese, arabo, spagnolo, tedesco, italiano, giapponese e molte altre.',lp='{k} lingue, in lezioni private e in video. Il primo incontro con un insegnante è gratuito.',lvoir='Vedi tutti gli insegnanti',toutes='Tutte le lingue',pied='lezioni di lingue online',ment='Note legali',cont='Contatti'),
+'pt':dict(nom='Português',menu=['Encontrar um professor','As nossas línguas','Como funciona','Entrar','Menu'],titre='Aulas de {n} online com professor',h1='Aulas de {n} online, com professor',desc='Aulas particulares de {n} por vídeo, com o professor que escolher. Primeira conversa de 30 minutos grátis, depois aulas de 30 ou 50 minutos.',voir='Ver professores de {n}',trav='O que vai trabalhar com o seu professor',but='Definem o objetivo em conjunto: {q}.',phr='Três frases para começar',com='Como decorre uma aula',pas=[('Escolha um professor','Compare preços, horários e vídeos de apresentação.'),('Conheçam-se','A primeira conversa dura 30 minutos e é grátis. Pode tê-la com três professores diferentes.'),('Reserve as suas aulas','Marque uma aula de 30 ou 50 minutos, ou um pacote. Tudo se passa por vídeo, no site.')],prix='Cada professor define o seu preço. Pode cancelar uma aula até 12 horas antes.',ex='Preparar um exame de {n}',ext='A conhecer: {x}. Diga a data do exame logo na primeira conversa, para o professor preparar um programa.',ens='Ensina {n}?',enst='Dê as suas aulas por vídeo, ao preço e nos horários que escolher. Os alunos reservam e pagam online.',ensb='Ser professor de {n}',eco='Dirige uma escola?',ecot='Apresente todos os seus professores de {n} e acompanhe as aulas numa única conta.',ecob='Inscrever a minha escola',autres='Outras línguas',acc='Início',liste='Cursos por língua',cours='Aulas de {n}',ltitre='Aulas de línguas online: {k} línguas',lh1='Que língua quer aprender?',ldesc='{k} línguas para aprender por vídeo com um professor particular: inglês, árabe, espanhol, alemão, italiano, japonês e muitas outras.',lp='{k} línguas, em aulas particulares e por vídeo. A primeira conversa com um professor é grátis.',lvoir='Ver todos os professores',toutes='Todas as línguas',pied='aulas de línguas online',ment='Aviso legal',cont='Contacto'),
+'nl':dict(nom='Nederlands',menu=['Docent zoeken','Onze talen','Zo werkt het','Inloggen','Menu'],titre='Online {n} leren met een docent',h1='Online {n} leren, met een docent',desc='Privéles {n} via video, met een docent die jij kiest. Gratis kennismaking van 30 minuten, daarna lessen van 30 of 50 minuten.',voir='Bekijk docenten {n}',trav='Waar je met je docent aan werkt',but='Jullie bepalen samen het doel: {q}.',phr='Drie zinnen om te beginnen',com='Zo verloopt een les',pas=[('Kies een docent','Vergelijk prijzen, tijden en introductievideo’s.'),('Maak kennis','Het eerste gesprek duurt 30 minuten en is gratis. Je kunt het met drie verschillende docenten voeren.'),('Boek je lessen','Neem een les van 30 of 50 minuten, of een pakket. Alles gaat via video, op de site.')],prix='Elke docent bepaalt zijn eigen prijs. Je kunt een les tot 12 uur van tevoren annuleren.',ex='Een examen {n} voorbereiden',ext='Goed om te kennen: {x}. Vertel de examendatum al bij de kennismaking, zodat je docent een programma kan maken.',ens='Geef je les in het {n}?',enst='Geef les via video, tegen de prijs en op de tijden die jij kiest. Leerlingen boeken en betalen online.',ensb='Docent {n} worden',eco='Leid je een school?',ecot='Stel al je docenten {n} voor en volg hun lessen vanuit één account.',ecob='Mijn school inschrijven',autres='Andere talen',acc='Home',liste='Cursussen per taal',cours='{n} leren',ltitre='Online taallessen: {k} talen',lh1='Welke taal wil je leren?',ldesc='{k} talen leren via video met een privédocent: Engels, Arabisch, Spaans, Duits, Italiaans, Japans en nog veel meer.',lp='{k} talen, in privéles en via video. Het eerste gesprek met een docent is gratis.',lvoir='Bekijk alle docenten',toutes='Alle talen',pied='online taallessen',ment='Juridische informatie',cont='Contact'),
+}
+# sens des phrases : anglais, allemand, espagnol, italien, portugais, néerlandais
+SENS={k:dict(zip(('en','de','es','it','pt','nl'),v.split('|'))) for k,v in {
+'Comment allez-vous ?':'How are you?|Wie geht es Ihnen?|¿Cómo está usted?|Come sta?|Como está?|Hoe gaat het met u?',
+'Pouvez-vous répéter ?':'Could you say that again?|Können Sie das wiederholen?|¿Puede repetir?|Può ripetere?|Pode repetir?|Kunt u dat herhalen?',
+'Ravi de vous rencontrer.':'Nice to meet you.|Schön, Sie kennenzulernen.|Encantado de conocerle.|Piacere di conoscerla.|Prazer em conhecê-lo.|Aangenaam kennis te maken.',
+'Bonjour':'Hello|Guten Tag|Buenos días|Buongiorno|Bom dia|Goedendag','Bonjour !':'Hello!|Guten Tag!|¡Buenos días!|Buongiorno!|Bom dia!|Goedendag!',
+'Merci':'Thank you|Danke|Gracias|Grazie|Obrigado|Dank je','Merci beaucoup':'Thank you very much|Vielen Dank|Muchas gracias|Grazie mille|Muito obrigado|Hartelijk dank',
+'Comment vas-tu ?':'How are you?|Wie geht es dir?|¿Cómo estás?|Come stai?|Como estás?|Hoe gaat het met je?','Comment ça va ?':'How are you?|Wie geht’s?|¿Qué tal?|Come va?|Tudo bem?|Hoe gaat het?','Ça va ?':'How’s it going?|Alles gut?|¿Todo bien?|Tutto bene?|Tudo bem?|Alles goed?',
+"J'aimerais réserver.":'I’d like to book.|Ich möchte gern reservieren.|Me gustaría reservar.|Vorrei prenotare.|Gostaria de reservar.|Ik wil graag reserveren.',
+'À plus tard !':'See you later!|Bis später!|¡Hasta luego!|A dopo!|Até logo!|Tot straks!','À bientôt !':'See you soon!|Bis bald!|¡Hasta pronto!|A presto!|Até breve!|Tot gauw!',
+'Je voudrais un café.':'I’d like a coffee.|Ich hätte gern einen Kaffee.|Quisiera un café.|Vorrei un caffè.|Queria um café.|Ik wil graag een koffie.',
+'Je voudrais une table pour deux.':'I’d like a table for two.|Ich hätte gern einen Tisch für zwei.|Quisiera una mesa para dos.|Vorrei un tavolo per due.|Queria uma mesa para dois.|Ik wil graag een tafel voor twee.',
+'Au revoir':'Goodbye|Auf Wiedersehen|Adiós|Arrivederci|Adeus|Tot ziens','Au revoir !':'Goodbye!|Auf Wiedersehen!|¡Adiós!|Arrivederci!|Adeus!|Tot ziens!',
+'Excusez-moi':'Excuse me|Entschuldigung|Disculpe|Mi scusi|Desculpe|Pardon','Salut':'Hi|Hallo|Hola|Ciao|Olá|Hoi',"Je m'appelle Anna.":'My name is Anna.|Ich heiße Anna.|Me llamo Anna.|Mi chiamo Anna.|Chamo-me Anna.|Ik heet Anna.',
+'Nice to meet you.':'Nice to meet you.|Freut mich.|Encantado.|Piacere.|Muito prazer.|Aangenaam.','I would like some information.':'I would like some information.|Ich hätte gern eine Auskunft.|Quisiera una información.|Vorrei un’informazione.|Queria uma informação.|Ik wil graag wat informatie.','Could you repeat that?':'Could you repeat that?|Können Sie das wiederholen?|¿Puede repetir?|Può ripetere?|Pode repetir?|Kunt u dat herhalen?'}.items()}
+LIRE={'choukran':'shukran','kayfa haluk ?':'kayfa haluk?','zdraveïte':'zdraveyte','blagodaria':'blagodarya','dovijdane':'dovizhdane','ti kánis ?':'ti kánis?'}
+EXAM={'Anglais':'TOEIC, TOEFL, IELTS, Cambridge English','Espagnol':'DELE, SIELE','Français':'DELF, DALF, TCF, TEF','Allemand':'Goethe-Zertifikat, TestDaF, telc','Italien':'CILS, CELI, PLIDA','Japonais':'JLPT (N5–N1)','Chinois':'HSK','Danois':'Prøve i Dansk, Studieprøven','Finnois':'YKI','Grec':'Ellinomatheia','Hongrois':'ECL, Origó','Irlandais':'TEG','Néerlandais':'CNaVT, Staatsexamen NT2','Norvégien':'Norskprøven','Portugais':'CAPLE (Portugal), Celpe-Bras (Brasil)','Suédois':'Swedex, TISUS','Tchèque':'CCE'}
+# D[langue du lecteur][langue enseignée] = (dossier, nom ou « d'arabe », nom ou « l'arabe », accroche, points, but, examens)
+D={'fr':{n:(slug(n),v[0],v[1],v[4],v[5],v[8],v[7]) for n,v in L.items()}}
+for z in TX:
+    if z=='fr':continue
+    D[z]={}
+    for li in (R/f'outils/cours/{z}.txt').read_text(encoding='utf8').splitlines():
+        n,sl,nom,intro,p1,p2,p3,but=li.split('|');D[z][n]=(sl,nom,nom,intro,[p1,p2,p3],but,EXAM.get(n,''))
+    assert set(D[z])==set(L),(z,set(L)^set(D[z]))
+adr=lambda z,n=None:('/cours/' if z=='fr' else f'/{z}/')+(D[z][n][0]+'/' if n else '')
+def alt(n=None):
+    """Les mêmes pages dans les autres langues, pour Google."""
+    return [(z,SITE+adr(z,n)) for z in TX]+[('x-default',SITE+adr('en',n))]
+def tete(z,titre,desc,n,ld):
+    url=SITE+adr(z,n);t=TX[z];m=t['menu'];q='' if z=='fr' else '?lang='+z
+    return f"""<!DOCTYPE html>
+<html lang="{z}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,7 +129,8 @@ def tete(titre,desc,url,ld):
 <title>{e(titre)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:title" content="{e(titre)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+{chr(10).join(f'<link rel="alternate" hreflang="{a}" href="{b}">' for a,b in alt(n))}
+<meta property="og:title" content="{e(titre)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Talk International"><meta property="og:image" content="{SITE}/img/partage.png"><meta name="twitter:card" content="summary_large_image">
 {ICON}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
@@ -96,38 +138,54 @@ def tete(titre,desc,url,ld):
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
 </head>
 <body>
-<nav aria-label="Menu"><div class="w"><a class="logo" href="/">{LOGO}<span>Talk International</span></a><a href="/#profs">Trouver un prof</a><a href="/#langues">Nos langues</a><a href="/#comment">Comment ça marche</a><a class="btn" href="/#connexion-eleve">Connexion</a></div></nav>
-<header><div class="w">'''
-def pied(): return '''<footer><div class="w"><a href="/">Talk International</a>, cours de langues en ligne · <a href="/cours/">Toutes les langues</a> · <a href="/#contact">Contact</a> · <a href="/#mentions-legales">Mentions légales</a></div></footer>
+<nav aria-label="{m[4]}"><div class="w"><a class="logo" href="/{q}">{LOGO}<span>Talk International</span></a><a href="/{q}#profs">{m[0]}</a><a href="{adr(z)}">{m[1]}</a><a href="/{q}#comment">{m[2]}</a><a class="btn" href="/{q}#connexion-eleve">{m[3]}</a></div></nav>
+<header><div class="w">"""
+def pied(z,n=None):
+    t=TX[z];q='' if z=='fr' else '?lang='+z
+    return f"""<footer><div class="w"><a href="/{q}">Talk International</a>, {t['pied']} · <a href="{adr(z)}">{t['toutes']}</a> · <a href="/{q}#contact">{t['cont']}</a> · <a href="/#mentions-legales">{t['ment']}</a><br>{' · '.join(f'<a href="{adr(y,n)}" lang="{y}" hreflang="{y}">{TX[y]["nom"]}</a>' for y in TX if y!=z)}</div></footer>
 </body>
 </html>
-'''
+"""
 def fil(*x): return {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":u} for i,(n,u) in enumerate(x)]}
-urls=[SITE+'/',SITE+'/cours/']
-for n in langs:
-    de,la,en,code,intro,points,phrases,exam,qui=L[n];s=slug(n);u=f'{SITE}/cours/{s}/';urls.append(u);rtl=' dir="rtl"' if code=='ar' else ''
-    lignes=''.join(f'<li><div class="bu"><span lang="{code}"{rtl}>{e(a)}</span>{f"<small>{e(b)}</small>" if b else ""}</div><p class="sens"{" lang=en" if code=="fr" else ""}>{e(c)}</p></li>' for a,b,c in phrases)
-    p1=phrases[0]
-    haut=dessin((p1[0],code),(p1[2],'en' if code=='fr' else 'fr'))
-    autres=''.join(f'<li><a href="/cours/{slug(x)}/">{e(x)}</a></li>' for x in langs if x!=n)
-    d=f"Cours particuliers {de} en visio, avec un prof choisi par vous. Échange découverte de 30 minutes gratuit, puis cours de 30 ou 50 minutes."
-    p=tete(f"Cours {de} en ligne avec un prof | Talk International",d,u,fil(('Accueil',SITE+'/'),('Cours par langue',SITE+'/cours/'),(f'Cours {de}',u)))+f'''
-<div class="h"><h1>Cours {e(de)} en ligne, avec un prof</h1><p>{e(intro)}</p><a class="btn" href="/?langue={e(n)}#profs">Voir les profs {e(de)}</a>{haut}</div></div></header>
+HOMES=['fr','en','de','es','it','pt','nl','pl','ro','cs','sk','sl','hr','hu','bg','el','da','sv','no','fi','et','lv','lt']
+plan=[]   # (adresse, autres versions)
+accueil=[(z,f'{SITE}/?lang={z}') for z in HOMES]+[('x-default',SITE+'/')]
+plan+=[(u,accueil) for _,u in accueil]
+nb=0
+for z,t in TX.items():
+    q='' if z=='fr' else 'lang='+z+'&amp;'
+    q0='/' if z=='fr' else f'/?lang={z}'
+    for n in langs:
+        sl,nom,la,intro,points,but,exam=D[z][n];code=L[n][3];rtl=' dir="rtl"' if code=='ar' else '';u=SITE+adr(z,n)
+        f_=lambda k,**o:t[k].format(n=nom,la=la,**o)
+        sens=lambda c:c if z=='fr' else SENS[c][z]
+        def phrase(a,b,c):
+            b=b if z=='fr' else LIRE.get(b,b);c2='' if code==z and z!='fr' else sens(c)
+            return f'<li><div class="bu"><span lang="{code}"{rtl}>{e(a)}</span>{f"<small>{e(b)}</small>" if b else ""}</div>'+(f'<p class="sens"{" lang=en" if code==z=="fr" else ""}>{e(c2)}</p>' if c2 else '')+'</li>'
+        P=L[n][6];p1=P[0]
+        haut=dessin((p1[0],code),(P[1][0],code) if code==z and z!='fr' else (sens(p1[2]),'en' if code==z else z))
+        autres=''.join(f'<li><a href="{adr(z,x)}">{e(D[z][x][1] if z!="fr" else x)}</a></li>' for x in langs if x!=n)
+        p=tete(z,f_('titre')+' | Talk International',f_('desc'),n,fil((t['acc'],SITE+q0),(t['liste'],SITE+adr(z)),(f_('cours'),u)))+f"""
+<div class="h"><h1>{e(f_('h1'))}</h1><p>{e(intro)}</p><a class="btn" href="/?{q}langue={e(n)}#profs">{e(f_('voir'))}</a>{haut}</div></div></header>
 <main>
-<section><div class="w v"><div class="g" lang="{code}" aria-hidden="true">{G[n]}</div><div><h2>Ce que vous travaillez avec votre prof</h2><ul class="p">{''.join(f'<li>{e(x)}</li>' for x in points)}</ul><p class="but">Vous fixez le but avec lui : {e(qui)}.</p></div></div></section>
-<section class="b"><div class="w"><h2>Trois phrases pour commencer</h2><ul>{lignes}</ul></div></section>
-<section class="c"><div class="w"><h2>Comment se passe un cours</h2><ol><li><h3>Choisissez un prof</h3><p>Comparez les prix, les horaires et les vidéos de présentation.</p></li><li><h3>Faites connaissance</h3><p>Le premier échange dure 30 minutes et il est gratuit. Vous pouvez en faire avec trois profs différents.</p></li><li><h3>Réservez vos cours</h3><p>Prenez un cours de 30 ou 50 minutes, ou un forfait. Tout se passe en visio, sur le site.</p></li></ol><p>Chaque prof fixe son prix. Vous pouvez annuler un cours jusqu'à 12 heures avant.</p></div></section>
-'''+(f'''<section class="x"><div class="w"><h2>Préparer un examen {e(de)}</h2><p>À connaître : {e(exam)}. Dites la date de l'épreuve à votre prof dès l'échange découverte, pour qu'il prépare un programme.</p></div></section>
-''' if exam else '')+f'''<section class="d"><div class="w"><div><h2>Vous enseignez {e(la)} ?</h2><p>Donnez vos cours en visio, au prix et aux horaires que vous choisissez. Les élèves réservent et paient en ligne.</p><a class="btn" href="/#devenir">Devenir prof {e(de)}</a></div><div><h2>Vous dirigez une école ?</h2><p>Présentez tous vos profs {e(de)} aux élèves du site, et suivez leurs cours depuis un seul compte.</p><a class="btn o" href="/#inscrire-ecole">Inscrire mon école</a></div></div></section>
-<section><div class="w"><h2>Les autres langues</h2><ul class="l">{autres}</ul></div></section>
+<section><div class="w v"><div class="g" lang="{code}" aria-hidden="true">{G[n]}</div><div><h2>{e(t['trav'])}</h2><ul class="p">{''.join(f'<li>{e(x)}</li>' for x in points)}</ul><p class="but">{e(t['but'].format(q=but))}</p></div></div></section>
+<section class="b"><div class="w"><h2>{e(t['phr'])}</h2><ul>{''.join(phrase(*x) for x in P)}</ul></div></section>
+<section class="c"><div class="w"><h2>{e(t['com'])}</h2><ol>{''.join(f'<li><h3>{e(a)}</h3><p>{e(b)}</p></li>' for a,b in t['pas'])}</ol><p>{e(t['prix'])}</p></div></section>
+"""+(f"""<section class="x"><div class="w"><h2>{e(f_('ex'))}</h2><p>{e(t['ext'].format(x=exam))}</p></div></section>
+""" if exam else '')+f"""<section class="d"><div class="w"><div><h2>{e(f_('ens'))}</h2><p>{e(t['enst'])}</p><a class="btn" href="{q0}#devenir">{e(f_('ensb'))}</a></div><div><h2>{e(t['eco'])}</h2><p>{e(f_('ecot'))}</p><a class="btn o" href="{q0}#inscrire-ecole">{e(t['ecob'])}</a></div></div></section>
+<section><div class="w"><h2>{e(t['autres'])}</h2><ul class="l">{autres}</ul></div></section>
 </main>
-'''+pied()
-    f=R/'cours'/s/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(p,encoding='utf8')
-u=SITE+'/cours/'
-(R/'cours/index.html').write_text(tete(f"Cours de langues en ligne : {len(langs)} langues | Talk International",f"{len(langs)} langues à apprendre en visio avec un prof particulier : anglais, arabe, espagnol, allemand, italien, japonais et bien d'autres.",u,fil(('Accueil',SITE+'/'),('Cours par langue',u)))+f'''
-<div class="h"><h1>Quelle langue voulez-vous apprendre ?</h1><p>{len(langs)} langues, en cours particulier et en visio. Le premier échange avec un prof est gratuit.</p><a class="btn" href="/#profs">Voir tous les profs</a>{dessin(('مرحبا','ar'),('Buongiorno','it'))}</div></div></header>
-<main><section><div class="w"><h2>Toutes les langues</h2><ul class="k">{''.join(f'<li><a href="/cours/{slug(x)}/"><span lang="{L[x][3]}" aria-hidden="true">{G[x]}</span>Cours {e(L[x][0])}</a></li>' for x in langs)}</ul></div></section></main>
-'''+pied(),encoding='utf8')
-(R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{x}</loc></url>\n' for x in urls)+'</urlset>\n',encoding='utf8')
+"""+pied(z,n)
+        f=R/adr(z,n).strip('/')/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(p,encoding='utf8');nb+=1;plan.append((u,alt(n)))
+    K=len(langs);u=SITE+adr(z)
+    (R/adr(z).strip('/')/'index.html').write_text(tete(z,t['ltitre'].format(k=K)+' | Talk International',t['ldesc'].format(k=K),None,fil((t['acc'],SITE+q0),(t['liste'],u)))+f"""
+<div class="h"><h1>{e(t['lh1'])}</h1><p>{e(t['lp'].format(k=K))}</p><a class="btn" href="{q0}#profs">{e(t['lvoir'])}</a>{dessin(('مرحبا','ar'),('Buongiorno','it') if z!='it' else ('Hello','en'))}</div></div></header>
+<main><section><div class="w"><h2>{e(t['toutes'])}</h2><ul class="k">{''.join(f'<li><a href="{adr(z,x)}"><span lang="{L[x][3]}" aria-hidden="true">{G[x]}</span>{e(t["cours"].format(n=D[z][x][1]))}</a></li>' for x in langs)}</ul></div></section></main>
+"""+pied(z),encoding='utf8');nb+=1;plan.append((u,alt()))
+# fiches des profs : outils/pages-profs.py les écrit et note leurs adresses ici
+PR=R/'profs/liste.json';profs=json.loads(PR.read_text(encoding='utf8')) if PR.exists() else []
+plan+=[(f'{SITE}/profs/{x}/',[]) for x in profs]
+x_=lambda u:u.replace('&','&amp;')
+(R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+''.join(f'<url><loc>{x_(u)}</loc>'+''.join(f'<xhtml:link rel="alternate" hreflang="{a}" href="{x_(b)}"/>' for a,b in v)+'</url>\n' for u,v in plan)+'</urlset>\n',encoding='utf8')
 (R/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n',encoding='utf8')
-print(len(langs),'pages ·','site fermé : noindex' if FERME else 'site ouvert : visibles par Google')
+print(nb,'pages ·',len(plan),'adresses dans le plan du site ·','site fermé : noindex' if FERME else 'site ouvert : visibles par Google')

@@ -1,0 +1,32 @@
+# Écrit les pages des profs, les pages de langue et le plan du site pour Google. Toutes les heures, et à chaque changement du site.
+name: Pages pour Google
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.html, 'outils/**', .github/workflows/pages.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: pages-google
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/pages-profs.py && python3 outils/pages-langues.py
+      - name: Publier s'il y a du nouveau
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A cours en de es it pt nl profs sitemap.xml robots.txt
+          git diff --cached --quiet && exit 0
+          git config user.name 'Talk International'
+          git config user.email 'actions@users.noreply.github.com'
+          git commit -m 'Pages pour Google mises à jour'
+          git pull --rebase origin main
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

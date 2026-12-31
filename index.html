@@ -11,6 +11,33 @@
 <meta name="description" content="Cours particuliers de langues en visio avec des profs vérifiés : anglais, arabe, espagnol, français, allemand, italien, japonais. Premier échange gratuit.">
 <meta property="og:title" content="Talk International : cours de langues en ligne">
 <meta property="og:description" content="Trouvez votre prof de langue et prenez vos cours en visio. Premier échange gratuit.">
+<link rel="alternate" hreflang="fr" href="https://talk-international.com/?lang=fr">
+<link rel="alternate" hreflang="en" href="https://talk-international.com/?lang=en">
+<link rel="alternate" hreflang="de" href="https://talk-international.com/?lang=de">
+<link rel="alternate" hreflang="es" href="https://talk-international.com/?lang=es">
+<link rel="alternate" hreflang="it" href="https://talk-international.com/?lang=it">
+<link rel="alternate" hreflang="pt" href="https://talk-international.com/?lang=pt">
+<link rel="alternate" hreflang="nl" href="https://talk-international.com/?lang=nl">
+<link rel="alternate" hreflang="pl" href="https://talk-international.com/?lang=pl">
+<link rel="alternate" hreflang="ro" href="https://talk-international.com/?lang=ro">
+<link rel="alternate" hreflang="cs" href="https://talk-international.com/?lang=cs">
+<link rel="alternate" hreflang="sk" href="https://talk-international.com/?lang=sk">
+<link rel="alternate" hreflang="sl" href="https://talk-international.com/?lang=sl">
+<link rel="alternate" hreflang="hr" href="https://talk-international.com/?lang=hr">
+<link rel="alternate" hreflang="hu" href="https://talk-international.com/?lang=hu">
+<link rel="alternate" hreflang="bg" href="https://talk-international.com/?lang=bg">
+<link rel="alternate" hreflang="el" href="https://talk-international.com/?lang=el">
+<link rel="alternate" hreflang="da" href="https://talk-international.com/?lang=da">
+<link rel="alternate" hreflang="sv" href="https://talk-international.com/?lang=sv">
+<link rel="alternate" hreflang="no" href="https://talk-international.com/?lang=no">
+<link rel="alternate" hreflang="fi" href="https://talk-international.com/?lang=fi">
+<link rel="alternate" hreflang="et" href="https://talk-international.com/?lang=et">
+<link rel="alternate" hreflang="lv" href="https://talk-international.com/?lang=lv">
+<link rel="alternate" hreflang="lt" href="https://talk-international.com/?lang=lt">
+<link rel="alternate" hreflang="x-default" href="https://talk-international.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Talk International"><meta property="og:image" content="https://talk-international.com/img/partage.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://talk-international.com/#org","name":"Talk International","url":"https://talk-international.com/","logo":"https://talk-international.com/img/logo.png"},{"@type":"WebSite","@id":"https://talk-international.com/#site","name":"Talk International","url":"https://talk-international.com/","publisher":{"@id":"https://talk-international.com/#org"},"inLanguage":["fr","en","de","es","it","pt","nl","pl","ro","cs","sk","sl","hr","hu","bg","el","da","sv","no","fi","et","lv","lt"]}]}</script>
+<script>/* adresse de référence pour Google : une par langue du site */{const l=new URLSearchParams(location.search).get('lang'),c=document.createElement('link');c.rel='canonical';c.href='https://talk-international.com/'+(/^(fr|en|de|es|it|pt|nl|pl|ro|cs|sk|sl|hr|hu|bg|el|da|sv|no|fi|et|lv|lt)$/.test(l)?'?lang='+l:'');document.head.append(c)}</script>
 <meta name="claude:search" content="Prototype de plateforme de cours de langues en ligne, sur le modèle d'une place de marché de professeurs particuliers. On cherche un prof par langue et budget, on ouvre son profil avec photo, présentation, vidéo et avis d'élèves, on réserve un créneau ou un cours d'essai, avec des pages séparées Comment ça marche et Devenir prof, et élèves comme professeurs ont leur page de connexion, les élèves ont un espace avec un questionnaire pour trouver le bon prof, leurs cours, leurs profs favoris, leurs progrès et paiements, une messagerie élève-prof avec envoi de fichiers et des rappels avant chaque cours, une salle de cours en direct avec tableau blanc, chat, vocabulaire, documents, notes et devoirs, un espace administrateur valide les documents des profs, suit les cours, les paiements et la commission et modère les avis, les profs ont un tableau de bord avec agenda, disponibilités, réservations, suivi des élèves, documents et revenus, et et d'inscription, les professeurs y déposent leurs documents (extrait Kbis ou RNE, pièce d'identité, RIB, diplômes), et les profs peuvent proposer leurs cours. Page lumineuse, bleu canard profond, jaune soleil et corail, avec des bulles de dialogue en plusieurs langues.">
 <script>
 // ===== Langues du site : textes dans /i18n/xx.json, le français est la langue d'origine =====
@@ -3321,7 +3348,10 @@ document.addEventListener('submit',async e=>{
 // arrivée d'un élève par le lien de son prof : ?prof=...
 let invVu=false;
 function profEntree(){
-  if(invVu)return;invVu=true;const u=new URL(location.href),p=u.searchParams.get('prof');if(!p)return;
+  if(invVu)return;invVu=true;const u=new URL(location.href),p=u.searchParams.get('prof'),fi=u.searchParams.get('fiche');
+  // arrivée depuis la page d'un prof (/profs/…) : on ouvre sa fiche
+  if(fi){u.searchParams.delete('fiche');history.replaceState(null,'',u);const k=all().findIndex(t=>t.id===fi);if(k>=0)openT(k,profile);else enDialogue('Prof',"<p>Ce prof n'est pas disponible pour le moment.</p>");return}
+  if(!p)return;
   u.searchParams.delete('prof');history.replaceState(null,'',u);
   const i=/^[\w-]{1,60}$/.test(p)?all().findIndex(t=>t.id===p):-1,t=all()[i];
   if(!t)return enDialogue('Lien d\'invitation',"<p>Ce prof n'est pas disponible pour le moment.</p>");
